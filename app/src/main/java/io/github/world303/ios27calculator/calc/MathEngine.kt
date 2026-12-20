@@ -68,8 +68,8 @@ object MathEngine {
                 'π' -> sb.append("pi")
                 'ℯ' -> sb.append('e')
                 'μ' -> sb.append('µ')
-                '√' -> sb.append("sqrt")
-                '∛' -> sb.append("cbrt")
+                '√' -> sb.append("sqrt ")
+                '∛' -> sb.append("cbrt ")
                 '∞' -> sb.append("Infinity")
                 else -> sb.append(ch)
             }
