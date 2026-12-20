@@ -70,17 +70,20 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
 
-      - name: Download artifacts
+      - name: Download release artifact
         uses: actions/download-artifact@v4
         with:
-          merge-multiple: true
+          name: ios27-calculator-release
           path: apks
 
-      - name: List
-        run: ls -l apks
+      - name: Prepare release asset
+        run: |
+          mkdir -p dist
+          cp apks/*.apk dist/ios27-calculator-v1.0.0.apk
+          ls -l dist
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          files: apks/*.apk
+          files: dist/*.apk
           generate_release_notes: true
