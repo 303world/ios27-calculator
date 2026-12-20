@@ -1,0 +1,235 @@
+package io.github.world303.ios27calculator.ui
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.BaselineShift
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
+import io.github.neoruaa.glasmio.glass.GlassEmphasis
+import io.github.neoruaa.glasmio.glass.GlassSurface
+import io.github.neoruaa.glasmio.glass.NavigationGlassMaterial
+import io.github.neoruaa.glasmio.ui.GlasmioIconButton
+
+/** Calculator color palette. Dark is the iOS default; light mirrors iOS light mode. */
+data class CalcPalette(
+    val dark: Boolean,
+    val background: Color,
+    val digitKey: Color,
+    val functionKey: Color,
+    val operatorKey: Color,
+    val sciKey: Color,
+    val primaryText: Color,
+    val secondaryText: Color,
+    val digitText: Color,
+    val functionText: Color,
+    val operatorText: Color,
+    val accent: Color,
+    val destructive: Color,
+)
+
+fun calcPalette(dark: Boolean): CalcPalette = if (dark) {
+    CalcPalette(
+        dark = true,
+        background = Color(0xFF000000),
+        digitKey = Color(0xFF3A3A3C),
+        functionKey = Color(0xFF5E5E62),
+        operatorKey = Color(0xFFFF9F0A),
+        sciKey = Color(0xFF3A3A3C),
+        primaryText = Color.White,
+        secondaryText = Color(0xFF9A9A9E),
+        digitText = Color.White,
+        functionText = Color.White,
+        operatorText = Color.White,
+        accent = Color(0xFFFF9F0A),
+        destructive = Color(0xFFFF453A),
+    )
+} else {
+    CalcPalette(
+        dark = false,
+        background = Color(0xFFF2F2F7),
+        digitKey = Color(0xFFD4D4D2),
+        functionKey = Color(0xFFA5A5A5),
+        operatorKey = Color(0xFFFF9F0A),
+        sciKey = Color(0xFFD4D4D2),
+        primaryText = Color.Black,
+        secondaryText = Color(0xFF6C6C70),
+        digitText = Color.Black,
+        functionText = Color.White,
+        operatorText = Color.White,
+        accent = Color(0xFFFF9F0A),
+        destructive = Color(0xFFFF3B30),
+    )
+}
+
+/** Parses a tiny rich-label markup: `x^{2}`, `e^{x}`, `log_{10}`, `^{2}√x`. */
+fun mathLabel(text: String): AnnotatedString = buildAnnotatedString {
+    var i = 0
+    while (i < text.length) {
+        val c = text[i]
+        if ((c == '^' || c == '_') && i + 1 < text.length && text[i + 1] == '{') {
+            val close = text.indexOf('}', i + 2)
+            if (close > 0) {
+                val inner = text.substring(i + 2, close)
+                pushStyle(
+                    SpanStyle(
+                        fontSize = 0.62.em,
+                        baselineShift = if (c == '^') BaselineShift.Superscript else BaselineShift.Subscript,
+                    )
+                )
+                append(inner)
+                pop()
+                i = close + 1
+                continue
+            }
+        }
+        append(c)
+        i++
+    }
+}
+
+/** A circular glass button matching the top-left history / top-right mode controls. */
+@Composable
+fun GlassIconCircle(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    size: Dp = 44.dp,
+    content: @Composable BoxScope.() -> Unit,
+) {
+    GlasmioIconButton(
+        onClick = onClick,
+        modifier = modifier,
+        size = size,
+        content = content,
+    )
+}
+
+/** The white calculator glyph used in the top-right mode button and the app icon. */
+@Composable
+fun CalculatorGlyph(
+    modifier: Modifier = Modifier,
+    tint: Color = Color.White,
+    stroke: Dp = 1.7.dp,
+) {
+    Canvas(modifier) {
+        val w = this.size.width
+        val h = this.size.height
+        val sx = w / 24f
+        val sy = h / 24f
+        val corner = CornerRadius(4.5f * sx, 4.5f * sy)
+        val bodyTopLeft = Offset(4.5f * sx, 2.5f * sy)
+        val bodySize = Size(15f * sx, 19f * sy)
+        val sw = stroke.toPx()
+        drawRoundRect(
+            color = tint,
+            topLeft = bodyTopLeft,
+            size = bodySize,
+            cornerRadius = corner,
+            style = Stroke(width = sw),
+        )
+        // display
+        drawRoundRect(
+            color = tint,
+            topLeft = Offset(7.2f * sx, 5.4f * sy),
+            size = Size(9.6f * sx, 3.3f * sy),
+            cornerRadius = CornerRadius(1.2f * sx, 1.2f * sy),
+        )
+        // 2 x 3 keys
+        val r = 1.25f * sx
+        val xs = listOf(8.5f, 12f, 15.5f)
+        val ys = listOf(11.6f, 15.0f, 18.2f)
+        for (y in ys) for (x in xs) {
+            drawCircle(color = tint, radius = r, center = Offset(x * sx, y * sy))
+        }
+    }
+}
+
+/** A round/capsule glass calculator key. */
+@Composable
+fun CalcKey(
+    onClick: () -> Unit,
+    tint: Color,
+    isDark: Boolean,
+    shape: Shape,
+    textColor: Color,
+    modifier: Modifier = Modifier,
+    onLongClick: (() -> Unit)? = null,
+    fontSize: TextUnit = 34.sp,
+    fontWeight: FontWeight = FontWeight.Normal,
+    label: String? = null,
+    richLabel: AnnotatedString? = null,
+    content: (@Composable () -> Unit)? = null,
+) {
+    GlassSurface(
+        modifier = modifier,
+        shape = shape,
+        material = NavigationGlassMaterial.RegularSmall,
+        emphasis = GlassEmphasis.Regular,
+        navigationSurfaceColor = tint,
+        navigationSurfaceAlphaMultiplier = 1.0f,
+        onClick = onClick,
+        onLongClick = onLongClick,
+        contentAlignment = Alignment.Center,
+    ) {
+        when {
+            content != null -> content()
+            richLabel != null -> Text(
+                text = richLabel,
+                color = textColor,
+                fontSize = fontSize,
+                fontWeight = fontWeight,
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                style = TextStyle(lineHeight = fontSize * 1.12f),
+            )
+            label != null -> Text(
+                text = label,
+                color = textColor,
+                fontSize = fontSize,
+                fontWeight = fontWeight,
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                style = TextStyle(lineHeight = fontSize * 1.12f),
+            )
+        }
+    }
+}
+
+val CapsuleShape: Shape = RoundedCornerShape(percent = 50)
+
+/** Full-size tap target that never swallows taps when it isn't needed. */
+@Composable
+fun TapCatcher(modifier: Modifier, onTap: () -> Unit) {
+    Box(
+        modifier
+            .pointerInput(Unit) {
+                detectTapGestures(onTap = { onTap() })
+            }
+    )
+}
