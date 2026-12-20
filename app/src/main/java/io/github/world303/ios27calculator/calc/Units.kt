@@ -17,7 +17,7 @@ data class UnitDef(
 ) {
     fun toBase(value: Double): Double = value * factor + offset
     fun fromBase(base: Double): Double = (base - offset) / factor
-    fun name(zh: Boolean): String = if (zh) zh else en
+    fun name(chinese: Boolean): String = if (chinese) zh else en
 }
 
 data class UnitCategory(
@@ -26,7 +26,7 @@ data class UnitCategory(
     val zh: String,
     val units: List<UnitDef>,
 ) {
-    fun name(zh: Boolean): String = if (zh) zh else en
+    fun name(chinese: Boolean): String = if (chinese) zh else en
 }
 
 data class UnitRef(val categoryId: String, val unit: UnitDef)

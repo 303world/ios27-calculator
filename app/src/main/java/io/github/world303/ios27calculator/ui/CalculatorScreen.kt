@@ -212,10 +212,10 @@ private fun LandscapeContent(
                 }
                 BoxWithConstraints(Modifier.fillMaxWidth().weight(3.2f), contentAlignment = Alignment.BottomCenter) {
                     val gap = 6.dp
-                    val key = min((maxWidth - gap * 3) / 4, (maxHeight - gap * 4) / 5)
+                    val key = minOf((maxWidth - gap * 3) / 4, (maxHeight - gap * 4) / 5)
                     BasicKeypad(
                         state, palette,
-                        Modifier.width(key * 4 + gap * 3).padding(bottom = 4.dp),
+                        Modifier.width(key * 4f + gap * 3).padding(bottom = 4.dp),
                         gap = gap,
                     )
                 }
@@ -235,14 +235,14 @@ private fun LandscapeContent(
                 Row(Modifier.fillMaxWidth().weight(1f)) {
                     BoxWithConstraints(Modifier.weight(1.35f).fillMaxHeight(), contentAlignment = Alignment.BottomCenter) {
                         val gap = 5.dp
-                        val key = min((maxWidth - 16.dp - gap * 5) / 6, (maxHeight - gap * 4) / 5)
+                        val key = minOf((maxWidth - 16.dp - gap * 5) / 6, (maxHeight - gap * 4) / 5)
                         SciGridSized(state, palette, key, gap, Modifier.padding(bottom = 6.dp))
                     }
                     Spacer(Modifier.width(14.dp))
                     BoxWithConstraints(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.BottomCenter) {
                         val gap = 6.dp
                         val kw = (maxWidth - gap * 3) / 4
-                        val kh = min(kw / 1.55f, (maxHeight - gap * 4) / 5)
+                        val kh = minOf(kw / 1.55f, (maxHeight - gap * 4) / 5)
                         BasicGridSized(state, palette, kw, kh, gap, Modifier.padding(bottom = 6.dp))
                     }
                 }

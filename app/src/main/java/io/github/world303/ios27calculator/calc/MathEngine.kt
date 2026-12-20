@@ -303,7 +303,7 @@ object MathEngine {
         }
 
         private fun parsePostfix(): PV {
-            var v = parsePrimary()
+            var v = parsePrimary().v
             var percent = false
             while (true) {
                 val t = peek() ?: break

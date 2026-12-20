@@ -29,9 +29,9 @@ import kotlin.math.min
 
 private data class PadKey(
     val text: String,
-    val action: (CalculatorState) -> Unit,
     val active: Boolean = false,
     val icon: String? = null,
+    val action: (CalculatorState) -> Unit,
 )
 
 @Composable
@@ -351,7 +351,7 @@ private fun buildScientificRows(state: CalculatorState): List<List<PadKey>> {
         PadKey("mr") { it.pressMemory("mr") },
     )
     val row2 = listOf(
-        PadKey("2^{nd}", { it.toggleSecond() }, active = second),
+        PadKey("2^{nd}", active = second) { it.toggleSecond() },
         PadKey("x^{2}") { it.pressPostfix("square") },
         PadKey("x^{3}") { it.pressPostfix("cube") },
         PadKey("x^{y}") { it.pressPowY() },
