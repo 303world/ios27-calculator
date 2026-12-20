@@ -2,11 +2,11 @@ package io.github.world303.ios27calculator.notes
 
 import com.google.mlkit.common.model.DownloadConditions
 import com.google.mlkit.common.model.RemoteModelManager
-import com.google.mlkit.vision.digitalink.DigitalInkRecognition
-import com.google.mlkit.vision.digitalink.DigitalInkRecognitionModel
-import com.google.mlkit.vision.digitalink.DigitalInkRecognitionModelIdentifier
-import com.google.mlkit.vision.digitalink.DigitalInkRecognizerOptions
-import com.google.mlkit.vision.digitalink.Ink
+import com.google.mlkit.vision.digitalink.recognition.DigitalInkRecognition
+import com.google.mlkit.vision.digitalink.recognition.DigitalInkRecognitionModel
+import com.google.mlkit.vision.digitalink.recognition.DigitalInkRecognitionModelIdentifier
+import com.google.mlkit.vision.digitalink.recognition.DigitalInkRecognizerOptions
+import com.google.mlkit.vision.digitalink.recognition.Ink
 
 /**
  * Offline-ish handwriting recognition through ML Kit Digital Ink.
@@ -55,8 +55,6 @@ object Handwriting {
         }
         val ink = inkBuilder.build()
         val manager = RemoteModelManager.getInstance()
-        val safe = { scaleValue: Float -> if (scaleValue <= 0f) 1f else scaleValue }
-
         manager.isModelDownloaded(model)
             .addOnSuccessListener { downloaded ->
                 if (downloaded) {
