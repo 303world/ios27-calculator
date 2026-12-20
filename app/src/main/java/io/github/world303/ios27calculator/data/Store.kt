@@ -1,5 +1,7 @@
 package io.github.world303.ios27calculator.data
 
+import io.github.world303.ios27calculator.calc.CalcPersistence
+
 import android.content.Context
 import android.net.Uri
 import androidx.compose.runtime.getValue
@@ -52,9 +54,11 @@ data class SettingsData(
     val radians: Boolean = false,
     val resultMode: Int = 0, // 0 automatic, 1 suggestions, 2 never
     val lastMode: Int = 0,
+    val convertFromId: String = "",
+    val convertToId: String = "",
 )
 
-class AppStore(context: Context) {
+class AppStore(context: Context) : CalcPersistence {
     private val appContext = context.applicationContext
     private val prefs = appContext.getSharedPreferences("calculator_prefs", Context.MODE_PRIVATE)
     private val filesDir = appContext.filesDir
@@ -63,7 +67,7 @@ class AppStore(context: Context) {
     val history = mutableStateListOf<HistoryEntry>()
     var notes by mutableStateOf<List<NoteData>>(emptyList())
         private set
-    var settings by mutableStateOf(SettingsData())
+    override var settings by mutableStateOf(SettingsData())
         private set
 
     init {
@@ -92,7 +96,7 @@ class AppStore(context: Context) {
         runCatching { historyFile().writeText(json.encodeToString(history.toList())) }
     }
 
-    fun addHistory(expr: String, result: String, mode: Int) {
+    override fun addHistory(expr: String, result: String, mode: Int) {
         val entry = HistoryEntry(UUID.randomUUID().toString(), expr, result, System.currentTimeMillis(), mode)
         history.add(0, entry)
         while (history.size > 500) history.removeAt(history.size - 1)
@@ -166,16 +170,20 @@ class AppStore(context: Context) {
             radians = prefs.getBoolean("radians", false),
             resultMode = prefs.getInt("result_mode", 0),
             lastMode = prefs.getInt("last_calc_mode", 0),
+            convertFromId = prefs.getString("convert_from", "") ?: "",
+            convertToId = prefs.getString("convert_to", "") ?: "",
         )
     }
 
-    fun updateSettings(transform: (SettingsData) -> SettingsData) {
+    override fun updateSettings(transform: (SettingsData) -> SettingsData) {
         val s = transform(settings)
         settings = s
         prefs.edit()
             .putBoolean("radians", s.radians)
             .putInt("result_mode", s.resultMode)
             .putInt("last_calc_mode", s.lastMode)
+            .putString("convert_from", s.convertFromId)
+            .putString("convert_to", s.convertToId)
             .apply()
     }
 

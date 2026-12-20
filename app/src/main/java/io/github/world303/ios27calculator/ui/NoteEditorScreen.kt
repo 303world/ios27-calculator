@@ -26,6 +26,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -396,8 +398,13 @@ fun NoteEditorScreen(
                         val lineEval = analysis.evals.getOrNull(index) ?: LineEval()
                         val env = analysis.envBefore.getOrNull(index) ?: emptyMap()
                         val focusRequester = remember { FocusRequester() }
+                        val bringIntoView = remember { BringIntoViewRequester() }
                         LaunchedEffect(activeLineId) {
-                            if (activeLineId == line.id) runCatching { focusRequester.requestFocus() }
+                            if (activeLineId == line.id) {
+                                runCatching { focusRequester.requestFocus() }
+                                delay(160)
+                                runCatching { bringIntoView.bringIntoView() }
+                            }
                         }
                         if (line.kind == 1 && line.imagePath != null) {
                             val bitmap = remember(line.imagePath) {
@@ -431,7 +438,7 @@ fun NoteEditorScreen(
                                 compact = endsWithEq,
                             )
                             val showError = lineEval.error != null && line.text.any { it.isDigit() || it == '=' }
-                            Column(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
+                            Column(Modifier.fillMaxWidth().padding(vertical = 2.dp).bringIntoViewRequester(bringIntoView)) {
                                 Box(
                                     Modifier.fillMaxWidth().pointerInput(line.id) {
                                         detectTapGestures(onTap = {

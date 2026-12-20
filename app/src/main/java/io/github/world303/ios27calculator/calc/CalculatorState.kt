@@ -3,17 +3,24 @@ package io.github.world303.ios27calculator.calc
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import io.github.world303.ios27calculator.data.AppStore
 import io.github.world303.ios27calculator.data.HistoryEntry
+import io.github.world303.ios27calculator.data.SettingsData
 import java.util.Locale
 import kotlin.math.pow
 import kotlin.random.Random
 
 enum class CalcMode { Basic, Scientific, Convert }
 
+/** Everything CalculatorState needs from persistent storage; AppStore implements this. */
+interface CalcPersistence {
+    val settings: SettingsData
+    fun updateSettings(transform: (SettingsData) -> SettingsData)
+    fun addHistory(expr: String, result: String, mode: Int)
+}
+
 data class LastOp(val op: Char, val operand: Double, val percent: Boolean)
 
-class CalculatorState(private val store: AppStore) {
+class CalculatorState(private val store: CalcPersistence) {
     var mode by mutableStateOf(
         CalcMode.entries.getOrElse(store.settings.lastMode) { CalcMode.Basic }
     )
@@ -38,9 +45,26 @@ class CalculatorState(private val store: AppStore) {
 
     private var lastOp by mutableStateOf<LastOp?>(null)
 
-    // Convert mode units
-    var convertFrom by mutableStateOf(Units.findUnit("length", "m")!!)
-    var convertTo by mutableStateOf(Units.findUnit("length", "ft")!!)
+    // Convert mode units (persisted as "category|unit")
+    var convertFrom by mutableStateOf(loadUnit(store.settings.convertFromId, "length", "m"))
+    var convertTo by mutableStateOf(loadUnit(store.settings.convertToId, "length", "ft"))
+
+    private fun loadUnit(saved: String, defaultCat: String, defaultUnit: String): UnitRef {
+        if (saved.contains('|')) {
+            val parts = saved.split('|')
+            if (parts.size == 2) Units.findUnit(parts[0], parts[1])?.let { return it }
+        }
+        return Units.findUnit(defaultCat, defaultUnit)!!
+    }
+
+    private fun persistUnits() {
+        store.updateSettings {
+            it.copy(
+                convertFromId = convertFrom.categoryId + "|" + convertFrom.unit.id,
+                convertToId = convertTo.categoryId + "|" + convertTo.unit.id,
+            )
+        }
+    }
 
     private val angleRadUnit: UnitRef get() = Units.findUnit("angle", "rad")!!
 
@@ -48,7 +72,7 @@ class CalculatorState(private val store: AppStore) {
     // Derived display strings
     // ------------------------------------------------------------------
 
-    val clearLabel: String get() = if (expr.isEmpty() && !justEvaluated) "AC" else "C"
+    val clearLabel: String get() = if (justEvaluated || expr.isEmpty() || errorText != null) "AC" else "C"
 
     val mainDisplay: String
         get() {
@@ -84,10 +108,6 @@ class CalculatorState(private val store: AppStore) {
         if (mode == newMode) return
         mode = newMode
         errorText = null
-        justEvaluated = false
-        evaluatedExpr = ""
-        expr = ""
-        resultValue = null
         second = false
         store.updateSettings { it.copy(lastMode = newMode.ordinal) }
     }
@@ -105,14 +125,17 @@ class CalculatorState(private val store: AppStore) {
         val f = convertFrom
         convertFrom = convertTo
         convertTo = f
+        persistUnits()
     }
 
     fun chooseConvertFrom(unit: UnitRef) {
         convertFrom = unit
+        persistUnits()
     }
 
     fun chooseConvertTo(unit: UnitRef) {
         convertTo = unit
+        persistUnits()
     }
 
     fun convertResult(): EvalValue? {
@@ -504,14 +527,17 @@ class CalculatorState(private val store: AppStore) {
     fun loadHistoryEntry(entry: HistoryEntry) {
         clearAllForLoad()
         val eq = entry.expr.lastIndexOf('=')
-        val left = if (eq >= 0) entry.expr.substring(0, eq).trim() else entry.expr
-        expr = left
-        justEvaluated = false
-        // If the entry was a result-only repeat, try to restore it as the expression.
-        val v = entry.result.replace(",", "").replace("−", "-")
-        evaluatedExpr = entry.expr
-        if (left.isEmpty()) {
-            expr = v
+        val left = (if (eq >= 0) entry.expr.substring(0, eq) else entry.expr).trim()
+        val restored = MathEngine.evaluateOrNull(left, emptyMap(), degrees = !radians)
+        if (restored != null && restored.unit == null) {
+            evaluatedExpr = left
+            resultValue = restored
+            expr = Fmt.resultForInsert(restored.number)
+            justEvaluated = true
+        } else {
+            expr = left
+            justEvaluated = false
+            evaluatedExpr = entry.expr
         }
     }
 
