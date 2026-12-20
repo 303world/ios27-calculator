@@ -52,6 +52,8 @@
     <string name="cancel">取消</string>
     <string name="delete">删除</string>
     <string name="more">更多</string>
+    <string name="handwriting_clear">清空</string>
+    <string name="cancel">取消</string>
     <string name="handwriting_unavailable">此设备无法使用手写识别。</string>
     <string name="handwriting_no_google">手写识别需要 Google Play 服务，并需一次性下载模型。</string>
     <string name="radians">弧度</string>

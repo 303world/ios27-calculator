@@ -52,6 +52,8 @@
     <string name="cancel">Cancel</string>
     <string name="delete">Delete</string>
     <string name="more">More</string>
+    <string name="handwriting_clear">Clear</string>
+    <string name="cancel">Cancel</string>
     <string name="handwriting_unavailable">Handwriting recognition is unavailable on this device.</string>
     <string name="handwriting_no_google">Handwriting recognition needs Google Play services and a one-time model download.</string>
     <string name="radians">Rad</string>

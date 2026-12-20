@@ -6,7 +6,7 @@
 
 # ML Kit digital ink loads model implementations through Play Services.
 -keep class com.google.mlkit.** { *; }
--keep class com.google.android.gms.internal.mlkit_vision_digitalink.** { *; }
+-keep class com.google.android.gms.internal.mlkit_vision_digital_ink.** { *; }
 
 # kotlinx.serialization
 -keepattributes *Annotation*, InnerClasses
@@ -25,3 +25,11 @@
 -keep class * extends androidx.work.ListenableWorker { *; }
 -keep class androidx.sqlite.** { *; }
 -dontwarn androidx.room.**
+
+# R8 must not merge java.util.Random subclasses/hierarchy (ML Kit uses a custom Random).
+-keep class java.util.Random { *; }
+-keep class * extends java.util.Random { *; }
+-keep class kotlin.random.** { *; }
+-keep class * extends kotlin.random.Random { *; }
+-keep class com.google.android.gms.internal.mlkit_vision_digital_ink.** { *; }
+-keep class com.google.mlkit.common.** { *; }

@@ -3,6 +3,8 @@ package io.github.world303.ios27calculator.ui
 import android.widget.Toast
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.drag
@@ -33,6 +35,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.neoruaa.glasmio.ui.GlasmioBottomSheet
@@ -57,19 +60,39 @@ fun HandwritingSheet(
     GlasmioBottomSheet(
         onDismissRequest = onDismiss,
         title = stringResource(R.string.note_handwriting),
+        fitContent = true,
     ) {
         Column(
             Modifier
                 .fillMaxWidth()
-                .padding(top = sheetPadding.calculateTopPadding())
                 .padding(horizontal = 16.dp)
-                .padding(bottom = sheetPadding.calculateBottomPadding() + 12.dp),
+                .padding(top = 4.dp, bottom = 16.dp),
         ) {
+            Row(
+                Modifier.fillMaxWidth().padding(bottom = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(R.string.cancel),
+                    color = Color.White.copy(alpha = 0.65f),
+                    fontSize = 16.sp,
+                    modifier = Modifier.clickable { onDismiss() }.padding(6.dp),
+                )
+                Text(
+                    text = stringResource(R.string.note_handwriting),
+                    color = Color.White,
+                    fontSize = 17.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.weight(1f),
+                )
+                Spacer(Modifier.width(52.dp))
+            }
             Text(
                 text = stringResource(R.string.math_notes_welcome_body),
-                color = Color.White.copy(alpha = 0.6f),
+                color = Color.White.copy(alpha = 0.55f),
                 fontSize = 13.sp,
-                modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp),
+                modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
             )
             Box(
                 Modifier
@@ -141,7 +164,7 @@ fun HandwritingSheet(
                         message = null
                     },
                     modifier = Modifier.weight(1f),
-                ) { Text(stringResource(R.string.clear_history)) }
+                ) { Text(stringResource(R.string.handwriting_clear)) }
                 GlasmioButton(
                     onClick = {
                         if (busy || strokes.isEmpty()) return@GlasmioButton
