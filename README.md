@@ -4,9 +4,19 @@
 
 > 非官方项目，与 Apple 无关。界面与交互参考 Apple 官方 iOS 27 支持文档截图与公开资料，玻璃材质使用开源库 [Glasmio](https://github.com/NEORUAA/Glasmio)（Apache-2.0，对 iOS 27 Liquid Glass 的 1:1 复刻）。
 
+![基本](docs/screenshots/basic.jpg) ![科学](docs/screenshots/scientific.jpg) ![换算](docs/screenshots/convert.jpg)
+
+![数学笔记](docs/screenshots/math-notes.jpg) ![笔记列表](docs/screenshots/notes-list.jpg)
+
+## 下载
+
+- GitHub Actions 每次提交自动构建：`ios27-calculator-release` 产物（约 44 MB，arm64-v8a + armeabi-v7a）。
+- 发布标签 `v*` 会自动生成 GitHub Release。
+
 ## 功能
 
-- **基本计算器**：实时表达式显示、标准运算优先级、百分比（`100+15%=115`）、重复按 `=` 重复上一步、`C/AC`、长按清除、长按结果拷贝、历史记录。
+- **基本计算器**：表达式显示、标准运算优先级、百分比（`100+15%=115`，再按 `=` 得 `132.25`，输入新数再按 `=` 套用上次运算）、重复按 `=`、`C/AC`、长按 C/删除 全清、长按结果拷贝、历史记录（点历史恢复表达式与结果、编辑删除、清空、长按拷贝）。
+- **状态记忆**：当前模式（基本/科学/换算）、角度单位（度/弧度）、换算所选单位都会持久化，重启 App 后保持。
 - **科学计算器**：`sin/cos/tan` 及反三角与双曲函数（`2nd` 切换）、`x² x³ xʸ eˣ 10ˣ 2ˣ`、`1/x √ ∛ ʸ√ ln log₁₀ log₂`、`x!`、`EE`、`π`、`e`、`Rand`、`Rad/Deg`、`mc m+ m− mr`；横屏自动切换左右分栏布局。
 - **换算**：长度/面积/体积/重量/温度/速度/时间/压力/能量/功率/数据/角度/货币，支持输入即换算、互换单位；汇率在线更新（open.er-api.com，失败时用缓存或离线近似汇率）。
 - **数学笔记**：
@@ -15,14 +25,14 @@
   - 单位与货币混算：`50 m in feet`、`42 meters + 143 feet`、`$100 in CNY`。
   - 二维绘图：`Y = 0.5x + 1`（或任何含两个未定义变量的方程）→ 插入图形；支持拖动/双指缩放、图例工具条、网格开关、等比例坐标轴、复制、删除。
   - 三维绘图：`z = sin(xy/10)` → 插入三维图形；软件光栅 3D 曲面，拖动旋转。
-  - 手写：手写画布 + ML Kit Digital Ink（`zxx-Zsym-x-math` 数学模型，需要 Google Play 服务与一次模型下载）；不可用时保留墨迹并提示。
+  - 手写：手写画布 + ML Kit Digital Ink（优先尝试 `zxx-Zsym-x-math` 数学模型，ML Kit 当前版本若没有该模型会自动回退到 `en-US`；需要 Google Play 服务下载模型，失败时提示并保留墨迹）。
   - 撤销/重做、分享、照片插入、笔记列表（搜索栏在本机存储）。
 - **Liquid Glass**：顶部圆形玻璃按钮、玻璃按键、按下高光与弹性形变、玻璃模式菜单、玻璃底部弹层与弹窗，全部由 Glasmio 渲染。
 - 深色/浅色跟随系统；中英文界面跟随系统语言。
 
 ## 构建
 
-CI 在 GitHub Actions 上免费构建（`.github/workflows/build.yml`）：`testDebugUnitTest` + `assembleDebug` + `assembleRelease`，产物在 Actions 的 Artifacts；打 `v*` 标签会自动发 Release。
+CI 在 GitHub Actions 上免费构建（`.github/workflows/build.yml`）：`testDebugUnitTest`（23 个单元测试：数学引擎、笔记引擎、计算器状态机、模式/单位持久化）+ `assembleDebug` + `assembleRelease`，产物在 Actions 的 Artifacts；打 `v*` 标签会自动发 Release。
 
 本地构建需要 JDK 21、Android SDK 37.1：
 ```sh
@@ -43,8 +53,9 @@ CI 在 GitHub Actions 上免费构建（`.github/workflows/build.yml`）：`test
 
 ## 已知边界
 
-- 手写识别依赖 Google Play 服务；无 GMS 或模型未下载成功时会提示，已写墨迹仍显示在笔记里。
-- 手写「竖式求和」（画横线把上面的数字相加）未实现。
+- 手写识别依赖 Google Play 服务；无 GMS 或模型未下载成功时会提示，已写墨迹仍显示在笔记里。ML Kit 官方模型目录里没有专门的数学手写模型（`zxx-Zsym-x-math` 已不在 manifest 中），回退的英文模型对数字较准、对运算符有限，达不到 Apple 手写数学的水平。
+- 手写「竖式求和」（画横线把上面的数字相加）未实现；手写结果以「识别成文字行」方式插入笔记，而非原位墨迹转写。
+- 图形视图是单个方程一块图（原版可把多个方程叠在同一张图上）；二维图加载入时的默认视窗为 ±10、可拖动和双指缩放，没有原版的坐标轴自动适配动画。
 - 货币汇率来自免费公共接口，仅供参考。
 - `glasmio-icons` 包含完整 SF Symbols 目录，开启资源压缩/R8 后仍会让包体偏大。
 
