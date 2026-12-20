@@ -86,6 +86,7 @@ import io.github.world303.ios27calculator.calc.CalcMode
 import io.github.world303.ios27calculator.calc.Currency
 import io.github.world303.ios27calculator.calc.EvalValue
 import io.github.world303.ios27calculator.data.AppStore
+import kotlinx.coroutines.delay
 import io.github.world303.ios27calculator.data.GraphSpec
 import io.github.world303.ios27calculator.data.NoteData
 import io.github.world303.ios27calculator.data.NoteLine
