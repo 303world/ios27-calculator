@@ -116,7 +116,7 @@ class CalculatorState(private val store: AppStore) {
     }
 
     fun convertResult(): EvalValue? {
-        val v = currentValue() ?: return null
+        val v = currentValue() ?: EvalValue(0.0)
         if (v.unit != null) return null
         return EvalValue(Units.convert(v.number, convertFrom, convertTo))
     }

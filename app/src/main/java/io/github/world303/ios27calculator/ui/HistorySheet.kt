@@ -17,7 +17,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -77,22 +80,33 @@ fun HistorySheet(
                 Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (entries.isNotEmpty()) {
-                    Text(
-                        text = stringResource(if (editing) R.string.history_done else R.string.history_edit),
-                        color = Color(0xFFFF9F0A),
-                        fontSize = 16.sp,
-                        modifier = Modifier.clickable { editing = !editing }.padding(6.dp),
-                    )
+                Box(Modifier.width(92.dp)) {
+                    if (entries.isNotEmpty()) {
+                        Text(
+                            text = stringResource(if (editing) R.string.history_done else R.string.history_edit),
+                            color = Color(0xFFFF9F0A),
+                            fontSize = 16.sp,
+                            modifier = Modifier.clickable { editing = !editing }.padding(6.dp),
+                        )
+                    }
                 }
-                Spacer(Modifier.weight(1f))
-                if (editing) {
-                    Text(
-                        text = stringResource(R.string.history_clear_all),
-                        color = Color(0xFFFF453A),
-                        fontSize = 16.sp,
-                        modifier = Modifier.clickable { confirmClear = true }.padding(6.dp),
-                    )
+                Text(
+                    text = stringResource(R.string.history_title),
+                    color = LocalContentColor.current,
+                    fontSize = 17.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.weight(1f),
+                )
+                Box(Modifier.width(92.dp), contentAlignment = Alignment.CenterEnd) {
+                    if (editing) {
+                        Text(
+                            text = stringResource(R.string.history_clear_all),
+                            color = Color(0xFFFF453A),
+                            fontSize = 16.sp,
+                            modifier = Modifier.clickable { confirmClear = true }.padding(6.dp),
+                        )
+                    }
                 }
             }
             if (entries.isEmpty()) {

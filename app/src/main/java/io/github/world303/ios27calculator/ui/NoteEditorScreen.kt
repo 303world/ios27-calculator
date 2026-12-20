@@ -127,7 +127,12 @@ private class MathLineTransform(
             builder.append(suffix)
             builder.pop()
         }
-        return TransformedText(builder.toAnnotatedString(), OffsetMapping.Identity)
+        val mapping = object : OffsetMapping {
+            override fun originalToTransformed(offset: Int): Int = offset.coerceIn(0, raw.length)
+            // Offsets inside the appended result collapse to the end of the editable text.
+            override fun transformedToOriginal(offset: Int): Int = offset.coerceIn(0, raw.length)
+        }
+        return TransformedText(builder.toAnnotatedString(), mapping)
     }
 }
 
