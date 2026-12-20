@@ -85,14 +85,14 @@ fun CalculatorScreen(
     if (pickerFrom) {
         UnitPickerSheet(
             initial = state.convertFrom,
-            onPick = { state.setConvertFrom(it); pickerFrom = false },
+            onPick = { state.chooseConvertFrom(it); pickerFrom = false },
             onDismiss = { pickerFrom = false },
         )
     }
     if (pickerTo) {
         UnitPickerSheet(
             initial = state.convertTo,
-            onPick = { state.setConvertTo(it); pickerTo = false },
+            onPick = { state.chooseConvertTo(it); pickerTo = false },
             onDismiss = { pickerTo = false },
         )
     }
@@ -128,19 +128,19 @@ private fun CalculatorTopBar(
         ) { backdrop, close ->
             GlasmioMenuItem(
                 title = stringResource(R.string.mode_basic),
-                onClick = { state.setMode(CalcMode.Basic); close() },
+                onClick = { state.selectMode(CalcMode.Basic); close() },
                 checked = state.mode == CalcMode.Basic,
                 backdrop = backdrop,
             )
             GlasmioMenuItem(
                 title = stringResource(R.string.mode_scientific),
-                onClick = { state.setMode(CalcMode.Scientific); close() },
+                onClick = { state.selectMode(CalcMode.Scientific); close() },
                 checked = state.mode == CalcMode.Scientific,
                 backdrop = backdrop,
             )
             GlasmioMenuItem(
                 title = stringResource(R.string.mode_convert),
-                onClick = { state.setMode(CalcMode.Convert); close() },
+                onClick = { state.selectMode(CalcMode.Convert); close() },
                 checked = state.mode == CalcMode.Convert,
                 backdrop = backdrop,
             )

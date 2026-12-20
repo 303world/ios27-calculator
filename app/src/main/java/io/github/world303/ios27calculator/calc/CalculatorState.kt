@@ -80,7 +80,7 @@ class CalculatorState(private val store: AppStore) {
     // Mode and settings
     // ------------------------------------------------------------------
 
-    fun setMode(newMode: CalcMode) {
+    fun selectMode(newMode: CalcMode) {
         if (mode == newMode) return
         mode = newMode
         errorText = null
@@ -107,11 +107,11 @@ class CalculatorState(private val store: AppStore) {
         convertTo = f
     }
 
-    fun setConvertFrom(unit: UnitRef) {
+    fun chooseConvertFrom(unit: UnitRef) {
         convertFrom = unit
     }
 
-    fun setConvertTo(unit: UnitRef) {
+    fun chooseConvertTo(unit: UnitRef) {
         convertTo = unit
     }
 
