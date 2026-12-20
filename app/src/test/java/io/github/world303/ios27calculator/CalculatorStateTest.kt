@@ -38,6 +38,7 @@ class CalculatorStateTest {
                 c == '(' -> pressOpenParen()
                 c == ')' -> pressCloseParen()
                 c == '=' -> pressEquals()
+                c == '%' -> pressPercent()
                 else -> {}
             }
         }
