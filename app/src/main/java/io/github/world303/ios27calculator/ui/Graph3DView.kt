@@ -222,11 +222,12 @@ fun Graph3DView(
                         val z11 = zs[i + 1][j + 1]
                         val z01 = zs[i][j + 1]
                         if (z00.isNaN() || z10.isNaN() || z11.isNaN() || z01.isNaN()) continue
-                        val x0 = xs[i] / range
-                        val x1 = xs[i + 1] / range
-                        val y0 = xs[j] / range
-                        val y1 = xs[j + 1] / range
-                        val zn = listOf(z00, z10, z11, z01).map { (it / range).coerceIn(-1.25f, 1.25f) }
+                        val fr = range.toFloat()
+                        val x0 = xs[i] / fr
+                        val x1 = xs[i + 1] / fr
+                        val y0 = xs[j] / fr
+                        val y1 = xs[j + 1] / fr
+                        val zn = listOf(z00, z10, z11, z01).map { (it / fr).coerceIn(-1.25f, 1.25f) }
                         val p0 = project(x0, y0, zn[0])
                         val p1 = project(x1, y0, zn[1])
                         val p2 = project(x1, y1, zn[2])

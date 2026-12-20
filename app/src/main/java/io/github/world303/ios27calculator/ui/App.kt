@@ -74,6 +74,10 @@ fun CalculatorApp(
                         store = store,
                         palette = palette,
                         onBack = { route = AppRoute.Notes },
+                        onOpenCalculator = { mode ->
+                            if (mode != null) calcState.selectMode(mode)
+                            route = AppRoute.Calculator
+                        },
                     )
                 }
             }

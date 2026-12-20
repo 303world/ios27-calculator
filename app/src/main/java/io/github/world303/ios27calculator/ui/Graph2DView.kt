@@ -110,7 +110,6 @@ fun Graph2DView(
                 GraphToolbarIcon("square.grid.2x2", { onToggleGrid() }, palette, active = showGrid)
                 GraphToolbarIcon("plus.square.on.square", { onDuplicate() }, palette)
                 GraphToolbarIcon("trash", { onDelete() }, palette, tint = Color(0xFFFF453A))
-                GraphToolbarIcon("ellipsis", { onToggleGrid() }, palette, invisible = true)
             }
         }
         Box(
@@ -149,10 +148,11 @@ fun Graph2DView(
                 fun sy(y: Double): Float = (h / 2f - (y - centerY) * px).toFloat()
 
                 val step = niceStep(px)
+                var guard = 0
 
                 if (showGrid) {
                     var gx = floor(xMin / step) * step
-                    var guard = 0
+                    guard = 0
                     while (gx <= xMax && guard < 400) {
                         if (abs(gx) > step * 0.001) {
                             val x = sx(gx)

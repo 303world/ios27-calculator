@@ -1,11 +1,134 @@
 package io.github.world303.ios27calculator.ui
 
+import android.content.Intent
+import android.graphics.BitmapFactory
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.OffsetMapping
+import androidx.compose.ui.text.input.TransformedText
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import io.github.neoruaa.glasmio.glass.GlassSurface
+import io.github.neoruaa.glasmio.glass.NavigationGlassMaterial
+import io.github.neoruaa.glasmio.icons.SfIcon
+import io.github.neoruaa.glasmio.ui.GlasmioAlertButtonRole
+import io.github.neoruaa.glasmio.ui.GlasmioAlertButtonSpec
+import io.github.neoruaa.glasmio.ui.GlasmioAlertDialog
+import io.github.neoruaa.glasmio.ui.GlasmioMenu
+import io.github.neoruaa.glasmio.ui.GlasmioMenuItem
+import io.github.world303.ios27calculator.R
+import io.github.world303.ios27calculator.calc.CalcMode
+import io.github.world303.ios27calculator.calc.Currency
+import io.github.world303.ios27calculator.calc.EvalValue
 import io.github.world303.ios27calculator.data.AppStore
+import io.github.world303.ios27calculator.data.GraphSpec
+import io.github.world303.ios27calculator.data.NoteData
+import io.github.world303.ios27calculator.data.NoteLine
+import io.github.world303.ios27calculator.notes.LineEval
+import io.github.world303.ios27calculator.notes.NotesEngine
+import java.util.UUID
+
+private class MathLineTransform(
+    private val suffix: String?,
+    private val suffixColor: Color,
+    private val variables: Set<String>,
+    private val variableColor: Color,
+    private val baseColor: Color,
+    private val compact: Boolean,
+) : VisualTransformation {
+    override fun filter(text: AnnotatedString): TransformedText {
+        val raw = text.text
+        val builder = AnnotatedString.Builder()
+        var i = 0
+        while (i < raw.length) {
+            val c = raw[i]
+            if (c.isLetter()) {
+                var j = i + 1
+                while (j < raw.length && (raw[j].isLetterOrDigit() || raw[j] == '_')) j++
+                val word = raw.substring(i, j)
+                val color = if (variables.contains(word)) variableColor else baseColor
+                builder.pushStyle(SpanStyle(color = color))
+                builder.append(word)
+                builder.pop()
+                i = j
+            } else {
+                builder.pushStyle(SpanStyle(color = baseColor))
+                builder.append(c)
+                builder.pop()
+                i++
+            }
+        }
+        if (suffix != null) {
+            builder.pushStyle(SpanStyle(color = suffixColor))
+            if (!compact) builder.append(" ")
+            builder.append(suffix)
+            builder.pop()
+        }
+        return TransformedText(builder.toAnnotatedString(), OffsetMapping.Identity)
+    }
+}
 
 @Composable
 fun NoteEditorScreen(
@@ -13,8 +136,580 @@ fun NoteEditorScreen(
     store: AppStore,
     palette: CalcPalette,
     onBack: () -> Unit,
+    onOpenCalculator: (CalcMode?) -> Unit = {},
 ) {
-    Box(Modifier.fillMaxSize()) {
-        Text("Note editor")
+    val stored = store.notes.firstOrNull { it.id == noteId }
+    if (stored == null) {
+        LaunchedEffect(Unit) { onBack() }
+        return
+    }
+    var working by remember(noteId) { mutableStateOf(stored) }
+    val undoStack = remember(noteId) { mutableStateListOf<NoteData>() }
+    val redoStack = remember(noteId) { mutableStateListOf<NoteData>() }
+    var activeLineId by remember(noteId) { mutableStateOf<String?>(null) }
+    var selectedGraphId by remember(noteId) { mutableStateOf<String?>(null) }
+    var handwritingOpen by remember { mutableStateOf(false) }
+    var deleteConfirm by remember { mutableStateOf(false) }
+    var moreMenu by remember { mutableStateOf(false) }
+    var modeMenu by remember { mutableStateOf(false) }
+    val focusManager = LocalFocusManager.current
+    val context = LocalContext.current
+    val scroll = rememberScrollState()
+    val resultMode = store.settings.resultMode
+    val currencyRevision = Currency.revision
+    val analysis = remember(working.lines, currencyRevision) { NotesEngine.analyze(working) }
+    var undoCoalesceKey by remember { mutableStateOf<Pair<String, Long>?>(null) }
+
+    fun apply(new: NoteData, coalesceKey: String? = null) {
+        if (new == working) return
+        val now = System.currentTimeMillis()
+        val last = undoCoalesceKey
+        if (coalesceKey != null && last != null && last.first == coalesceKey && now - last.second < 1500) {
+            // Coalesce rapid typing into one undo step.
+            undoCoalesceKey = coalesceKey to now
+        } else {
+            undoStack.add(working)
+            if (undoStack.size > 120) undoStack.removeAt(0)
+            redoStack.clear()
+            undoCoalesceKey = coalesceKey?.let { it to now }
+        }
+        working = new.copy(updated = now)
+        store.upsertNote(working)
+    }
+
+    fun updateLine(id: String, coalesce: Boolean = true, transform: (NoteLine) -> NoteLine) {
+        val list = working.lines.map { if (it.id == id) transform(it) else it }
+        apply(working.copy(lines = list), coalesceKey = if (coalesce) "line:$id" else null)
+    }
+
+    fun addLineAfter(afterId: String?, text: String = ""): String {
+        val line = NoteLine(id = UUID.randomUUID().toString(), text = text)
+        val list = working.lines.toMutableList()
+        val idx = if (afterId != null) list.indexOfFirst { it.id == afterId } else -1
+        if (idx >= 0) list.add(idx + 1, line) else list.add(line)
+        apply(working.copy(lines = list), coalesceKey = null)
+        return line.id
+    }
+
+    fun removeLine(id: String) {
+        apply(working.copy(lines = working.lines.filterNot { it.id == id }), coalesceKey = null)
+        if (activeLineId == id) activeLineId = null
+    }
+
+    fun undo() {
+        val prev = undoStack.removeLastOrNull() ?: return
+        redoStack.add(working)
+        working = prev
+        store.upsertNote(prev)
+        undoCoalesceKey = null
+    }
+
+    fun redo() {
+        val next = redoStack.removeLastOrNull() ?: return
+        undoStack.add(working)
+        working = next
+        store.upsertNote(next)
+        undoCoalesceKey = null
+    }
+
+    val photoLauncher = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) {
+            val path = store.importImage(uri)
+            if (path != null) {
+                val newLine = NoteLine(id = UUID.randomUUID().toString(), kind = 1, imagePath = path)
+                apply(working.copy(lines = working.lines + newLine), coalesceKey = null)
+            }
+        }
+    }
+
+    fun shareNote() {
+        val sb = StringBuilder()
+        if (working.title.isNotBlank()) sb.append(working.title).append("\n\n")
+        working.lines.forEach { line ->
+            if (line.text.isNotBlank()) {
+                sb.append(line.text)
+                val ev = analysis.evals.getOrNull(working.lines.indexOf(line))
+                if (ev?.resultText != null && ev.appended) sb.append(" = ").append(ev.resultText)
+                sb.append('\n')
+            }
+        }
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_SUBJECT, working.title.ifBlank { "Math Notes" })
+            putExtra(Intent.EXTRA_TEXT, sb.toString().trim())
+        }
+        runCatching { context.startActivity(Intent.createChooser(intent, null)) }
+    }
+
+    // Guarantee the latest edit reaches disk if the screen is disposed abruptly.
+    DisposableEffect(Unit) {
+        onDispose { runCatching { store.upsertNote(working) } }
+    }
+
+    Box(
+        Modifier
+            .fillMaxSize()
+            .windowInsetsPadding(WindowInsets.statusBars)
+            .windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars))
+    ) {
+        Column(Modifier.fillMaxSize()) {
+            // ---------------- Top toolbar ----------------
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                GlassIconCircle(onClick = onBack) {
+                    SfIcon("chevron.left", stringResource(R.string.note_back), size = 22.dp, tint = palette.primaryText)
+                }
+                Spacer(Modifier.weight(1f))
+                Box(Modifier.alpha(if (undoStack.isNotEmpty()) 1f else 0.4f)) {
+                    GlassIconCircle(onClick = { if (undoStack.isNotEmpty()) undo() }) {
+                        SfIcon("arrow.uturn.backward", stringResource(R.string.note_undo), size = 20.dp, tint = palette.primaryText)
+                    }
+                }
+                Spacer(Modifier.width(8.dp))
+                Box(Modifier.alpha(if (redoStack.isNotEmpty()) 1f else 0.4f)) {
+                    GlassIconCircle(onClick = { if (redoStack.isNotEmpty()) redo() }) {
+                        SfIcon("arrow.uturn.forward", stringResource(R.string.note_redo), size = 20.dp, tint = palette.primaryText)
+                    }
+                }
+                Spacer(Modifier.width(8.dp))
+                GlasmioMenu(
+                    expanded = modeMenu,
+                    onExpandedChange = { modeMenu = it },
+                    itemCount = 3,
+                    anchor = { open ->
+                        GlassIconCircle(onClick = open) {
+                            CalculatorGlyph(Modifier.size(22.dp), tint = palette.primaryText)
+                        }
+                    },
+                ) { backdrop, close ->
+                    GlasmioMenuItem(stringResource(R.string.mode_basic), {
+                        close(); onOpenCalculator(CalcMode.Basic)
+                    }, backdrop = backdrop)
+                    GlasmioMenuItem(stringResource(R.string.mode_scientific), {
+                        close(); onOpenCalculator(CalcMode.Scientific)
+                    }, backdrop = backdrop)
+                    GlasmioMenuItem(stringResource(R.string.mode_convert), {
+                        close(); onOpenCalculator(CalcMode.Convert)
+                    }, backdrop = backdrop)
+                }
+                Spacer(Modifier.width(8.dp))
+                GlassIconCircle(onClick = { shareNote() }) {
+                    SfIcon("square.and.arrow.up", stringResource(R.string.note_share), size = 20.dp, tint = palette.primaryText)
+                }
+                Spacer(Modifier.width(8.dp))
+                GlasmioMenu(
+                    expanded = moreMenu,
+                    onExpandedChange = { moreMenu = it },
+                    itemCount = 5,
+                    reserveCheckmarkSpace = true,
+                    expandFromAnchor = Alignment.End,
+                    anchor = { open ->
+                        GlassIconCircle(onClick = open) {
+                            SfIcon("ellipsis", stringResource(R.string.note_more), size = 20.dp, tint = palette.primaryText)
+                        }
+                    },
+                ) { backdrop, close ->
+                    val setMode = { mode: Int ->
+                        store.updateSettings { it.copy(resultMode = mode) }
+                        close()
+                    }
+                    GlasmioMenuItem(
+                        title = stringResource(R.string.note_results_automatic),
+                        onClick = { setMode(0) },
+                        checked = resultMode == 0,
+                        subtitle = stringResource(R.string.note_show_results),
+                        backdrop = backdrop,
+                    )
+                    GlasmioMenuItem(
+                        title = stringResource(R.string.note_results_suggestions),
+                        onClick = { setMode(1) },
+                        checked = resultMode == 1,
+                        backdrop = backdrop,
+                    )
+                    GlasmioMenuItem(
+                        title = stringResource(R.string.note_results_never),
+                        onClick = { setMode(2) },
+                        checked = resultMode == 2,
+                        backdrop = backdrop,
+                    )
+                    GlasmioMenuItem(
+                        title = stringResource(R.string.insert_photo),
+                        onClick = {
+                            close()
+                            runCatching {
+                                photoLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                            }
+                        },
+                        systemName = "photo",
+                        backdrop = backdrop,
+                    )
+                    GlasmioMenuItem(
+                        title = stringResource(R.string.note_delete),
+                        onClick = { close(); deleteConfirm = true },
+                        destructive = true,
+                        systemName = "trash",
+                        backdrop = backdrop,
+                    )
+                }
+            }
+
+            // ---------------- Note body ----------------
+            Column(
+                Modifier.fillMaxWidth().weight(1f).verticalScroll(scroll).padding(horizontal = 18.dp)
+            ) {
+                BasicTextField(
+                    value = working.title,
+                    onValueChange = { t -> apply(working.copy(title = t.replace("\n", "")), coalesceKey = "title") },
+                    textStyle = TextStyle(color = palette.primaryText, fontSize = 28.sp, fontWeight = FontWeight.Bold),
+                    cursorBrush = SolidColor(palette.accent),
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+                    decorationBox = { inner ->
+                        Box {
+                            if (working.title.isEmpty()) {
+                                Text(
+                                    stringResource(R.string.note_title_placeholder),
+                                    color = palette.secondaryText,
+                                    fontSize = 28.sp,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                            }
+                            inner()
+                        }
+                    },
+                )
+                Spacer(Modifier.height(8.dp))
+                working.lines.forEachIndexed { index, line ->
+                    key(line.id) {
+                        val lineEval = analysis.evals.getOrNull(index) ?: LineEval()
+                        val env = analysis.envBefore.getOrNull(index) ?: emptyMap()
+                        val focusRequester = remember { FocusRequester() }
+                        LaunchedEffect(activeLineId) {
+                            if (activeLineId == line.id) runCatching { focusRequester.requestFocus() }
+                        }
+                        if (line.kind == 1 && line.imagePath != null) {
+                            val bitmap = remember(line.imagePath) {
+                                runCatching { BitmapFactory.decodeFile(store.imageFile(line.imagePath).absolutePath) }.getOrNull()
+                            }
+                            if (bitmap != null) {
+                                Image(
+                                    bitmap = bitmap.asImageBitmap(),
+                                    contentDescription = null,
+                                    contentScale = ContentScale.FillWidth,
+                                    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).clip(RoundedCornerShape(4.dp)),
+                                )
+                            }
+                        } else {
+                            val endsWithEq = line.text.trimEnd().endsWith("=") || line.text.trimEnd().endsWith("＝")
+                            val showResult = lineEval.resultText != null && lineEval.appended && when (resultMode) {
+                                0 -> true
+                                1 -> line.committed || endsWithEq
+                                else -> false
+                            }
+                            val suffix = if (showResult && lineEval.resultText != null) {
+                                if (endsWithEq) lineEval.resultText else "= " + lineEval.resultText
+                            } else null
+                            val vars = env.keys + listOfNotNull(lineEval.variableName)
+                            val transform = MathLineTransform(
+                                suffix = suffix,
+                                suffixColor = palette.accent,
+                                variables = vars,
+                                variableColor = palette.accent,
+                                baseColor = palette.primaryText,
+                                compact = endsWithEq,
+                            )
+                            val showError = lineEval.error != null && line.text.any { it.isDigit() || it == '=' }
+                            Column(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
+                                Box(
+                                    Modifier.fillMaxWidth().pointerInput(line.id) {
+                                        detectTapGestures(onTap = {
+                                            selectedGraphId = null
+                                            activeLineId = line.id
+                                        })
+                                    }
+                                ) {
+                                    BasicTextField(
+                                        value = line.text,
+                                        onValueChange = { raw ->
+                                            val text = raw.replace("\n", "")
+                                            val justSpaced = text.endsWith(" ") && lineEval.resultText != null && lineEval.appended
+                                            if (justSpaced) {
+                                                updateLine(line.id) { it.copy(text = text.trimEnd(), committed = true) }
+                                            } else {
+                                                updateLine(line.id) { it.copy(text = text) }
+                                            }
+                                        },
+                                        textStyle = TextStyle(
+                                            color = palette.primaryText,
+                                            fontSize = 19.sp,
+                                            lineHeight = 26.sp,
+                                            fontFeatureSettings = "tnum",
+                                        ),
+                                        cursorBrush = SolidColor(palette.accent),
+                                        singleLine = true,
+                                        visualTransformation = transform,
+                                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                                        keyboardActions = KeyboardActions(onDone = {
+                                            if (line.text.isBlank()) {
+                                                focusManager.clearFocus()
+                                            } else {
+                                                val newId = addLineAfter(line.id)
+                                                activeLineId = newId
+                                            }
+                                        }),
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .focusRequester(focusRequester)
+                                            .onFocusChanged { state -> if (state.isFocused) activeLineId = line.id }
+                                            .dottedUnderline(showError),
+                                        decorationBox = { inner ->
+                                            Box {
+                                                if (line.text.isEmpty()) {
+                                                    Text(
+                                                        stringResource(R.string.note_body_placeholder),
+                                                        color = palette.secondaryText.copy(alpha = 0.6f),
+                                                        fontSize = 19.sp,
+                                                    )
+                                                }
+                                                inner()
+                                            }
+                                        },
+                                    )
+                                }
+                                // Graph attached below this line
+                                line.graph?.let { graph ->
+                                    val plan = lineEval.graphPlan
+                                    val rhs = NotesEngine.splitEquation(line.text)?.second?.trim()?.trimEnd('=')?.trim()
+                                    if (plan != null && !rhs.isNullOrBlank()) {
+                                        val selected = selectedGraphId == graph.id
+                                        val commonModifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+                                        val duplicate = {
+                                            val dup = NoteLine(
+                                                id = UUID.randomUUID().toString(),
+                                                text = line.text,
+                                                graph = graph.copy(id = UUID.randomUUID().toString()),
+                                            )
+                                            val list = working.lines.toMutableList()
+                                            list.add(index + 1, dup)
+                                            apply(working.copy(lines = list), coalesceKey = null)
+                                        }
+                                        if (plan.dim == 3 && plan.x3Var != null && plan.y3Var != null) {
+                                            Graph3DView(
+                                                rhs = rhs,
+                                                env = env,
+                                                xVar = plan.x3Var,
+                                                yVar = plan.y3Var,
+                                                showGrid = graph.showGrid,
+                                                selected = selected,
+                                                onSelect = { selectedGraphId = graph.id },
+                                                onDeselect = { if (selectedGraphId == graph.id) selectedGraphId = null },
+                                                onToggleGrid = {
+                                                    updateLine(line.id, coalesce = false) {
+                                                        it.copy(graph = graph.copy(showGrid = !graph.showGrid))
+                                                    }
+                                                },
+                                                onDuplicate = duplicate,
+                                                onDelete = { updateLine(line.id, coalesce = false) { it.copy(graph = null) } },
+                                                modifier = commonModifier,
+                                                palette = palette,
+                                            )
+                                        } else if (plan.dim == 2 && plan.xVar != null) {
+                                            Graph2DView(
+                                                rhs = rhs,
+                                                env = env,
+                                                xVar = plan.xVar,
+                                                yVar = plan.yVar ?: "",
+                                                showGrid = graph.showGrid,
+                                                selected = selected,
+                                                onSelect = { selectedGraphId = graph.id },
+                                                onDeselect = { if (selectedGraphId == graph.id) selectedGraphId = null },
+                                                onToggleGrid = {
+                                                    updateLine(line.id, coalesce = false) {
+                                                        it.copy(graph = graph.copy(showGrid = !graph.showGrid))
+                                                    }
+                                                },
+                                                onDuplicate = duplicate,
+                                                onDelete = { updateLine(line.id, coalesce = false) { it.copy(graph = null) } },
+                                                modifier = commonModifier,
+                                                palette = palette,
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                Row(
+                    Modifier.fillMaxWidth().padding(vertical = 8.dp).clickable {
+                        val id = addLineAfter(working.lines.lastOrNull()?.id)
+                        activeLineId = id
+                    },
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    SfIcon("plus", null, size = 15.dp, tint = palette.secondaryText)
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(R.string.add_line), color = palette.secondaryText, fontSize = 15.sp)
+                }
+                Spacer(Modifier.height(110.dp))
+            }
+
+            // ---------------- Suggestions / insert-graph chips ----------------
+            val activeIndex = working.lines.indexOfFirst { it.id == activeLineId }
+            if (activeIndex >= 0) {
+                val activeLine = working.lines[activeIndex]
+                val activeEval = analysis.evals.getOrNull(activeIndex)
+                val activeEndsEq = activeLine.text.trimEnd().endsWith("=") || activeLine.text.trimEnd().endsWith("＝")
+                val plan = activeEval?.graphPlan
+                val showGraphChip = plan != null && activeLine.graph == null
+                val showResultChip = resultMode == 1 && activeEval?.resultText != null &&
+                    activeEval.appended && !activeLine.committed && !activeEndsEq
+                if (showGraphChip || showResultChip) {
+                    Row(
+                        Modifier.fillMaxWidth().padding(horizontal = 18.dp).padding(bottom = 84.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        if (showResultChip && activeEval?.resultText != null) {
+                            SuggestionChip("= ${activeEval.resultText}", palette) {
+                                val resultText = activeEval.resultText
+                                updateLine(activeLine.id, coalesce = false) { it.copy(committed = true) }
+                                if (resultText != null) activeLineId = activeLine.id
+                                focusManager.clearFocus()
+                            }
+                        }
+                        if (showGraphChip && plan != null) {
+                            SuggestionChip(
+                                stringResource(if (plan.dim == 3) R.string.insert_3d_graph else R.string.insert_graph),
+                                palette,
+                            ) {
+                                updateLine(activeLine.id, coalesce = false) {
+                                    it.copy(graph = GraphSpec(UUID.randomUUID().toString(), plan.dim))
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // ---------------- Bottom floating toolbar ----------------
+        Row(
+            Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp)
+                .padding(bottom = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            GlassSurface(
+                modifier = Modifier.height(52.dp),
+                shape = RoundedCornerShape(50),
+                material = NavigationGlassMaterial.RegularSmall,
+                navigationSurfaceColor = if (palette.dark) Color(0xFF3A3A3C) else Color(0xFFD1D1D6),
+            ) {
+                Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    BarIcon("list.bullet", stringResource(R.string.notes_title), palette) { onBack() }
+                    BarIcon("paperclip", stringResource(R.string.insert_photo), palette) {
+                        runCatching {
+                            photoLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                        }
+                    }
+                    BarIcon("pencil.tip", stringResource(R.string.note_handwriting), palette) { handwritingOpen = true }
+                }
+            }
+            Spacer(Modifier.weight(1f))
+            GlassIconCircle(
+                onClick = {
+                    val id = addLineAfter(working.lines.lastOrNull()?.id)
+                    activeLineId = id
+                },
+                size = 52.dp,
+            ) {
+                SfIcon("square.and.pencil", stringResource(R.string.add_line), size = 22.dp, tint = palette.primaryText)
+            }
+        }
+    }
+
+    if (handwritingOpen) {
+        HandwritingSheet(
+            onDismiss = { handwritingOpen = false },
+            onText = { text ->
+                handwritingOpen = false
+                val newLines = text.split('\n').map { it.trim() }.filter { it.isNotEmpty() }
+                if (newLines.isNotEmpty()) {
+                    val list = working.lines.toMutableList()
+                    val added = newLines.map { NoteLine(id = UUID.randomUUID().toString(), text = it, committed = true) }
+                    list.addAll(added)
+                    apply(working.copy(lines = list), coalesceKey = null)
+                    activeLineId = added.last().id
+                }
+            },
+        )
+    }
+
+    if (deleteConfirm) {
+        GlasmioAlertDialog(
+            visible = true,
+            onDismissRequest = { deleteConfirm = false },
+            title = stringResource(R.string.note_delete_confirm),
+            buttons = listOf(
+                GlasmioAlertButtonSpec(stringResource(R.string.cancel), { deleteConfirm = false }, GlasmioAlertButtonRole.Cancel),
+                GlasmioAlertButtonSpec(stringResource(R.string.delete), {
+                    deleteConfirm = false
+                    store.deleteNote(noteId)
+                    onBack()
+                }, GlasmioAlertButtonRole.Destructive),
+            ),
+        )
     }
 }
+
+@Composable
+private fun SuggestionChip(
+    text: String,
+    palette: CalcPalette,
+    onClick: () -> Unit,
+) {
+    Box(
+        Modifier
+            .clip(RoundedCornerShape(50))
+            .background(if (palette.dark) Color(0xFF2C2C2E) else Color(0xFFE5E5EA))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 9.dp),
+    ) {
+        Text(text = text, color = palette.accent, fontSize = 17.sp, fontWeight = FontWeight.Medium)
+    }
+}
+
+@Composable
+private fun BarIcon(
+    icon: String,
+    description: String,
+    palette: CalcPalette,
+    onClick: () -> Unit,
+) {
+    Box(
+        Modifier
+            .size(44.dp)
+            .clip(RoundedCornerShape(50))
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        SfIcon(icon, description, size = 19.dp, tint = palette.primaryText)
+    }
+}
+
+private fun Modifier.dottedUnderline(show: Boolean): Modifier =
+    if (!show) this else this.then(
+        Modifier.drawBehind {
+            drawLine(
+                color = Color(0xFFFF453A).copy(alpha = 0.7f),
+                start = androidx.compose.ui.geometry.Offset(0f, size.height - 1.dp.toPx()),
+                end = androidx.compose.ui.geometry.Offset(size.width, size.height - 1.dp.toPx()),
+                strokeWidth = 1.5.dp.toPx(),
+                pathEffect = PathEffect.dashPathEffect(floatArrayOf(5f, 5f)),
+            )
+        }
+    )
