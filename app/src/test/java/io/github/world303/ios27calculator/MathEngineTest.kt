@@ -126,4 +126,48 @@ class MathEngineTest {
         assertEquals("Y", e[4].graphPlan?.yVar)
         assertEquals(3, e[5].graphPlan?.dim)
     }
+
+    @Test
+    fun graphEvaluation() {
+        val note = NoteData(
+            id = "g",
+            lines = listOf(
+                NoteLine("1", "N = 100"),
+                NoteLine("2", "Y = N(1/2)^(x/5)"),
+                NoteLine("3", "z = sin(xy/10)"),
+            ),
+        )
+        val a = NotesEngine.analyze(note)
+        val p = a.evals[1].graphPlan!!
+        assertEquals(2, p.dim)
+        assertEquals("x", p.xVar)
+        assertEquals("Y", p.yVar)
+        val env = a.envBefore[1]
+        assertEquals(100.0, NotesEngine.evalGraph2D("N(1/2)^(x/5)", env, "x", 0.0)!!, 1e-9)
+        assertEquals(50.0, NotesEngine.evalGraph2D("N(1/2)^(x/5)", env, "x", 5.0)!!, 1e-9)
+        val p3 = a.evals[2].graphPlan!!
+        assertEquals(3, p3.dim)
+        assertEquals(0.0, NotesEngine.evalGraph3D("sin(xy/10)", a.envBefore[2], p3.x3Var!!, p3.y3Var!!, 1.0, 0.0)!!, 1e-9)
+        assertEquals(kotlin.math.sin(1.0), NotesEngine.evalGraph3D("sin(xy/10)", a.envBefore[2], p3.x3Var!!, p3.y3Var!!, 5.0, 2.0)!!, 1e-9)
+    }
+
+    @Test
+    fun noteUnitsAndFullWidthInput() {
+        val note = NoteData(
+            id = "u",
+            lines = listOf(
+                NoteLine("1", "50 m in feet"),
+                NoteLine("2", "total = 100＋5"),
+                NoteLine("3", "days ＝ 6"),
+                NoteLine("4", "total × days"),
+            ),
+        )
+        val a = NotesEngine.analyze(note)
+        val v = a.evals[0].resultValue!!
+        assertEquals("ft", v.unit?.unit?.id)
+        assertEquals(164.0419947, v.number, 1e-4)
+        assertEquals("105", a.evals[1].resultText)
+        assertEquals("6", a.evals[2].resultText)
+        assertEquals("630", a.evals[3].resultText)
+    }
 }
