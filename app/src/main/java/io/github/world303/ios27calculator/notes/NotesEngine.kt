@@ -193,15 +193,20 @@ object NotesEngine {
             if (name.length > 1 && lower in constants) continue
             if (isFunctionName(lower)) continue
             if (env.containsKey(name)) continue
-            // Check single-letter product (e.g. "at" with a and t defined)
-            if (name.length > 1 && name.all { env.containsKey(it.toString()) }) continue
-            // Unit names directly after a number are not variables.
             val before = expression.getOrNull(m.range.first - 1)
-            if (Units.lookup(name) != null && (before == null || before.isDigit() || before == ' ' || before == '.')) {
-                // Could still be a variable; env wins. If not defined, treat as unit when preceded by a number.
-                if (before != null && (before.isDigit() || before == '.')) continue
+            // A unit written immediately after a number: "50m", "3.5kg".
+            if (Units.lookup(name) != null && before != null && (before.isDigit() || before == '.')) continue
+            if (name.length == 1) {
+                result.add(name)
+            } else if (name.all { it.isLetter() }) {
+                // "at" with a defined leaves t; "xy" leaves both x and y.
+                for (ch in name) {
+                    val s = ch.toString()
+                    if (!env.containsKey(s)) result.add(s)
+                }
+            } else {
+                result.add(name)
             }
-            result.add(name)
         }
         return result.toList()
     }

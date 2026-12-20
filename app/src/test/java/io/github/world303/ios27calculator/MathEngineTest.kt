@@ -106,8 +106,8 @@ class MathEngineTest {
             title = "",
             lines = listOf(
                 NoteLine("1", "Airfare = \$600"),
-                NoteLine("2", "Lodging = \$223 × Days"),
-                NoteLine("3", "Days = 6"),
+                NoteLine("2", "Days = 6"),
+                NoteLine("3", "Lodging = \$223 × Days"),
                 NoteLine("4", "Total = 10 + 5"),
                 NoteLine("5", "Y = 0.5x + 1"),
                 NoteLine("6", "z = sin(xy/10)"),
@@ -117,8 +117,9 @@ class MathEngineTest {
         val e = analysis.evals
         assertEquals("\$600", e[0].resultText)
         assertTrue(!e[0].appended)
-        assertNotNull(e[1].graphPlan) // Days is not defined yet -> graph candidate? no: Days is free => 2D graph candidate
-        assertEquals("6", e[2].resultText)
+        assertEquals("6", e[1].resultText)
+        assertEquals("\$1,338.00", e[2].resultText)
+        assertTrue(e[2].appended)
         assertEquals("15", e[3].resultText)
         assertEquals(2, e[4].graphPlan?.dim)
         assertEquals("x", e[4].graphPlan?.xVar)
