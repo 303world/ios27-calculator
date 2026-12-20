@@ -60,14 +60,69 @@ android {
         compose = true
     }
 
+    androidResources {
+        // Keep only the SF Symbols shards this app and Glasmio's built-in controls use.
+        ignoreAssetsPatterns += listOf(
+            "!0.sfc",
+            "!1.sfc",
+            "!2.sfc",
+            "!3.sfc",
+            "!4.sfc",
+            "!5.sfc",
+            "!6.sfc",
+            "!7.sfc",
+            "!8.sfc",
+            "!11.sfc",
+            "!12.sfc",
+            "!13.sfc",
+            "!14.sfc",
+            "!15.sfc",
+            "!16.sfc",
+            "!17.sfc",
+            "!18.sfc",
+            "!25.sfc",
+            "!27.sfc",
+            "!28.sfc",
+            "!29.sfc",
+            "!30.sfc",
+            "!31.sfc",
+            "!32.sfc",
+            "!33.sfc",
+            "!34.sfc",
+            "!35.sfc",
+            "!36.sfc",
+            "!41.sfc",
+            "!43.sfc",
+            "!47.sfc",
+            "!48.sfc",
+            "!52.sfc",
+            "!53.sfc",
+            "!54.sfc",
+            "!55.sfc",
+            "!57.sfc",
+            "!58.sfc",
+            "!59.sfc",
+            "!60.sfc",
+            "!61.sfc",
+            "!62.sfc",
+            "!63.sfc",
+            "!64.sfc",
+            "!65.sfc",
+            "!66.sfc",
+            "!67.sfc",
+            "!68.sfc",
+            "!69.sfc",
+            "!70.sfc",
+            "!72.sfc"
+        )
+    }
+
     packaging {
         resources {
             excludes += setOf(
                 "/META-INF/{AL2.0,LGPL2.1}",
                 "META-INF/LICENSE*",
                 "META-INF/NOTICE*",
-                // Keep only the SF Symbols shards this app and Glasmio's built-in controls use.
-                "assets/glasmio/sfcompose/0.sfc", "assets/glasmio/sfcompose/1.sfc", "assets/glasmio/sfcompose/2.sfc", "assets/glasmio/sfcompose/3.sfc", "assets/glasmio/sfcompose/4.sfc", "assets/glasmio/sfcompose/5.sfc", "assets/glasmio/sfcompose/6.sfc", "assets/glasmio/sfcompose/7.sfc", "assets/glasmio/sfcompose/8.sfc", "assets/glasmio/sfcompose/11.sfc", "assets/glasmio/sfcompose/12.sfc", "assets/glasmio/sfcompose/13.sfc", "assets/glasmio/sfcompose/14.sfc", "assets/glasmio/sfcompose/15.sfc", "assets/glasmio/sfcompose/16.sfc", "assets/glasmio/sfcompose/17.sfc", "assets/glasmio/sfcompose/18.sfc", "assets/glasmio/sfcompose/25.sfc", "assets/glasmio/sfcompose/27.sfc", "assets/glasmio/sfcompose/28.sfc", "assets/glasmio/sfcompose/29.sfc", "assets/glasmio/sfcompose/30.sfc", "assets/glasmio/sfcompose/31.sfc", "assets/glasmio/sfcompose/32.sfc", "assets/glasmio/sfcompose/33.sfc", "assets/glasmio/sfcompose/34.sfc", "assets/glasmio/sfcompose/35.sfc", "assets/glasmio/sfcompose/36.sfc", "assets/glasmio/sfcompose/41.sfc", "assets/glasmio/sfcompose/43.sfc", "assets/glasmio/sfcompose/47.sfc", "assets/glasmio/sfcompose/48.sfc", "assets/glasmio/sfcompose/52.sfc", "assets/glasmio/sfcompose/53.sfc", "assets/glasmio/sfcompose/54.sfc", "assets/glasmio/sfcompose/55.sfc", "assets/glasmio/sfcompose/57.sfc", "assets/glasmio/sfcompose/58.sfc", "assets/glasmio/sfcompose/59.sfc", "assets/glasmio/sfcompose/60.sfc", "assets/glasmio/sfcompose/61.sfc", "assets/glasmio/sfcompose/62.sfc", "assets/glasmio/sfcompose/63.sfc", "assets/glasmio/sfcompose/64.sfc", "assets/glasmio/sfcompose/65.sfc", "assets/glasmio/sfcompose/66.sfc", "assets/glasmio/sfcompose/67.sfc", "assets/glasmio/sfcompose/68.sfc", "assets/glasmio/sfcompose/69.sfc", "assets/glasmio/sfcompose/70.sfc", "assets/glasmio/sfcompose/72.sfc",
             )
         }
     }
