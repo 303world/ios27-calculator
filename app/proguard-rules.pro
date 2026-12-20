@@ -17,3 +17,11 @@
 -keepclasseswithmembers class io.github.world303.ios27calculator.** {
     kotlinx.serialization.KSerializer serializer(...);
 }
+
+# WorkManager / Room come in through ML Kit; keep their reflective pieces.
+-keep class androidx.work.** { *; }
+-keep class androidx.room.** { *; }
+-keep class * extends androidx.room.RoomDatabase { *; }
+-keep class * extends androidx.work.ListenableWorker { *; }
+-keep class androidx.sqlite.** { *; }
+-dontwarn androidx.room.**
