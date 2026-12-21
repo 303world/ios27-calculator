@@ -86,6 +86,8 @@ CI 在 GitHub Actions 上免费构建（`.github/workflows/build.yml`）：`test
 
 ## v1.3.1 更新要点（2026-12-21）
 
+![重新打开恢复上次输入](docs/screenshots/session-restore.jpg)
+
 - **字体换成主人提供的 iOS 26「苹方中简」可变字体**（`res/font/pingfang_sc.ttf`，wght 轴 150–700，含 5 万字形，拉丁数字也是苹方自带的类 SF 设计）。Compose 里按苹方的字重名映射：Light 250 / Regular 330 / Medium 380 / Semibold 520 / Bold 630；显示数字和按键数字从原来的「Light」改成 **Regular 330**（实测官方截图大数字笔画占比 0.113 ≈ 苹方 330 的 0.115；按键数字官方 0.463 介于 330–380 之间）。移除了上一版的 Inter。
 - **重新打开记住上次输入**：iPhone 计算器关掉重开会保留上次输入/结果（iOS 18 论坛常见「计算器停留在上次结果」的反馈）。现在把 expr / justEvaluated / evaluatedExpr / result / lastOp 存成 `calc_session`（SharedPreferences JSON），每次变化通过 snapshotFlow 写入，冷启动用 `CalculatorState(store, store.session)` 恢复；按 AC 清空后重开就是 0。单元测试 `lastInputIsRestoredAfterReopen`。
 
