@@ -57,6 +57,17 @@ class CalculatorState(private val store: CalcPersistence) {
         return Units.findUnit(defaultCat, defaultUnit)!!
     }
 
+    private fun ensureCompatibleUnits() {
+        if (convertFrom.categoryId != convertTo.categoryId || convertFrom.unit.id == convertTo.unit.id) {
+            val partner = Units.partnerForFrom(convertFrom)
+            if (partner != null && partner.categoryId == convertFrom.categoryId) convertTo = partner
+        }
+    }
+
+    init {
+        ensureCompatibleUnits()
+    }
+
     private fun persistUnits() {
         store.updateSettings {
             it.copy(
@@ -129,11 +140,25 @@ class CalculatorState(private val store: CalcPersistence) {
     }
 
     fun chooseConvertFrom(unit: UnitRef) {
+        val oldFrom = convertFrom
+        if (unit.categoryId != convertTo.categoryId) {
+            // iOS keeps both fields compatible: picking a unit in a new category
+            // resets the other field to that category's default partner.
+            Units.partnerForFrom(unit)?.let { convertTo = it }
+        } else if (unit.unit.id == convertTo.unit.id) {
+            convertTo = oldFrom
+        }
         convertFrom = unit
         persistUnits()
     }
 
     fun chooseConvertTo(unit: UnitRef) {
+        val oldTo = convertTo
+        if (unit.categoryId != convertFrom.categoryId) {
+            Units.partnerForTo(unit)?.let { convertFrom = it }
+        } else if (unit.unit.id == convertFrom.unit.id) {
+            convertFrom = oldTo
+        }
         convertTo = unit
         persistUnits()
     }
@@ -141,7 +166,13 @@ class CalculatorState(private val store: CalcPersistence) {
     fun convertResult(): EvalValue? {
         val v = currentValue() ?: EvalValue(0.0)
         if (v.unit != null) return null
-        return EvalValue(Units.convert(v.number, convertFrom, convertTo))
+        if (convertFrom.categoryId != convertTo.categoryId) return null
+        return try {
+            val r = Units.convert(v.number, convertFrom, convertTo)
+            if (r.isFinite()) EvalValue(r) else null
+        } catch (_: Exception) {
+            null
+        }
     }
 
     // ------------------------------------------------------------------

@@ -295,4 +295,57 @@ class CalculatorStateTest {
         assertNotNull(v)
         assertTrue(v!!.number >= 0.0 && v.number < 1.0)
     }
+
+    @Test
+    fun convertKeepsUnitsCompatibleAcrossCategories() {
+        val p = FakePersistence()
+        val s = state(p)
+        s.selectMode(CalcMode.Convert)
+        s.type("100")
+
+        // Switching FROM to currency also moves TO to a currency unit (no crash, real value).
+        s.chooseConvertFrom(Units.findUnit("currency", "USD")!!)
+        assertEquals("currency", s.convertTo.categoryId)
+        assertTrue(s.convertFrom.categoryId == s.convertTo.categoryId)
+        val usdToX = s.convertResult()
+        assertNotNull(usdToX)
+        assertTrue(usdToX!!.number > 0.0)
+
+        // Switching TO to temperature makes FROM temperature too.
+        s.chooseConvertTo(Units.findUnit("temperature", "°F")!!)
+        assertEquals("temperature", s.convertFrom.categoryId)
+        assertEquals(100.0, s.convertResult()!!.number.let { it * 9 / 5 + 32 }, 1e-6)
+
+        // Picking the same unit as the other side swaps instead of producing x -> x.
+        val a = s.convertFrom
+        val b = s.convertTo
+        s.chooseConvertTo(a)
+        assertEquals(a.unit.id, s.convertTo.unit.id)
+        assertTrue(s.convertFrom.unit.id != s.convertTo.unit.id)
+
+        // A persisted mismatched pair is repaired on restart.
+        val broken = FakePersistence(SettingsData(convertFromId = "currency|USD", convertToId = "length|ft"))
+        val s2 = CalculatorState(broken)
+        assertEquals("currency", s2.convertTo.categoryId)
+        assertTrue(s2.convertResult() != null || s2.currentValue() == null)
+    }
+
+    @Test
+    fun fuelAndForceConversions() {
+        val s = state()
+        s.selectMode(CalcMode.Convert)
+        s.chooseConvertFrom(Units.findUnit("fuel", "L/100km")!!)
+        assertEquals("fuel", s.convertTo.categoryId)
+        s.type("5")
+        // 5 L/100km = 235.214583 / 5 mpg
+        val mpg = Units.convert(5.0, Units.findUnit("fuel", "L/100km")!!, Units.findUnit("fuel", "mpg")!!)
+        assertEquals(47.0429166, mpg, 1e-4)
+        // Round trip through km/L
+        val kml = Units.convert(5.0, Units.findUnit("fuel", "L/100km")!!, Units.findUnit("fuel", "km/L")!!)
+        assertEquals(20.0, kml, 1e-9)
+        assertEquals(5.0, Units.convert(20.0, Units.findUnit("fuel", "km/L")!!, Units.findUnit("fuel", "L/100km")!!), 1e-9)
+
+        assertEquals(9.80665, Units.convert(1.0, Units.findUnit("force", "kgf")!!, Units.findUnit("force", "N")!!), 1e-9)
+        assertEquals(4.4482216152605, Units.convert(1.0, Units.findUnit("force", "lbf")!!, Units.findUnit("force", "N")!!), 1e-9)
+    }
 }

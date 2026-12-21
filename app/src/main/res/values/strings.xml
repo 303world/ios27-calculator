@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Calculator</string>
+    <string name="convert_swap">Swap units</string>
     <string name="mode_basic">Basic</string>
     <string name="mode_scientific">Scientific</string>
     <string name="mode_convert">Convert</string>

@@ -28,7 +28,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalClipboardManager
@@ -40,6 +39,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -51,7 +51,6 @@ import io.github.world303.ios27calculator.calc.CalcMode
 import io.github.world303.ios27calculator.calc.CalculatorState
 import io.github.world303.ios27calculator.calc.Currency
 import io.github.world303.ios27calculator.calc.Fmt
-import kotlin.math.min
 
 @Composable
 fun CalculatorScreen(
@@ -66,11 +65,13 @@ fun CalculatorScreen(
     Currency.revision.let { /* observe rate updates */ }
 
     BoxWithConstraints(modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars)) {
-        val landscape = maxWidth > maxHeight
+        val landscape = maxWidth > maxHeight * 1.05f
+        val dense = maxHeight < 300.dp
         Column(Modifier.fillMaxSize()) {
             CalculatorTopBar(
                 state = state,
                 palette = palette,
+                compact = landscape || dense,
                 onOpenHistory = onOpenHistory,
                 onOpenNotes = onOpenNotes,
             )
@@ -102,16 +103,21 @@ fun CalculatorScreen(
 private fun CalculatorTopBar(
     state: CalculatorState,
     palette: CalcPalette,
+    compact: Boolean,
     onOpenHistory: () -> Unit,
     onOpenNotes: () -> Unit,
 ) {
     var modeMenu by remember { mutableStateOf(false) }
+    val button = if (compact) 38.dp else 44.dp
+    val icon = if (compact) 19.dp else 22.dp
     Row(
-        Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 6.dp),
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = if (compact) 12.dp else 18.dp, vertical = if (compact) 2.dp else 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        GlassIconCircle(onClick = onOpenHistory) {
-            SfIcon("clock", stringResource(R.string.history_title), size = 22.dp, tint = palette.primaryText)
+        GlassIconCircle(onClick = onOpenHistory, size = button) {
+            SfIcon("clock", stringResource(R.string.history_title), size = icon, tint = palette.primaryText)
         }
         Spacer(Modifier.weight(1f))
         GlasmioMenu(
@@ -121,8 +127,8 @@ private fun CalculatorTopBar(
             reserveCheckmarkSpace = true,
             expandFromAnchor = Alignment.End,
             anchor = { open ->
-                GlassIconCircle(onClick = open) {
-                    CalculatorGlyph(Modifier.size(23.dp), tint = palette.primaryText)
+                GlassIconCircle(onClick = open, size = button) {
+                    CalculatorGlyph(Modifier.size(if (compact) 20.dp else 23.dp), tint = palette.primaryText)
                 }
             },
         ) { backdrop, close ->
@@ -168,10 +174,19 @@ private fun PortraitContent(
                     Modifier.fillMaxWidth().weight(1f).padding(top = 6.dp),
                     contentAlignment = Alignment.BottomEnd,
                 ) { NumberDisplay(state, palette, base = 72f) }
-                BasicKeypad(
-                    state, palette,
-                    Modifier.fillMaxWidth().padding(horizontal = 14.dp).padding(bottom = 10.dp),
-                )
+                BoxWithConstraints(
+                    Modifier.fillMaxWidth().weight(4.4f).padding(bottom = 10.dp),
+                    contentAlignment = Alignment.BottomCenter,
+                ) {
+                    val gap = 7.dp
+                    val keyW = (maxWidth - 28.dp - gap * 3) / 4
+                    val keyH = (maxHeight - gap * 4 - 8.dp) / 5
+                    val key = minOf(keyW, keyH)
+                    BasicGridSized(
+                        state, palette, keyWidth = key, keyHeight = key, gap = gap,
+                        modifier = Modifier.padding(bottom = 4.dp),
+                    )
+                }
             }
             CalcMode.Scientific -> {
                 Box(
@@ -205,47 +220,74 @@ private fun LandscapeContent(
     onPickTo: () -> Unit,
 ) {
     when (state.mode) {
-        CalcMode.Basic -> {
-            Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
-                Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.BottomEnd) {
-                    NumberDisplay(state, palette, base = 48f)
-                }
-                BoxWithConstraints(Modifier.fillMaxWidth().weight(3.2f), contentAlignment = Alignment.BottomCenter) {
-                    val gap = 6.dp
-                    val key = minOf((maxWidth - gap * 3) / 4, (maxHeight - gap * 4) / 5)
-                    BasicKeypad(
-                        state, palette,
-                        Modifier.width(key * 4f + gap * 3).padding(bottom = 4.dp),
-                        gap = gap,
-                    )
-                }
+        CalcMode.Basic -> LandscapeBasic(state, palette)
+        CalcMode.Scientific -> LandscapeWide(state, palette, convert = false, onPickFrom, onPickTo)
+        CalcMode.Convert -> LandscapeWide(state, palette, convert = true, onPickFrom, onPickTo)
+    }
+}
+
+/**
+ * Landscape basic: the display sits on the left, the 4-column keypad on the right.
+ * Mirrors iPhone's landscape habit of using the horizontal space instead of stacking.
+ */
+@Composable
+private fun LandscapeBasic(state: CalculatorState, palette: CalcPalette) {
+    BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
+        val gap = 7.dp
+        val kh0 = (maxHeight - gap * 4 - 8.dp) / 5
+        val keyW = minOf(kh0 * 1.5f, (maxWidth * 0.56f - gap * 3) / 4)
+        val keyH = minOf(kh0, keyW / 1.25f)
+        val blockW = keyW * 4 + gap * 3
+        Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                Modifier.weight(1f).fillMaxHeight().padding(end = 10.dp, bottom = 8.dp),
+                contentAlignment = Alignment.BottomEnd,
+            ) {
+                NumberDisplay(state, palette, base = 60f)
+            }
+            BasicGridSized(
+                state, palette, keyWidth = keyW, keyHeight = keyH, gap = gap,
+                modifier = Modifier.width(blockW),
+            )
+        }
+    }
+}
+
+/**
+ * Landscape scientific/convert: the classic iPhone landscape 10-column grid —
+ * 6 columns of scientific keys, then the 4-column basic keypad on the right.
+ */
+@Composable
+private fun LandscapeWide(
+    state: CalculatorState,
+    palette: CalcPalette,
+    convert: Boolean,
+    onPickFrom: () -> Unit,
+    onPickTo: () -> Unit,
+) {
+    Column(Modifier.fillMaxSize().padding(horizontal = 10.dp)) {
+        if (convert) {
+            Box(Modifier.fillMaxWidth().height(84.dp), contentAlignment = Alignment.Center) {
+                ConvertDisplay(state, palette, onPickFrom, onPickTo, compact = true)
+            }
+        } else {
+            Box(Modifier.fillMaxWidth().height(52.dp), contentAlignment = Alignment.CenterEnd) {
+                NumberDisplay(state, palette, base = 44f)
             }
         }
-        CalcMode.Scientific, CalcMode.Convert -> {
-            Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
-                if (state.mode == CalcMode.Convert) {
-                    Box(Modifier.fillMaxWidth().height(96.dp), contentAlignment = Alignment.Center) {
-                        ConvertDisplay(state, palette, onPickFrom, onPickTo)
-                    }
-                } else {
-                    Box(Modifier.fillMaxWidth().height(66.dp), contentAlignment = Alignment.BottomEnd) {
-                        NumberDisplay(state, palette, base = 40f)
-                    }
-                }
-                Row(Modifier.fillMaxWidth().weight(1f)) {
-                    BoxWithConstraints(Modifier.weight(1.35f).fillMaxHeight(), contentAlignment = Alignment.BottomCenter) {
-                        val gap = 5.dp
-                        val key = minOf((maxWidth - 16.dp - gap * 5) / 6, (maxHeight - gap * 4) / 5)
-                        SciGridSized(state, palette, key, gap, Modifier.padding(bottom = 6.dp))
-                    }
-                    Spacer(Modifier.width(14.dp))
-                    BoxWithConstraints(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.BottomCenter) {
-                        val gap = 6.dp
-                        val kw = (maxWidth - gap * 3) / 4
-                        val kh = minOf(kw / 1.55f, (maxHeight - gap * 4) / 5)
-                        BasicGridSized(state, palette, kw, kh, gap, Modifier.padding(bottom = 6.dp))
-                    }
-                }
+        BoxWithConstraints(
+            Modifier.fillMaxWidth().weight(1f).padding(bottom = 4.dp),
+            contentAlignment = Alignment.BottomCenter,
+        ) {
+            val gap = 5.dp
+            val hCap = (maxHeight - gap * 4) / 5
+            val hW = (maxWidth - gap * 5 - 14.dp - gap * 3) / 12.2f
+            val key = minOf(hCap, hW)
+            val pillW = key * 1.55f
+            Row(horizontalArrangement = Arrangement.Center) {
+                SciGridSized(state, palette, keySize = key, gap = gap)
+                Spacer(Modifier.width(14.dp))
+                BasicGridSized(state, palette, keyWidth = pillW, keyHeight = key, gap = gap)
             }
         }
     }
@@ -270,7 +312,7 @@ private fun NumberDisplay(
             Text(
                 text = sub,
                 color = palette.secondaryText,
-                fontSize = (base * 0.34f).coerceIn(16f, 24f).sp,
+                fontSize = (base * 0.34f).coerceIn(15f, 24f).sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.End,
@@ -318,60 +360,66 @@ private fun ConvertDisplay(
     palette: CalcPalette,
     onPickFrom: () -> Unit,
     onPickTo: () -> Unit,
+    compact: Boolean = false,
 ) {
     val haptics = LocalHapticFeedback.current
     val from = state.currentValue()?.number ?: 0.0
     val converted = state.convertResult()?.number
+    val valueSize: TextUnit = if (compact) 26.sp else 38.sp
+    val unitSize: TextUnit = if (compact) 14.sp else 17.sp
+    val swapSize: Dp = if (compact) 32.dp else 40.dp
+    val swapIcon: Dp = if (compact) 18.dp else 22.dp
+    val vPad: Dp = if (compact) 1.dp else 4.dp
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
-            Modifier.size(40.dp).clickable {
+            Modifier.size(swapSize).clickable {
                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                 state.swapConvertUnits()
             },
             contentAlignment = Alignment.Center,
         ) {
-            SfIcon("arrow.up.arrow.down", "Swap units", size = 22.dp, tint = palette.accent)
+            SfIcon("arrow.up.arrow.down", stringResource(R.string.convert_swap), size = swapIcon, tint = palette.accent)
         }
         Column(Modifier.weight(1f)) {
             Row(
-                Modifier.fillMaxWidth().clickable { onPickFrom() }.padding(vertical = 4.dp),
+                Modifier.fillMaxWidth().clickable { onPickFrom() }.padding(vertical = vPad),
                 horizontalArrangement = Arrangement.End,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
                     text = Fmt.formatPlain(from, 10, true),
                     color = palette.primaryText,
-                    fontSize = 38.sp,
+                    fontSize = valueSize,
                     fontWeight = FontWeight.Light,
                     maxLines = 1,
                     style = TextStyle(fontFeatureSettings = "tnum"),
                 )
                 Spacer(Modifier.width(8.dp))
-                Text(state.convertFrom.unit.id, color = palette.primaryText, fontSize = 17.sp, fontWeight = FontWeight.Medium)
+                Text(state.convertFrom.unit.id, color = palette.primaryText, fontSize = unitSize, fontWeight = FontWeight.Medium)
                 Spacer(Modifier.width(2.dp))
-                SfIcon("chevron.up.chevron.down", null, size = 11.dp, tint = palette.primaryText)
+                SfIcon("chevron.up.chevron.down", null, size = if (compact) 9.dp else 11.dp, tint = palette.primaryText)
             }
             HorizontalDivider(color = palette.primaryText.copy(alpha = 0.16f))
             Row(
-                Modifier.fillMaxWidth().clickable { onPickTo() }.padding(vertical = 4.dp),
+                Modifier.fillMaxWidth().clickable { onPickTo() }.padding(vertical = vPad),
                 horizontalArrangement = Arrangement.End,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
                     text = if (converted != null) Fmt.formatPlain(converted, 10, true) else "—",
                     color = palette.secondaryText,
-                    fontSize = 38.sp,
+                    fontSize = valueSize,
                     fontWeight = FontWeight.Light,
                     maxLines = 1,
                     style = TextStyle(fontFeatureSettings = "tnum"),
                 )
                 Spacer(Modifier.width(8.dp))
-                Text(state.convertTo.unit.id, color = palette.secondaryText, fontSize = 17.sp, fontWeight = FontWeight.Medium)
+                Text(state.convertTo.unit.id, color = palette.secondaryText, fontSize = unitSize, fontWeight = FontWeight.Medium)
                 Spacer(Modifier.width(2.dp))
-                SfIcon("chevron.up.chevron.down", null, size = 11.dp, tint = palette.secondaryText)
+                SfIcon("chevron.up.chevron.down", null, size = if (compact) 9.dp else 11.dp, tint = palette.secondaryText)
             }
         }
     }

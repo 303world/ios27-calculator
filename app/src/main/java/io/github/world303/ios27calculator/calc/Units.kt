@@ -14,9 +14,17 @@ data class UnitDef(
     val offset: Double = 0.0,
     val aliases: List<String> = emptyList(),
     val currency: Boolean = false,
+    /** Reciprocal relation (fuel economy): base = factor / value, like mpg <-> L/100km. */
+    val inverse: Boolean = false,
 ) {
-    fun toBase(value: Double): Double = value * factor + offset
-    fun fromBase(base: Double): Double = (base - offset) / factor
+    fun toBase(value: Double): Double = when {
+        inverse -> if (value == 0.0) Double.POSITIVE_INFINITY else factor / value
+        else -> value * factor + offset
+    }
+    fun fromBase(base: Double): Double = when {
+        inverse -> if (base == 0.0) Double.POSITIVE_INFINITY else factor / base
+        else -> (base - offset) / factor
+    }
     fun name(chinese: Boolean): String = if (chinese) zh else en
 }
 
@@ -212,12 +220,78 @@ object Units {
         )
     )
 
-    val baseCategories: List<UnitCategory> = listOf(
-        length, area, volume, mass, temperature, speed, time,
-        pressure, energy, power, data, angle,
+    val force = UnitCategory(
+        "force", "Force", "力", listOf(
+            u("N", "Newtons", "牛顿", 1.0, "newton", "newtons"),
+            u("kN", "Kilonewtons", "千牛", 1000.0, "kilonewton", "kilonewtons"),
+            u("dyn", "Dynes", "达因", 1e-5, "dyne", "dynes"),
+            u("lbf", "Pounds-force", "磅力", 4.4482216152605, "poundforce", "poundsforce"),
+            u("kgf", "Kilogram-force", "千克力", 9.80665, "kilogramforce", "kp"),
+        )
     )
 
-    val categories: List<UnitCategory> get() = Currency.category?.let { baseCategories + it } ?: baseCategories
+    val fuel = UnitCategory(
+        "fuel", "Fuel", "油耗", listOf(
+            u("L/100km", "Liters per 100 km", "升/百千米", 1.0, "l/100km", "literper100km"),
+            UnitDef("km/L", "Kilometers per Liter", "千米/升", 100.0, inverse = true, aliases = listOf("km/l", "kilometersperliter")),
+            UnitDef("mpg", "Miles per Gallon", "英里/加仑（美）", 235.214583, inverse = true, aliases = listOf("milespergallon", "mpgus")),
+            UnitDef("mpgUK", "Miles per Gallon (UK)", "英里/加仑（英）", 282.4809363, inverse = true, aliases = listOf("mpguk", "imperialmpg")),
+        )
+    )
+
+    val baseCategories: List<UnitCategory> = listOf(
+        length, area, volume, mass, temperature, speed, time,
+        pressure, energy, power, data, angle, force, fuel,
+    )
+
+    val categories: List<UnitCategory> get() =
+        (baseCategories + listOfNotNull(Currency.category)).sortedBy { it.en.lowercase(Locale.ROOT) }
+
+    private fun defaultPairIds(categoryId: String): Pair<String, String>? = when (categoryId) {
+        "length" -> "m" to "ft"
+        "area" -> "m²" to "ft²"
+        "volume" -> "L" to "gal"
+        "mass" -> "kg" to "lb"
+        "temperature" -> "°C" to "°F"
+        "speed" -> "km/h" to "mph"
+        "time" -> "s" to "min"
+        "pressure" -> "Pa" to "psi"
+        "energy" -> "J" to "kcal"
+        "power" -> "W" to "hp"
+        "data" -> "MB" to "GB"
+        "angle" -> "°" to "rad"
+        "force" -> "N" to "lbf"
+        "fuel" -> "L/100km" to "mpg"
+        "currency" -> if (isZh) "CNY" to "USD" else "USD" to "EUR"
+        else -> null
+    }
+
+    /**
+     * A sensible counterpart for a unit that was just chosen as the FROM side.
+     * Picking a unit from another category switches the TO field to a compatible unit.
+     */
+    fun partnerForFrom(from: UnitRef): UnitRef? {
+        val pair = defaultPairIds(from.categoryId) ?: return null
+        val target = if (from.unit.id == pair.first) pair.second else pair.first
+        return findUnit(from.categoryId, target) ?: categoryOf(from.categoryId)?.units?.firstOrNull { it.id != from.unit.id }?.let { UnitRef(from.categoryId, it) }
+    }
+
+    /** Counterpart for a unit chosen as the TO side (returns the FROM side). */
+    fun partnerForTo(to: UnitRef): UnitRef? {
+        val pair = defaultPairIds(to.categoryId) ?: return null
+        val target = if (to.unit.id == pair.second) pair.first else pair.second
+        return findUnit(to.categoryId, target) ?: categoryOf(to.categoryId)?.units?.firstOrNull { it.id != to.unit.id }?.let { UnitRef(to.categoryId, it) }
+    }
+
+    private fun categoryOf(categoryId: String): UnitCategory? = categories.firstOrNull { it.id == categoryId }
+
+    /** Default pair (FROM, TO) for a category, e.g. m -> ft. */
+    fun defaultPair(categoryId: String): Pair<UnitRef, UnitRef>? {
+        val pair = defaultPairIds(categoryId) ?: return null
+        val a = findUnit(categoryId, pair.first) ?: return null
+        val b = findUnit(categoryId, pair.second) ?: return null
+        return a to b
+    }
 
     private val symbolIndex: Map<String, UnitRef> by lazy {
         val map = HashMap<String, UnitRef>()
@@ -257,7 +331,8 @@ object Units {
 
     fun convert(value: Double, from: UnitRef, to: UnitRef): Double {
         require(from.categoryId == to.categoryId) { "Incompatible units" }
-        return to.unit.fromBase(from.unit.toBase(value))
+        val result = to.unit.fromBase(from.unit.toBase(value))
+        return if (result.isNaN()) 0.0 else result
     }
 }
 

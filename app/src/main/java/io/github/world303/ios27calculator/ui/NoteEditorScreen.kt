@@ -652,6 +652,7 @@ fun NoteEditorScreen(
 
     if (handwritingOpen) {
         HandwritingSheet(
+            palette = palette,
             onDismiss = { handwritingOpen = false },
             onText = { text ->
                 handwritingOpen = false

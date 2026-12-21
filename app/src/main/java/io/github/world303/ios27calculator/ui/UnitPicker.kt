@@ -51,7 +51,6 @@ fun UnitPickerSheet(
     onDismiss: () -> Unit,
 ) {
     val zh = Units.isZh
-    val palette = calcPalette(false)
     var query by remember { mutableStateOf("") }
     var categoryId by remember { mutableStateOf(initial?.categoryId ?: "length") }
     val sheetPadding = LocalGlasmioSheetContentPadding.current

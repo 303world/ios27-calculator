@@ -46,6 +46,7 @@ import io.github.world303.ios27calculator.notes.Handwriting
 
 @Composable
 fun HandwritingSheet(
+    palette: CalcPalette,
     onDismiss: () -> Unit,
     onText: (String) -> Unit,
 ) {
@@ -56,6 +57,8 @@ fun HandwritingSheet(
     val density = LocalDensity.current.density
     val sheetPadding = LocalGlasmioSheetContentPadding.current
     val context = LocalContext.current
+    val ink = if (palette.dark) Color.White else Color.Black
+    val canvasBg = if (palette.dark) Color(0xFF0A0A0B) else Color.White
 
     GlasmioBottomSheet(
         onDismissRequest = onDismiss,
@@ -74,13 +77,13 @@ fun HandwritingSheet(
             ) {
                 Text(
                     text = stringResource(R.string.cancel),
-                    color = Color.White.copy(alpha = 0.65f),
+                    color = palette.secondaryText,
                     fontSize = 16.sp,
                     modifier = Modifier.clickable { onDismiss() }.padding(6.dp),
                 )
                 Text(
                     text = stringResource(R.string.note_handwriting),
-                    color = Color.White,
+                    color = palette.primaryText,
                     fontSize = 17.sp,
                     fontWeight = FontWeight.SemiBold,
                     textAlign = TextAlign.Center,
@@ -90,7 +93,7 @@ fun HandwritingSheet(
             }
             Text(
                 text = stringResource(R.string.math_notes_welcome_body),
-                color = Color.White.copy(alpha = 0.55f),
+                color = palette.secondaryText,
                 fontSize = 13.sp,
                 modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
             )
@@ -99,7 +102,7 @@ fun HandwritingSheet(
                     .fillMaxWidth()
                     .height(250.dp)
                     .clip(RoundedCornerShape(20.dp))
-                    .background(Color(0xFF0A0A0B))
+                    .background(canvasBg)
                     .pointerInput(busy) {
                         if (busy) return@pointerInput
                         awaitEachGesture {
@@ -123,11 +126,11 @@ fun HandwritingSheet(
                     val widthPx = 3.dp.toPx()
                     for (stroke in all) {
                         if (stroke.size == 1) {
-                            drawCircle(Color.White, radius = widthPx / 2f, center = stroke[0])
+                            drawCircle(ink, radius = widthPx / 2f, center = stroke[0])
                         }
                         for (i in 1 until stroke.size) {
                             drawLine(
-                                color = Color.White,
+                                color = ink,
                                 start = stroke[i - 1],
                                 end = stroke[i],
                                 strokeWidth = widthPx,
@@ -139,7 +142,7 @@ fun HandwritingSheet(
                 if (strokes.isEmpty() && current.isEmpty()) {
                     Text(
                         text = "3 + 4 × 2 =",
-                        color = Color.White.copy(alpha = 0.2f),
+                        color = ink.copy(alpha = 0.2f),
                         fontSize = 30.sp,
                         fontWeight = FontWeight.Light,
                         modifier = Modifier.align(Alignment.Center),

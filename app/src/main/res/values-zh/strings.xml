@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">计算器</string>
+    <string name="convert_swap">交换单位</string>
     <string name="mode_basic">基本</string>
     <string name="mode_scientific">科学</string>
     <string name="mode_convert">换算</string>
