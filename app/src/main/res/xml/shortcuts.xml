@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="basic"
+        android:enabled="true"
+        android:icon="@drawable/ic_tile_calc"
+        android:shortcutShortLabel="@string/mode_basic"
+        android:shortcutLongLabel="@string/mode_basic">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="io.github.world303.ios27calculator"
+            android:targetClass="io.github.world303.ios27calculator.MainActivity">
+            <extra android:name="calc_mode" android:value="basic" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="scientific"
+        android:enabled="true"
+        android:icon="@drawable/ic_tile_calc"
+        android:shortcutShortLabel="@string/mode_scientific"
+        android:shortcutLongLabel="@string/mode_scientific">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="io.github.world303.ios27calculator"
+            android:targetClass="io.github.world303.ios27calculator.MainActivity">
+            <extra android:name="calc_mode" android:value="scientific" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="convert"
+        android:enabled="true"
+        android:icon="@drawable/ic_tile_calc"
+        android:shortcutShortLabel="@string/mode_convert"
+        android:shortcutLongLabel="@string/mode_convert">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="io.github.world303.ios27calculator"
+            android:targetClass="io.github.world303.ios27calculator.MainActivity">
+            <extra android:name="calc_mode" android:value="convert" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="notes"
+        android:enabled="true"
+        android:icon="@drawable/ic_tile_calc"
+        android:shortcutShortLabel="@string/mode_math_notes"
+        android:shortcutLongLabel="@string/mode_math_notes">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="io.github.world303.ios27calculator"
+            android:targetClass="io.github.world303.ios27calculator.MainActivity">
+            <extra android:name="calc_mode" android:value="notes" />
+        </intent>
+    </shortcut>
+</shortcuts>

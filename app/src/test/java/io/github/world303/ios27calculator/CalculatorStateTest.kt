@@ -349,4 +349,29 @@ class CalculatorStateTest {
         assertEquals(9.80665, Units.convert(1.0, Units.findUnit("force", "kgf")!!, Units.findUnit("force", "N")!!), 1e-9)
         assertEquals(4.4482216152605, Units.convert(1.0, Units.findUnit("force", "lbf")!!, Units.findUnit("force", "N")!!), 1e-9)
     }
+
+    @Test
+    fun convertCanTypeIntoEitherField() {
+        val s = state()
+        s.selectMode(CalcMode.Convert)
+        s.chooseConvertFrom(Units.findUnit("length", "m")!!)
+        s.chooseConvertTo(Units.findUnit("length", "ft")!!)
+        s.type("10")
+        assertEquals("m", s.convertFrom.unit.id)
+        assertEquals(32.808, s.convertResult()!!.number, 0.01)
+
+        // Tap the bottom (to) field and type: it becomes the input and converts upward.
+        s.setConvertFocus(1)
+        assertEquals("0", s.mainDisplay)
+        s.type("100")
+        assertEquals("ft", s.convertTo.unit.id)
+        assertEquals(30.48, s.convertResult()!!.number, 0.001)
+        // Tapping the same field again keeps the value.
+        s.setConvertFocus(1)
+        assertEquals("100", s.mainDisplay)
+        // Switching back clears and starts fresh in the top field.
+        s.setConvertFocus(0)
+        assertEquals("0", s.mainDisplay)
+    }
+
 }

@@ -56,6 +56,7 @@ data class SettingsData(
     val lastMode: Int = 0,
     val convertFromId: String = "",
     val convertToId: String = "",
+    val notesLightBackground: Boolean = false, // Math Notes: dark paper by default, like the iPhone app
 )
 
 class AppStore(context: Context) : CalcPersistence {
@@ -172,6 +173,7 @@ class AppStore(context: Context) : CalcPersistence {
             lastMode = prefs.getInt("last_calc_mode", 0),
             convertFromId = prefs.getString("convert_from", "") ?: "",
             convertToId = prefs.getString("convert_to", "") ?: "",
+            notesLightBackground = prefs.getBoolean("notes_light_bg", false),
         )
     }
 
@@ -184,6 +186,7 @@ class AppStore(context: Context) : CalcPersistence {
             .putInt("last_calc_mode", s.lastMode)
             .putString("convert_from", s.convertFromId)
             .putString("convert_to", s.convertToId)
+            .putBoolean("notes_light_bg", s.notesLightBackground)
             .apply()
     }
 

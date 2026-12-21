@@ -2,6 +2,7 @@
 <resources>
     <string name="app_name">Calculator</string>
     <string name="convert_swap">Swap units</string>
+    <string name="tile_label">Calculator</string>
     <string name="mode_basic">Basic</string>
     <string name="mode_scientific">Scientific</string>
     <string name="mode_convert">Convert</string>
@@ -31,10 +32,12 @@
     <string name="note_back">Back</string>
     <string name="note_delete">Delete Note</string>
     <string name="note_delete_confirm">Delete this note?</string>
-    <string name="note_show_results">Show Results</string>
-    <string name="note_results_automatic">Automatically</string>
-    <string name="note_results_suggestions">As Suggestions</string>
-    <string name="note_results_never">Never</string>
+    <string name="note_show_results">Math Results</string>
+    <string name="note_results_automatic">Insert Results</string>
+    <string name="note_results_suggestions">Suggest Results</string>
+    <string name="note_results_never">Off</string>
+    <string name="note_light_background">Use Light Background</string>
+    <string name="note_solve">Solve</string>
     <string name="insert_graph">Insert Graph</string>
     <string name="insert_3d_graph">Insert 3D Graph</string>
     <string name="graph_recenter">Recenter</string>

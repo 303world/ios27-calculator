@@ -315,7 +315,7 @@ fun NoteEditorScreen(
                 GlasmioMenu(
                     expanded = moreMenu,
                     onExpandedChange = { moreMenu = it },
-                    itemCount = 5,
+                    itemCount = 6,
                     reserveCheckmarkSpace = true,
                     expandFromAnchor = Alignment.End,
                     anchor = { open ->
@@ -345,6 +345,15 @@ fun NoteEditorScreen(
                         title = stringResource(R.string.note_results_never),
                         onClick = { setMode(2) },
                         checked = resultMode == 2,
+                        backdrop = backdrop,
+                    )
+                    GlasmioMenuItem(
+                        title = stringResource(R.string.note_light_background),
+                        onClick = {
+                            store.updateSettings { it.copy(notesLightBackground = !it.notesLightBackground) }
+                            close()
+                        },
+                        checked = store.settings.notesLightBackground,
                         backdrop = backdrop,
                     )
                     GlasmioMenuItem(
@@ -423,7 +432,7 @@ fun NoteEditorScreen(
                             val endsWithEq = line.text.trimEnd().endsWith("=") || line.text.trimEnd().endsWith("＝")
                             val showResult = lineEval.resultText != null && lineEval.appended && when (resultMode) {
                                 0 -> true
-                                1 -> line.committed || endsWithEq
+                                1 -> line.committed // Suggest Results: only after tapping the Solve button
                                 else -> false
                             }
                             val suffix = if (showResult && lineEval.resultText != null) {
@@ -582,15 +591,17 @@ fun NoteEditorScreen(
                 val activeEndsEq = activeLine.text.trimEnd().endsWith("=") || activeLine.text.trimEnd().endsWith("＝")
                 val plan = activeEval?.graphPlan
                 val showGraphChip = plan != null && activeLine.graph == null
+                // Apple: with Suggest Results a "Solve" button appears once an equal sign is typed
+                // (or a solvable problem is selected) and inserts the answer when tapped.
                 val showResultChip = resultMode == 1 && activeEval?.resultText != null &&
-                    activeEval.appended && !activeLine.committed && !activeEndsEq
+                    activeEval.appended && !activeLine.committed
                 if (showGraphChip || showResultChip) {
                     Row(
                         Modifier.fillMaxWidth().padding(horizontal = 18.dp).padding(bottom = 84.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         if (showResultChip && activeEval?.resultText != null) {
-                            SuggestionChip("= ${activeEval.resultText}", palette) {
+                            SuggestionChip(stringResource(R.string.note_solve), palette) {
                                 val resultText = activeEval.resultText
                                 updateLine(activeLine.id, coalesce = false) { it.copy(committed = true) }
                                 if (resultText != null) activeLineId = activeLine.id

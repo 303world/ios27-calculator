@@ -48,6 +48,8 @@ class CalculatorState(private val store: CalcPersistence) {
     // Convert mode units (persisted as "category|unit")
     var convertFrom by mutableStateOf(loadUnit(store.settings.convertFromId, "length", "m"))
     var convertTo by mutableStateOf(loadUnit(store.settings.convertToId, "length", "ft"))
+    /** Which convert field receives typed input: 0 = the top (from) field, 1 = the bottom (to) field. */
+    var convertFocus by mutableStateOf(0)
 
     private fun loadUnit(saved: String, defaultCat: String, defaultUnit: String): UnitRef {
         if (saved.contains('|')) {
@@ -118,6 +120,7 @@ class CalculatorState(private val store: CalcPersistence) {
     fun selectMode(newMode: CalcMode) {
         if (mode == newMode) return
         mode = newMode
+        if (newMode == CalcMode.Convert) convertFocus = 0
         errorText = null
         second = false
         store.updateSettings { it.copy(lastMode = newMode.ordinal) }
@@ -130,6 +133,14 @@ class CalculatorState(private val store: CalcPersistence) {
 
     fun toggleSecond() {
         second = !second
+    }
+
+    /** iOS lets you type into either convert field; switching fields starts a fresh value. */
+    fun setConvertFocus(target: Int) {
+        val clamped = if (target == 1) 1 else 0
+        if (convertFocus == clamped) return
+        convertFocus = clamped
+        clearAll()
     }
 
     fun swapConvertUnits() {
@@ -167,8 +178,10 @@ class CalculatorState(private val store: CalcPersistence) {
         val v = currentValue() ?: EvalValue(0.0)
         if (v.unit != null) return null
         if (convertFrom.categoryId != convertTo.categoryId) return null
+        val from = if (convertFocus == 1) convertTo else convertFrom
+        val to = if (convertFocus == 1) convertFrom else convertTo
         return try {
-            val r = Units.convert(v.number, convertFrom, convertTo)
+            val r = Units.convert(v.number, from, to)
             if (r.isFinite()) EvalValue(r) else null
         } catch (_: Exception) {
             null

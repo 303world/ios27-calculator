@@ -34,6 +34,11 @@ sealed interface AppRoute {
     data class Editor(val noteId: String) : AppRoute
 }
 
+/** Small navigation holder so launcher shortcuts can land straight on a mode or the notes list. */
+class AppRouter(initial: AppRoute = AppRoute.Calculator) {
+    var route by mutableStateOf(initial)
+}
+
 /** Virtual design sizes used to shrink the whole UI inside small freeform windows. */
 private const val PORTRAIT_BASE_W = 360f
 private const val PORTRAIT_BASE_H = 600f
@@ -44,14 +49,15 @@ private const val LANDSCAPE_BASE_H = 320f
 fun CalculatorApp(
     store: AppStore,
     calcState: CalculatorState,
+    router: AppRouter = remember { AppRouter() },
 ) {
-    val systemDark = GlasmioTheme.colors.isDark
-    // iPhone Calculator keeps its dark look in both system appearances; only the
-    // Notes-family screens (Math Notes) follow the system light/dark setting.
+    // iPhone Calculator is dark in both system appearances. Math Notes follows Apple's
+    // "dark background by default" with an explicit "Use Light Background" switch.
+    val notesLight = store.settings.notesLightBackground
     val calcColors = remember { calcPalette(true) }
-    val notesPalette = remember(systemDark) { calcPalette(systemDark) }
+    val notesPalette = remember(notesLight) { calcPalette(dark = !notesLight) }
 
-    var route by remember { mutableStateOf<AppRoute>(AppRoute.Calculator) }
+    val route = router.route
     var historyOpen by remember { mutableStateOf(false) }
     val calculatorVisible = route == AppRoute.Calculator
 
@@ -61,7 +67,7 @@ fun CalculatorApp(
     SideEffect {
         val window = view.context.findActivity()?.window ?: return@SideEffect
         val controller = WindowCompat.getInsetsController(window, view)
-        val noteDark = systemDark
+        val noteDark = !notesLight
         val lightBackground = when {
             calculatorVisible && !historyOpen -> false
             else -> !noteDark
@@ -73,8 +79,8 @@ fun CalculatorApp(
     BackHandler(enabled = historyOpen || route != AppRoute.Calculator) {
         when {
             historyOpen -> historyOpen = false
-            route is AppRoute.Editor -> route = AppRoute.Notes
-            route == AppRoute.Notes -> route = AppRoute.Calculator
+            route is AppRoute.Editor -> router.route = AppRoute.Notes
+            route == AppRoute.Notes -> router.route = AppRoute.Calculator
             else -> Unit
         }
     }
@@ -87,7 +93,7 @@ fun CalculatorApp(
             Box(Modifier.fillMaxSize()) {
                 AnimatedContent(
                     targetState = route,
-                    transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(160)) },
+                    transitionSpec = { fadeIn(tween(150)) togetherWith fadeOut(tween(110)) },
                     label = "route",
                 ) { r ->
                     when (r) {
@@ -97,30 +103,30 @@ fun CalculatorApp(
                                     state = calcState,
                                     palette = calcColors,
                                     onOpenHistory = { historyOpen = true },
-                                    onOpenNotes = { route = AppRoute.Notes },
+                                    onOpenNotes = { router.route = AppRoute.Notes },
                                 )
                             }
                         }
-                        AppRoute.Notes -> GlasmioTheme(isDark = systemDark) {
+                        AppRoute.Notes -> GlasmioTheme(isDark = !notesLight) {
                             Box(Modifier.fillMaxSize().background(notesPalette.background)) {
                                 NotesListScreen(
                                     store = store,
                                     palette = notesPalette,
-                                    onBack = { route = AppRoute.Calculator },
-                                    onOpenNote = { id -> route = AppRoute.Editor(id) },
+                                    onBack = { router.route = AppRoute.Calculator },
+                                    onOpenNote = { id -> router.route = AppRoute.Editor(id) },
                                 )
                             }
                         }
-                        is AppRoute.Editor -> GlasmioTheme(isDark = systemDark) {
+                        is AppRoute.Editor -> GlasmioTheme(isDark = !notesLight) {
                             Box(Modifier.fillMaxSize().background(notesPalette.background)) {
                                 NoteEditorScreen(
                                     noteId = r.noteId,
                                     store = store,
                                     palette = notesPalette,
-                                    onBack = { route = AppRoute.Notes },
+                                    onBack = { router.route = AppRoute.Notes },
                                     onOpenCalculator = { mode ->
                                         if (mode != null) calcState.selectMode(mode)
-                                        route = AppRoute.Calculator
+                                        router.route = AppRoute.Calculator
                                     },
                                 )
                             }

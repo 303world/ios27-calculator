@@ -2,6 +2,7 @@
 <resources>
     <string name="app_name">计算器</string>
     <string name="convert_swap">交换单位</string>
+    <string name="tile_label">计算器</string>
     <string name="mode_basic">基本</string>
     <string name="mode_scientific">科学</string>
     <string name="mode_convert">转换</string>
@@ -31,10 +32,12 @@
     <string name="note_back">返回</string>
     <string name="note_delete">删除笔记</string>
     <string name="note_delete_confirm">要删除这个笔记吗？</string>
-    <string name="note_show_results">显示结果</string>
-    <string name="note_results_automatic">自动</string>
-    <string name="note_results_suggestions">作为建议</string>
-    <string name="note_results_never">从不</string>
+    <string name="note_show_results">数学结果</string>
+    <string name="note_results_automatic">插入结果</string>
+    <string name="note_results_suggestions">建议结果</string>
+    <string name="note_results_never">关闭</string>
+    <string name="note_light_background">使用浅色背景</string>
+    <string name="note_solve">解题</string>
     <string name="insert_graph">插入图形</string>
     <string name="insert_3d_graph">插入三维图形</string>
     <string name="graph_recenter">重新居中</string>
