@@ -278,7 +278,7 @@ fun BasicGridSized(
     val opFont = (kh * 0.52f).coerceIn(11f, 34f).sp
     val digitFont = (kh * 0.50f).coerceIn(11f, 33f).sp
     val signFont = (kh * 0.38f).coerceIn(9f, 25f).sp
-    val delIcon = (kh * 0.38f).coerceIn(10f, 25f).dp
+    val delIcon = (kh * 0.50f).coerceIn(12f, 34f).dp
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(gap), horizontalAlignment = Alignment.CenterHorizontally) {
         Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
@@ -437,4 +437,165 @@ fun SciGridSized(
             }
         }
     }
+}
+
+
+/* ------------------------------------------------------------------ *
+ * iOS 18/26 landscape keypads: wide pill keys.
+ * Basic: 5 columns x 4 rows; Scientific/Convert: 10 columns x 5 rows.
+ * Matches Apple's landscape screenshots (display top-right, wide pills).
+ * ------------------------------------------------------------------ */
+
+private sealed interface PillStyle { data object Sci : PillStyle; data object Digit : PillStyle; data object Func : PillStyle; data object Op : PillStyle }
+
+private data class PillKey(
+    val text: String,
+    val style: PillStyle,
+    val active: Boolean = false,
+    val icon: String? = null,
+    val action: (CalculatorState) -> Unit,
+)
+
+@Composable
+private fun PillCalcKey(
+    key: PillKey,
+    state: CalculatorState,
+    palette: CalcPalette,
+    keyW: Dp,
+    keyH: Dp,
+    shape: Shape,
+) {
+    val tint = when (key.style) {
+        PillStyle.Sci, PillStyle.Digit -> palette.digitKey
+        PillStyle.Func -> palette.functionKey
+        PillStyle.Op -> palette.operatorKey
+    }
+    val textColor = when (key.style) {
+        PillStyle.Func -> palette.functionText
+        PillStyle.Op -> palette.operatorText
+        else -> palette.primaryText
+    }
+    val kh = keyH.value
+    CalcKey(
+        onClick = { key.action(state) },
+        tint = tint, isDark = palette.dark, shape = shape, textColor = textColor,
+        modifier = Modifier.width(keyW).height(keyH),
+        content = {
+            when {
+                key.icon != null -> SfIcon(key.icon, null, size = (kh * 0.46f).coerceIn(12f, 30f).dp, tint = textColor)
+                key.style == PillStyle.Sci -> androidx.compose.material3.Text(
+                    text = mathLabel(key.text),
+                    color = if (key.active) Color.White else textColor,
+                    fontSize = sciFontSize(key.text, keyH).let { (it.value * 1.12f).sp },
+                    fontWeight = if (key.active) FontWeight.SemiBold else FontWeight.Normal,
+                    maxLines = 1,
+                )
+                key.style == PillStyle.Func -> androidx.compose.material3.Text(
+                    text = key.text, color = textColor,
+                    fontSize = (kh * 0.44f).coerceIn(10f, 30f).sp, maxLines = 1,
+                )
+                key.style == PillStyle.Op -> androidx.compose.material3.Text(
+                    text = key.text, color = textColor,
+                    fontSize = (kh * 0.52f).coerceIn(11f, 36f).sp, maxLines = 1,
+                )
+                else -> androidx.compose.material3.Text(
+                    text = key.text, color = textColor,
+                    fontSize = (kh * 0.50f).coerceIn(11f, 34f).sp, maxLines = 1,
+                )
+            }
+        },
+    )
+}
+
+@Composable
+private fun PillGrid(rows: List<List<PillKey>>, state: CalculatorState, palette: CalcPalette, keyW: Dp, keyH: Dp, gap: Dp, modifier: Modifier = Modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(gap), horizontalAlignment = Alignment.CenterHorizontally) {
+        rows.forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
+                row.forEach { key -> PillCalcKey(key, state, palette, keyW, keyH, CapsuleShape) }
+            }
+        }
+    }
+}
+
+/** iOS 18+ landscape Basic: 5 pill columns x 4 rows. */
+@Composable
+fun LandscapeBasicGrid(state: CalculatorState, palette: CalcPalette, keyW: Dp, keyH: Dp, gap: Dp, modifier: Modifier = Modifier) {
+    fun d(t: String) = PillKey(t, PillStyle.Digit) { s -> s.pressDigit(t[0]) }
+    fun op(t: String, c: Char) = PillKey(t, PillStyle.Op) { s -> s.pressOperator(c) }
+    val rows = listOf(
+        listOf(d("7"), d("8"), d("9"),
+            PillKey(state.clearLabel, PillStyle.Func) { s -> s.pressClear() },
+            op("÷", '÷')),
+        listOf(d("4"), d("5"), d("6"),
+            PillKey("+/−", PillStyle.Func) { s -> s.pressToggleSign() },
+            op("×", '×')),
+        listOf(d("1"), d("2"), d("3"),
+            PillKey("%", PillStyle.Func) { s -> s.pressPercent() },
+            op("−", '−')),
+        listOf(
+            PillKey("", PillStyle.Func, icon = "delete.left") { s -> s.pressBackspace() },
+            d("0"),
+            PillKey(".", PillStyle.Digit) { s -> s.pressDot() },
+            PillKey("=", PillStyle.Op) { s -> s.pressEquals() },
+            op("+", '+'),
+        ),
+    )
+    PillGrid(rows, state, palette, keyW, keyH, gap, modifier)
+}
+
+/** iOS 18+ landscape Scientific: 10 pill columns x 5 rows, exactly as Apple lays it out. */
+@Composable
+fun LandscapeSciGrid(state: CalculatorState, palette: CalcPalette, keyW: Dp, keyH: Dp, gap: Dp, modifier: Modifier = Modifier) {
+    val second = state.second
+    fun s(t: String, active: Boolean = false, action: (CalculatorState) -> Unit) = PillKey(t, PillStyle.Sci, active = active, action = action)
+    fun d(t: String) = PillKey(t, PillStyle.Digit) { st -> st.pressDigit(t[0]) }
+    fun f(t: String, action: (CalculatorState) -> Unit) = PillKey(t, PillStyle.Func, action = action)
+    fun o(t: String, c: Char) = PillKey(t, PillStyle.Op) { st -> st.pressOperator(c) }
+
+    val rows = listOf(
+        listOf(
+            s("(") { it.pressOpenParen() }, s(")") { it.pressCloseParen() },
+            s("mc") { it.pressMemory("mc") }, s("m+") { it.pressMemory("m+") },
+            s("m−") { it.pressMemory("m-") }, s("mr") { it.pressMemory("mr") },
+            f(state.clearLabel) { it.pressClear() }, f("+/−") { it.pressToggleSign() },
+            f("%") { it.pressPercent() }, o("÷", '÷'),
+        ),
+        listOf(
+            s("2^{nd}", active = second) { it.toggleSecond() },
+            s("x^{2}") { it.pressPostfix("square") }, s("x^{3}") { it.pressPostfix("cube") },
+            s("x^{y}") { it.pressPowY() },
+            if (second) s("2^{x}") { it.pressPostfix("exp2") } else s("e^{x}") { it.pressPostfix("expE") },
+            s("10^{x}") { it.pressPostfix("exp10") },
+            d("7"), d("8"), d("9"), o("×", '×'),
+        ),
+        listOf(
+            s("1/_{x}") { it.pressPostfix("reciprocal") },
+            s("^{2}√x") { it.pressPostfix("sqrt") }, s("^{3}√x") { it.pressPostfix("cbrt") },
+            s("^{y}√x") { it.pressPostfix("yroot") },
+            if (second) s("log_{2}") { it.pressFunction("log2") } else s("ln") { it.pressFunction("ln") },
+            s("log_{10}") { it.pressFunction("log10") },
+            d("4"), d("5"), d("6"), o("−", '−'),
+        ),
+        listOf(
+            s("x!") { it.pressPostfix("factorial") },
+            if (second) s("sin^{-1}") { it.pressFunction("asin") } else s("sin") { it.pressFunction("sin") },
+            if (second) s("cos^{-1}") { it.pressFunction("acos") } else s("cos") { it.pressFunction("cos") },
+            if (second) s("tan^{-1}") { it.pressFunction("atan") } else s("tan") { it.pressFunction("tan") },
+            s("e") { it.pressConstant("e") }, s("EE") { it.pressEE() },
+            d("1"), d("2"), d("3"), o("+", '+'),
+        ),
+        listOf(
+            PillKey("", PillStyle.Func, icon = "delete.left") { st -> st.pressBackspace() },
+            if (second) s("sinh^{-1}") { it.pressFunction("asinh") } else s("sinh") { it.pressFunction("sinh") },
+            if (second) s("cosh^{-1}") { it.pressFunction("acosh") } else s("cosh") { it.pressFunction("cosh") },
+            if (second) s("tanh^{-1}") { it.pressFunction("atanh") } else s("tanh") { it.pressFunction("tanh") },
+            s("π") { it.pressConstant("π") },
+            s(if (state.radians) "Deg" else "Rad") { it.toggleAngle() },
+            PillKey("Rand", PillStyle.Digit) { st -> st.pressRand() },
+            d("0"), PillKey(".", PillStyle.Digit) { st -> st.pressDot() },
+            PillKey("=", PillStyle.Op) { st -> st.pressEquals() },
+        ),
+    )
+    PillGrid(rows, state, palette, keyW, keyH, gap, modifier)
 }

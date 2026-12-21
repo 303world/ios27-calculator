@@ -4,7 +4,7 @@
     <string name="convert_swap">交换单位</string>
     <string name="mode_basic">基本</string>
     <string name="mode_scientific">科学</string>
-    <string name="mode_convert">换算</string>
+    <string name="mode_convert">转换</string>
     <string name="mode_math_notes">数学笔记</string>
     <string name="history_title">历史记录</string>
     <string name="history_clear_all">全部清除</string>

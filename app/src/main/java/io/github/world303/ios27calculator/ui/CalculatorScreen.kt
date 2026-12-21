@@ -2,6 +2,13 @@ package io.github.world303.ios27calculator.ui
 
 import android.widget.Toast
 import androidx.compose.foundation.clickable
+import io.github.neoruaa.glasmio.ui.GlasmioMenuSeparator
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -113,6 +120,50 @@ private fun HistoryButton(palette: CalcPalette, size: Dp, onClick: () -> Unit) {
     }
 }
 
+/** iOS 18+ "Basic" menu glyph: + − / × ÷ in a 2x2 grid. */
+@Composable
+private fun BasicOpsIcon(tint: Color) {
+    Canvas(Modifier.size(20.dp)) {
+        val u = size.minDimension / 20f
+        val stroke = Stroke(width = 1.7f * u, cap = StrokeCap.Round)
+        fun line(x1: Float, y1: Float, x2: Float, y2: Float) = drawLine(tint, Offset(x1 * u, y1 * u), Offset(x2 * u, y2 * u), strokeWidth = 1.7f * u, cap = StrokeCap.Round)
+        // +
+        line(2.6f, 5.4f, 8.2f, 5.4f); line(5.4f, 2.6f, 5.4f, 8.2f)
+        // −
+        line(11.8f, 5.4f, 17.4f, 5.4f)
+        // ×
+        line(3.0f, 12.2f, 7.8f, 17.0f); line(7.8f, 12.2f, 3.0f, 17.0f)
+        // ÷
+        line(11.8f, 14.6f, 17.4f, 14.6f)
+        drawCircle(tint, radius = 0.95f * u, center = Offset(14.6f * u, 12.0f * u))
+        drawCircle(tint, radius = 0.95f * u, center = Offset(14.6f * u, 17.2f * u))
+    }
+}
+
+/** iOS 18+ "Math Notes" menu glyph: axes with a hyperbola and x/y labels. */
+@Composable
+private fun MathNotesIcon(tint: Color) {
+    Canvas(Modifier.size(20.dp)) {
+        val u = size.minDimension / 20f
+        // axes
+        drawLine(tint, Offset(10.2f * u, 3.2f * u), Offset(10.2f * u, 16.8f * u), strokeWidth = 1.25f * u, cap = StrokeCap.Round)
+        drawLine(tint, Offset(3.6f * u, 10.6f * u), Offset(16.8f * u, 10.6f * u), strokeWidth = 1.25f * u, cap = StrokeCap.Round)
+        // hyperbola branches (quadrant I and III)
+        val path = Path()
+        path.moveTo(11.6f * u, 3.4f * u)
+        path.cubicTo(13.2f * u, 6.2f * u, 13.6f * u, 6.4f * u, 16.4f * u, 7.6f * u)
+        path.moveTo(8.8f * u, 16.6f * u)
+        path.cubicTo(7.2f * u, 13.8f * u, 6.8f * u, 13.6f * u, 4.0f * u, 12.4f * u)
+        drawPath(path, tint, style = Stroke(width = 1.45f * u, cap = StrokeCap.Round, join = StrokeJoin.Round))
+        // tiny "y" top-left
+        drawLine(tint, Offset(3.0f * u, 3.6f * u), Offset(4.2f * u, 5.8f * u), strokeWidth = 1.05f * u, cap = StrokeCap.Round)
+        drawLine(tint, Offset(5.4f * u, 3.6f * u), Offset(3.8f * u, 7.8f * u), strokeWidth = 1.05f * u, cap = StrokeCap.Round)
+        // tiny "x" bottom-right
+        drawLine(tint, Offset(14.4f * u, 14.4f * u), Offset(16.8f * u, 16.8f * u), strokeWidth = 1.05f * u, cap = StrokeCap.Round)
+        drawLine(tint, Offset(16.8f * u, 14.4f * u), Offset(14.4f * u, 16.8f * u), strokeWidth = 1.05f * u, cap = StrokeCap.Round)
+    }
+}
+
 @Composable
 private fun ModeMenuButton(
     state: CalculatorState,
@@ -125,6 +176,7 @@ private fun ModeMenuButton(
         expanded = modeMenu,
         onExpandedChange = { modeMenu = it },
         itemCount = 4,
+        separatorCount = 1,
         reserveCheckmarkSpace = true,
         expandFromAnchor = Alignment.End,
         anchor = { open ->
@@ -137,24 +189,29 @@ private fun ModeMenuButton(
             title = stringResource(R.string.mode_basic),
             onClick = { state.selectMode(CalcMode.Basic); close() },
             checked = state.mode == CalcMode.Basic,
+            icon = { BasicOpsIcon(palette.primaryText) },
             backdrop = backdrop,
         )
         GlasmioMenuItem(
             title = stringResource(R.string.mode_scientific),
             onClick = { state.selectMode(CalcMode.Scientific); close() },
             checked = state.mode == CalcMode.Scientific,
-            backdrop = backdrop,
-        )
-        GlasmioMenuItem(
-            title = stringResource(R.string.mode_convert),
-            onClick = { state.selectMode(CalcMode.Convert); close() },
-            checked = state.mode == CalcMode.Convert,
+            systemName = "function",
             backdrop = backdrop,
         )
         GlasmioMenuItem(
             title = stringResource(R.string.mode_math_notes),
             onClick = { close(); onOpenNotes() },
             checked = false,
+            icon = { MathNotesIcon(palette.primaryText) },
+            backdrop = backdrop,
+        )
+        GlasmioMenuSeparator()
+        GlasmioMenuItem(
+            title = stringResource(R.string.mode_convert),
+            onClick = { state.selectMode(CalcMode.Convert); close() },
+            checked = state.mode == CalcMode.Convert,
+            systemName = "arrow.left.arrow.right",
             backdrop = backdrop,
         )
     }
@@ -191,10 +248,14 @@ private fun PortraitContent(
     Column(Modifier.fillMaxSize().padding(horizontal = 8.dp)) {
         when (state.mode) {
             CalcMode.Basic -> {
-                Box(
+                BoxWithConstraints(
                     Modifier.fillMaxWidth().weight(1f).padding(top = 6.dp),
                     contentAlignment = Alignment.BottomEnd,
-                ) { NumberDisplay(state, palette, base = 72f) }
+                ) {
+                    // Short windows must never clip the result: size the digits from the slot height.
+                    val base = (maxHeight.value * 0.60f).coerceIn(16f, 72f)
+                    NumberDisplay(state, palette, base = base)
+                }
                 BoxWithConstraints(
                     Modifier.fillMaxWidth().weight(4.4f).padding(bottom = 10.dp),
                     contentAlignment = Alignment.BottomCenter,
@@ -210,10 +271,13 @@ private fun PortraitContent(
                 }
             }
             CalcMode.Scientific -> {
-                Box(
+                BoxWithConstraints(
                     Modifier.fillMaxWidth().weight(1f).padding(top = 6.dp),
                     contentAlignment = Alignment.BottomEnd,
-                ) { NumberDisplay(state, palette, base = 58f) }
+                ) {
+                    val base = (maxHeight.value * 0.56f).coerceIn(15f, 58f)
+                    NumberDisplay(state, palette, base = base)
+                }
                 ScientificKeypad(
                     state, palette,
                     Modifier.fillMaxWidth().weight(3.35f).padding(bottom = 6.dp),
@@ -256,8 +320,8 @@ private fun LandscapeContent(
 }
 
 /**
- * Landscape basic: history / display / keypad / mode share one horizontal band, so the
- * full screen height goes to the keys instead of a separate top bar.
+ * iOS 18/26 landscape Basic: history + display + mode in the header, then Apple's
+ * landscape 5-column x 4-row wide-pill keypad underneath (keys all at the bottom).
  */
 @Composable
 private fun LandscapeBasic(
@@ -266,34 +330,38 @@ private fun LandscapeBasic(
     onOpenHistory: () -> Unit,
     onOpenNotes: () -> Unit,
 ) {
-    BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 4.dp)) {
-        val gap = 7.dp
-        val kh0 = (maxHeight - gap * 4) / 5
-        val keyW = minOf(kh0 * 1.5f, (maxWidth * 0.50f - gap * 3) / 4)
-        val keyH = minOf(kh0, keyW / 1.25f)
-        val blockW = keyW * 4 + gap * 3
-        Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+    Column(Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 2.dp)) {
+        Row(
+            Modifier.fillMaxWidth().height(64.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             HistoryButton(palette, 40.dp, onOpenHistory)
-            Box(
+            BoxWithConstraints(
                 Modifier.weight(1f).fillMaxHeight().padding(horizontal = 10.dp),
                 contentAlignment = Alignment.CenterEnd,
             ) {
-                NumberDisplay(state, palette, base = 58f)
+                val base = (maxHeight.value * 0.60f).coerceIn(16f, 50f)
+                NumberDisplay(state, palette, base = base)
             }
-            BasicGridSized(
-                state, palette, keyWidth = keyW, keyHeight = keyH, gap = gap,
-                modifier = Modifier.width(blockW),
-            )
-            Spacer(Modifier.width(4.dp))
             ModeMenuButton(state, palette, 40.dp, onOpenNotes)
+        }
+        BoxWithConstraints(
+            Modifier.fillMaxWidth().weight(1f).padding(top = 2.dp, bottom = 6.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            val gap = 6.dp
+            val wCap = (maxWidth - gap * 4) / 5
+            val hCap = (maxHeight - gap * 3) / 4
+            val keyH = minOf(hCap, wCap / 1.85f)
+            val keyW = minOf(wCap, keyH * 1.95f)
+            LandscapeBasicGrid(state, palette, keyW, keyH, gap)
         }
     }
 }
 
 /**
- * Landscape scientific/convert: header row with history, display and the mode button, then
- * the classic iPhone landscape 10-column grid — 6 columns of scientific keys, then the
- * 4-column basic keypad on the right.
+ * Landscape Scientific / Convert: header row with history, display (or the two convert
+ * fields) and the mode button, then Apple's landscape 10-column x 5-row wide-pill grid.
  */
 @Composable
 private fun LandscapeWide(
@@ -306,42 +374,39 @@ private fun LandscapeWide(
     onPickTo: () -> Unit,
 ) {
     Column(Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 2.dp)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            Modifier.fillMaxWidth().height(if (convert) 80.dp else 58.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             HistoryButton(palette, 40.dp, onOpenHistory)
             if (convert) {
                 Box(
-                    Modifier.weight(1f).height(78.dp).padding(horizontal = 6.dp),
+                    Modifier.weight(1f).fillMaxHeight().padding(horizontal = 6.dp),
                     contentAlignment = Alignment.CenterEnd,
                 ) {
                     ConvertDisplay(state, palette, onPickFrom, onPickTo, compact = true, valueSp = 24f)
                 }
             } else {
-                Box(
-                    Modifier.weight(1f).height(54.dp).padding(horizontal = 10.dp),
-                    contentAlignment = Alignment.Center,
+                BoxWithConstraints(
+                    Modifier.weight(1f).fillMaxHeight().padding(horizontal = 10.dp),
+                    contentAlignment = Alignment.CenterEnd,
                 ) {
-                    NumberDisplay(state, palette, base = 44f)
+                    val base = (maxHeight.value * 0.60f).coerceIn(16f, 52f)
+                    NumberDisplay(state, palette, base = base)
                 }
             }
             ModeMenuButton(state, palette, 40.dp, onOpenNotes)
         }
         BoxWithConstraints(
             Modifier.fillMaxWidth().weight(1f).padding(top = 2.dp, bottom = 6.dp),
-            contentAlignment = Alignment.BottomCenter,
+            contentAlignment = Alignment.Center,
         ) {
-            val gap = 5.dp
+            val gap = 6.dp
+            val wCap = (maxWidth - gap * 9) / 10
             val hCap = (maxHeight - gap * 4) / 5
-            val hW = (maxWidth - gap * 5 - 14.dp - gap * 3) / 12.2f
-            val key = minOf(hCap, hW)
-            val pillW = minOf(
-                key * 1.55f,
-                (maxWidth - (key * 6 + gap * 5) - 14.dp - gap * 3) / 4,
-            )
-            Row(verticalAlignment = Alignment.Bottom) {
-                SciGridSized(state, palette, keySize = key, gap = gap)
-                Spacer(Modifier.width(14.dp))
-                BasicGridSized(state, palette, keyWidth = pillW, keyHeight = key, gap = gap)
-            }
+            val keyH = minOf(hCap, wCap / 1.56f)
+            val keyW = minOf(wCap, keyH * 1.62f)
+            LandscapeSciGrid(state, palette, keyW, keyH, gap)
         }
     }
 }
