@@ -472,7 +472,6 @@ fun NoteEditorScreen(
                             val suffix = if (showResult && lineEval.resultText != null) {
                                 if (endsWithEq) lineEval.resultText else "= " + lineEval.resultText
                             } else null
-                            android.util.Log.d("MathNotesDbg", "text=[${line.text}] res=${lineEval.resultText} app=${lineEval.appended} mode=$resultMode show=$showResult suffix=$suffix err=${lineEval.error}")
                             val vars = env.keys + listOfNotNull(lineEval.variableName)
                             val transform = MathLineTransform(
                                 suffix = suffix,
