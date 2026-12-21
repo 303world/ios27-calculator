@@ -7,6 +7,7 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -315,7 +316,7 @@ fun NoteEditorScreen(
                 GlasmioMenu(
                     expanded = moreMenu,
                     onExpandedChange = { moreMenu = it },
-                    itemCount = 6,
+                    itemCount = 8,
                     reserveCheckmarkSpace = true,
                     expandFromAnchor = Alignment.End,
                     anchor = { open ->
@@ -357,6 +358,24 @@ fun NoteEditorScreen(
                         backdrop = backdrop,
                     )
                     GlasmioMenuItem(
+                        title = stringResource(R.string.note_show_lines),
+                        onClick = {
+                            apply(working.copy(paper = if (working.paper == 1) 0 else 1))
+                            close()
+                        },
+                        checked = working.paper == 1,
+                        backdrop = backdrop,
+                    )
+                    GlasmioMenuItem(
+                        title = stringResource(R.string.note_show_grid),
+                        onClick = {
+                            apply(working.copy(paper = if (working.paper == 2) 0 else 2))
+                            close()
+                        },
+                        checked = working.paper == 2,
+                        backdrop = backdrop,
+                    )
+                    GlasmioMenuItem(
                         title = stringResource(R.string.insert_photo),
                         onClick = {
                             close()
@@ -378,9 +397,22 @@ fun NoteEditorScreen(
             }
 
             // ---------------- Note body ----------------
-            Column(
-                Modifier.fillMaxWidth().weight(1f).verticalScroll(scroll).padding(horizontal = 18.dp)
-            ) {
+            Box(Modifier.fillMaxWidth().weight(1f)) {
+                if (working.paper != 0) {
+                    Canvas(Modifier.fillMaxSize()) {
+                        val step = 30.dp.toPx()
+                        val lineColor = palette.primaryText.copy(alpha = if (working.paper == 1) 0.10f else 0.08f)
+                        if (working.paper == 2) {
+                            var x = 0f
+                            while (x <= size.width) { drawLine(lineColor, Offset(x, 0f), Offset(x, size.height), 1f); x += step }
+                        }
+                        var y = step
+                        while (y <= size.height) { drawLine(lineColor, Offset(0f, y), Offset(size.width, y), 1f); y += step }
+                    }
+                }
+                Column(
+                    Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = 18.dp)
+                ) {
                 BasicTextField(
                     value = working.title,
                     onValueChange = { t -> apply(working.copy(title = t.replace("\n", "")), coalesceKey = "title") },
@@ -581,6 +613,7 @@ fun NoteEditorScreen(
                     Text(stringResource(R.string.add_line), color = palette.secondaryText, fontSize = 15.sp)
                 }
                 Spacer(Modifier.height(110.dp))
+                }
             }
 
             // ---------------- Suggestions / insert-graph chips ----------------

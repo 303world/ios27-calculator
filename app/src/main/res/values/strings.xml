@@ -66,6 +66,9 @@
     <string name="math_notes_welcome_title">Math Notes</string>
     <string name="math_notes_welcome_body">Type or write math expressions. Include an equals sign and the result appears. Assign variables, and graph equations in 2D or 3D.</string>
     <string name="add_line">Add Line</string>
+    <string name="note_show_lines">Show Lines</string>
+    <string name="note_show_grid">Show Grid</string>
+    <string name="graph_reset_rotation">Reset Rotation</string>
     <string name="insert_photo">Insert Photo</string>
     <string name="copy_expression">Copy Expression</string>
     <string name="copy_result">Copy Result</string>

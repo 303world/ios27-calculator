@@ -3,6 +3,7 @@ package io.github.world303.ios27calculator.ui
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Box
@@ -70,6 +71,8 @@ fun Graph2DView(
     var centerX by remember { mutableFloatStateOf(0f) }
     var centerY by remember { mutableFloatStateOf(0f) }
     var unitDp by remember { mutableFloatStateOf(28f) } // dp per math unit
+    // iOS: touch and hold the graphed function, then slide to see each point's x/y.
+    var probeX by remember { mutableStateOf<Float?>(null) }
     var settingsMenu by remember { mutableStateOf(false) }
     val textMeasurer = rememberTextMeasurer()
     val density = LocalDensity.current.density
@@ -97,13 +100,13 @@ fun Graph2DView(
                         GraphToolbarIcon("slider.horizontal.3", open, palette)
                     },
                 ) { backdrop, close ->
-                    GlasmioMenuItem("Recenter", {
+                    GlasmioMenuItem(androidx.compose.ui.res.stringResource(io.github.world303.ios27calculator.R.string.graph_recenter), {
                         centerX = 0f; centerY = 0f; unitDp = 28f; close()
                     }, backdrop = backdrop)
-                    GlasmioMenuItem("Center Origin", {
+                    GlasmioMenuItem(androidx.compose.ui.res.stringResource(io.github.world303.ios27calculator.R.string.graph_center_origin), {
                         centerX = 0f; centerY = 0f; close()
                     }, backdrop = backdrop)
-                    GlasmioMenuItem("Equalize Axes", {
+                    GlasmioMenuItem(androidx.compose.ui.res.stringResource(io.github.world303.ios27calculator.R.string.graph_equalize), {
                         unitDp = 28f; close()
                     }, backdrop = backdrop)
                 }
@@ -133,6 +136,19 @@ fun Graph2DView(
                             centerY += pan.y / px
                             unitDp = (unitDp * zoom).coerceIn(2f, 800f)
                         }
+                    }
+                    .pointerInput(xVar, unitDp) {
+                        fun mathX(posX: Float): Float =
+                            centerX + (posX - size.width / 2f) / (unitDp * density)
+                        detectDragGesturesAfterLongPress(
+                            onDragStart = { pos -> probeX = mathX(pos.x) },
+                            onDrag = { change, _ ->
+                                change.consume()
+                                probeX = mathX(change.position.x)
+                            },
+                            onDragEnd = { probeX = null },
+                            onDragCancel = { probeX = null },
+                        )
                     },
             ) {
                 val w = size.width
@@ -241,6 +257,41 @@ fun Graph2DView(
                     style = Stroke(width = 2.5f * density, cap = StrokeCap.Round, join = StrokeJoin.Round),
                 )
 
+                // Coordinate probe bubble (long-press + slide on the curve).
+                val probe = probeX
+                if (probe != null) {
+                    val py = NotesEngine.evalGraph2D(rhs, env, xVar, probe.toDouble())
+                    if (py != null && py.isFinite()) {
+                        val cx = sx(probe.toDouble())
+                        val cy = sy(py)
+                        drawLine(curveColor.copy(alpha = 0.35f), Offset(cx, 0f), Offset(cx, h), strokeWidth = 1f)
+                        drawLine(curveColor.copy(alpha = 0.35f), Offset(0f, cy), Offset(w, cy), strokeWidth = 1f)
+                        drawCircle(Color.White, radius = 5.5f * density, center = Offset(cx, cy))
+                        drawCircle(curveColor, radius = 5.5f * density, center = Offset(cx, cy), style = Stroke(width = 2f * density))
+                        val label = "x: ${formatProbe(probe.toDouble())}   y: ${formatProbe(py)}"
+                        val layout = textMeasurer.measure(
+                            AnnotatedString(label),
+                            TextStyle(fontFamily = CalcFontFamily, color = Color.White, fontSize = 12.sp),
+                        )
+                        val pad = 6f * density
+                        val bw = layout.size.width + pad * 2
+                        val bh = layout.size.height + pad
+                        var bx = cx + 12f * density
+                        if (bx + bw > w) bx = cx - 12f * density - bw
+                        bx = bx.coerceIn(0f, (w - bw).coerceAtLeast(0f))
+                        var by = cy - bh - 12f * density
+                        if (by < 0f) by = cy + 12f * density
+                        by = by.coerceIn(0f, (h - bh).coerceAtLeast(0f))
+                        drawRoundRect(
+                            color = Color(0xE6000000),
+                            topLeft = Offset(bx, by),
+                            size = Size(bw, bh),
+                            cornerRadius = CornerRadius(8f * density, 8f * density),
+                        )
+                        drawText(layout, topLeft = Offset(bx + pad, by + pad / 2f))
+                    }
+                }
+
                 if (selected) {
                     val accent = palette.accent
                     val border = 2.5f * density
@@ -314,4 +365,12 @@ private fun formatTick(v: Double, step: Double): String {
     }
     val s = "%.${decimals}f".format(java.util.Locale.US, v)
     return if (s == "-0") "0" else s
+}
+
+
+private fun formatProbe(v: Double): String {
+    if (v == 0.0) return "0"
+    val a = kotlin.math.abs(v)
+    return if (a >= 1e6 || a < 1e-4) String.format(java.util.Locale.US, "%.4g", v)
+    else java.math.BigDecimal(v).setScale(4, java.math.RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
 }

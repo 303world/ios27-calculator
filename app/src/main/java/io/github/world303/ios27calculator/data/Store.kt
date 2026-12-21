@@ -47,6 +47,8 @@ data class NoteData(
     val created: Long = 0L,
     val updated: Long = 0L,
     val lines: List<NoteLine> = listOf(),
+    /** Paper style: 0 plain, 1 lines, 2 grid (Math Notes "Show Lines/Grid"). */
+    val paper: Int = 0,
 )
 
 @Serializable

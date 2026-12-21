@@ -47,6 +47,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.style.TextAlign
@@ -489,55 +490,73 @@ private fun NumberDisplay(
     val sub = state.subDisplay
     val clipboard = LocalClipboardManager.current
     val context = LocalContext.current
-    Column(
-        Modifier.fillMaxWidth().padding(horizontal = 14.dp),
-        horizontalAlignment = Alignment.End,
-        verticalArrangement = Arrangement.Bottom,
-    ) {
-        if (sub.isNotEmpty()) {
-            Text(
-                text = sub,
-                color = palette.secondaryText,
-                fontSize = (base * 0.34f).coerceIn(15f, 24f).sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                textAlign = TextAlign.End,
-                modifier = Modifier.fillMaxWidth(),
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    // What iPhone does: the digits shrink smoothly to fit the width instead of showing
+    // an ellipsis (touch-and-hold any number in the expression, then slide).
+    val shownMain = if (main == "Error") stringResource(R.string.error) else main
+    BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 14.dp)) {
+        val availPx = with(density) { maxWidth.toPx() }
+        fun fitted(text: String, startSp: Float, minSp: Float, weight: FontWeight): TextUnit {
+            if (text.isEmpty()) return startSp.sp
+            val style = TextStyle(
+                fontFamily = CalcFontFamily,
+                fontWeight = weight,
+                fontFeatureSettings = "tnum",
+                platformStyle = PlatformTextStyle(includeFontPadding = false),
             )
-            Spacer(Modifier.height(2.dp))
+            val widthAtStart = measurer.measure(
+                text = AnnotatedString(text),
+                style = style.copy(fontSize = startSp.sp),
+                maxLines = 1,
+                softWrap = false,
+            ).size.width
+            val size = if (widthAtStart > 0 && widthAtStart > availPx) {
+                (startSp * availPx / widthAtStart).coerceAtLeast(minSp)
+            } else startSp
+            return size.sp
         }
-        Text(
-            text = main,
-            color = palette.primaryText,
-            fontSize = displayFontSize(main, base),
-            lineHeight = (displayFontSize(main, base).value * 1.08f).sp,
-            fontWeight = FontWeight.Normal,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            textAlign = TextAlign.End,
-            style = TextStyle(fontFamily = CalcFontFamily, fontFeatureSettings = "tnum", platformStyle = PlatformTextStyle(includeFontPadding = false)),
-            modifier = Modifier.fillMaxWidth().pointerInput(main) {
-                detectTapGestures(onLongPress = {
-                    clipboard.setText(AnnotatedString(main))
-                    Toast.makeText(context, context.getString(R.string.copied), Toast.LENGTH_SHORT).show()
-                })
-            },
-        )
+        val mainSize = fitted(shownMain, base, 11f, FontWeight.Normal)
+        val subStart = (base * 0.34f).coerceIn(15f, 24f)
+        val subSize = fitted(sub, subStart, 9f, FontWeight.Normal)
+        Column(
+            Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.End,
+            verticalArrangement = Arrangement.Bottom,
+        ) {
+            if (sub.isNotEmpty()) {
+                Text(
+                    text = sub,
+                    color = palette.secondaryText,
+                    fontSize = subSize,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Clip,
+                    textAlign = TextAlign.End,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Spacer(Modifier.height(2.dp))
+            }
+            Text(
+                text = shownMain,
+                color = palette.primaryText,
+                fontSize = mainSize,
+                lineHeight = (mainSize.value * 1.08f).sp,
+                fontWeight = FontWeight.Normal,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Clip,
+                textAlign = TextAlign.End,
+                style = TextStyle(fontFamily = CalcFontFamily, fontFeatureSettings = "tnum", platformStyle = PlatformTextStyle(includeFontPadding = false)),
+                modifier = Modifier.fillMaxWidth().pointerInput(main) {
+                    detectTapGestures(onLongPress = {
+                        clipboard.setText(AnnotatedString(main))
+                        Toast.makeText(context, context.getString(R.string.copied), Toast.LENGTH_SHORT).show()
+                    })
+                },
+            )
+        }
     }
-}
-
-private fun displayFontSize(text: String, base: Float): TextUnit {
-    val visible = text.length
-    val factor = when {
-        visible <= 8 -> 1f
-        visible <= 11 -> 0.9f
-        visible <= 14 -> 0.78f
-        visible <= 17 -> 0.66f
-        visible <= 20 -> 0.56f
-        visible <= 24 -> 0.48f
-        else -> 0.40f
-    }
-    return (base * factor).coerceAtLeast(18f).sp
 }
 
 @Composable

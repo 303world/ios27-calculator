@@ -3,7 +3,7 @@
     <string name="app_name">计算器</string>
     <string name="convert_swap">交换单位</string>
     <string name="tile_label">计算器</string>
-    <string name="mode_basic">基本</string>
+    <string name="mode_basic">基础</string>
     <string name="mode_scientific">科学</string>
     <string name="mode_convert">转换</string>
     <string name="mode_math_notes">数学笔记</string>
@@ -44,8 +44,8 @@
     <string name="graph_duplicate">复制</string>
     <string name="graph_delete">删除</string>
     <string name="graph_grid">显示网格</string>
-    <string name="graph_equalize">等比例坐标轴</string>
-    <string name="graph_center_origin">原点居中</string>
+    <string name="graph_equalize">使坐标轴比例相等</string>
+    <string name="graph_center_origin">居中原点</string>
     <string name="unit_title">单位</string>
     <string name="unit_search">搜索单位</string>
     <string name="currency_updated">汇率更新于 %1$s</string>
@@ -66,6 +66,9 @@
     <string name="math_notes_welcome_title">数学笔记</string>
     <string name="math_notes_welcome_body">键入或手写数学表达式，加上等号即可得出结果。可以指定变量，也可以用二维或三维图形绘制方程。</string>
     <string name="add_line">添加一行</string>
+    <string name="note_show_lines">显示横线</string>
+    <string name="note_show_grid">显示网格</string>
+    <string name="graph_reset_rotation">重置旋转</string>
     <string name="insert_photo">插入照片</string>
     <string name="copy_expression">拷贝表达式</string>
     <string name="copy_result">拷贝结果</string>

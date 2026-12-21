@@ -98,10 +98,10 @@ fun Graph3DView(
                     itemCount = 2,
                     anchor = { open -> Graph3DIcon("slider.horizontal.3", open, palette) },
                 ) { backdrop, close ->
-                    GlasmioMenuItem("Recenter", {
+                    GlasmioMenuItem(androidx.compose.ui.res.stringResource(io.github.world303.ios27calculator.R.string.graph_recenter), {
                         yaw = 0.62f; pitch = 1.02f; zoom = 1f; close()
                     }, backdrop = backdrop)
-                    GlasmioMenuItem("Reset Rotation", {
+                    GlasmioMenuItem(androidx.compose.ui.res.stringResource(io.github.world303.ios27calculator.R.string.graph_reset_rotation), {
                         yaw = 0.62f; pitch = 1.02f; close()
                     }, backdrop = backdrop)
                 }

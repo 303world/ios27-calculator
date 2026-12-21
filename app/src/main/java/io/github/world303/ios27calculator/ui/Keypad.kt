@@ -52,6 +52,7 @@ fun BasicKeypad(
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
             CalcKey(
                 onClick = { state.pressBackspace() },
+                onLongClick = { state.pressClear(longPress = true) },
                 tint = palette.functionKey,
                 isDark = palette.dark,
                 shape = keyShape,
@@ -291,6 +292,7 @@ fun BasicGridSized(
         Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
             CalcKey(
                 onClick = { state.pressBackspace() },
+                onLongClick = { state.pressClear(longPress = true) },
                 tint = palette.functionKey, isDark = palette.dark, shape = shape, textColor = palette.functionText,
                 modifier = key(), content = {
                     SfIcon("delete.left", null, size = delIcon, tint = palette.functionText)
@@ -460,6 +462,7 @@ private data class PillKey(
     val style: PillStyle,
     val active: Boolean = false,
     val icon: String? = null,
+    val longAction: ((CalculatorState) -> Unit)? = null,
     val action: (CalculatorState) -> Unit,
 )
 
@@ -485,6 +488,7 @@ private fun PillCalcKey(
     val kh = keyH.value
     CalcKey(
         onClick = { key.action(state) },
+        onLongClick = key.longAction?.let { { it(state) } },
         tint = tint, isDark = palette.dark, shape = shape, textColor = textColor,
         modifier = Modifier.width(keyW).height(keyH),
         content = {
@@ -545,7 +549,7 @@ fun LandscapeBasicGrid(state: CalculatorState, palette: CalcPalette, keyW: Dp, k
             PillKey("%", PillStyle.Func) { s -> s.pressPercent() },
             op("−", '−')),
         listOf(
-            PillKey("", PillStyle.Func, icon = "delete.left") { s -> s.pressBackspace() },
+            PillKey("", PillStyle.Func, icon = "delete.left", longAction = { s -> s.pressClear(longPress = true) }) { s -> s.pressBackspace() },
             d("0"),
             PillKey(".", PillStyle.Digit) { s -> s.pressDot() },
             PillKey("=", PillStyle.Op) { s -> s.pressEquals() },
@@ -597,7 +601,7 @@ fun LandscapeSciGrid(state: CalculatorState, palette: CalcPalette, keyW: Dp, key
             d("1"), d("2"), d("3"), o("+", '+'),
         ),
         listOf(
-            PillKey("", PillStyle.Func, icon = "delete.left") { st -> st.pressBackspace() },
+            PillKey("", PillStyle.Func, icon = "delete.left", longAction = { st -> st.pressClear(longPress = true) }) { st -> st.pressBackspace() },
             if (second) s("sinh^{-1}") { it.pressFunction("asinh") } else s("sinh") { it.pressFunction("sinh") },
             if (second) s("cosh^{-1}") { it.pressFunction("acosh") } else s("cosh") { it.pressFunction("cosh") },
             if (second) s("tanh^{-1}") { it.pressFunction("atanh") } else s("tanh") { it.pressFunction("tanh") },
