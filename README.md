@@ -8,17 +8,19 @@
 | --- | --- | --- |
 | ![基本](docs/screenshots/basic.jpg) | ![科学](docs/screenshots/scientific.jpg) | ![换算](docs/screenshots/convert.jpg) |
 
-| 数学笔记 | 笔记列表 |
-| --- | --- |
-| ![数学笔记](docs/screenshots/math-notes.jpg) | ![笔记列表](docs/screenshots/notes-list.jpg) |
+| 数学笔记 | 笔记列表 | 模式菜单 |
+| --- | --- | --- |
+| ![数学笔记](docs/screenshots/math-notes.jpg) | ![笔记列表](docs/screenshots/notes-list.jpg) | ![模式菜单](docs/screenshots/mode-menu.jpg) |
 
-横屏（基本 / 科学 / 换算）：
+横屏（基本 / 科学 / 转换）—— 对应 iOS 18 起的横屏布局：基本是 5 列 × 4 行宽胶囊键排在下方，科学/转换是 10 列 × 5 行宽胶囊键：
 
 ![横屏基本](docs/screenshots/landscape-basic.jpg)
 ![横屏科学](docs/screenshots/landscape-scientific.jpg)
-![横屏换算](docs/screenshots/landscape-convert.jpg)
+![横屏转换](docs/screenshots/landscape-convert.jpg)
 
-小窗（240×400dp 自由窗口，基本 / 换算）：
+模式菜单（基本带「＋− ×÷」图标、科学 ƒ(x)、数学笔记 坐标轴双曲线、分隔线、转换 ⇆，与 iOS 18/26 一致；「转换」即 iOS 中文版对 Convert 的叫法，旧称换算）：
+
+小窗（240×400dp 自由窗口，基本 / 转换）：
 
 ![小窗基本](docs/screenshots/small-window-basic.jpg) ![小窗换算](docs/screenshots/small-window-convert.jpg)
 
@@ -81,6 +83,14 @@ CI 在 GitHub Actions 上免费构建（`.github/workflows/build.yml`）：`test
 ## 签名
 
 仓库里的 `keystore/ci.p12` 是公开的 CI 调试签名（口令 `budgetmeow`），仅用于让 CI 产物可覆盖安装。正式发布请换成你自己的密钥。
+
+## v1.2.0 更新要点
+
+- **横屏按 iOS 18/26 原版重做**：基本模式 = 上显示 + 下方 5 列 × 4 行宽胶囊键（7 8 9 AC ÷ / 4 5 6 +/− × / 1 2 3 % − / ⌫ 0 . = +）；科学/转换 = 上显示 + 10 列 × 5 行宽胶囊键，逐键对应 Apple 横屏截图（`( ) mc m+ m− mr | AC +/− % ÷` … 第五行 `⌫ sinh cosh tanh π Rad Rand 0 . =`）。参考：瘋先生（mrmad）iOS 18 計算機教學里的横屏实拍截图。
+- **模式菜单**：补上原版图标（基本=2×2 运算符、科学=ƒ(x)、数学笔记=坐标轴+双曲线+x/y、转换=⇄）、在「转换」前加分隔线；中文模式名改为 iOS 官方的「转换」。
+- **删除键**：⌫ 图标放大到约键帽一半（SF `delete.left`，与 iOS 同款图形）。
+- **小窗基本/科学显示区**：字号按显示区高度自适应，长结果不再被下方键盘截掉下半部分。
+- **App 图标**：换成主人提供的 iOS 计算器图标（前景为原版像素风计算器图形，自适应图标，背景为原版浅灰渐变）。
 
 ## v1.1.0 更新要点
 
