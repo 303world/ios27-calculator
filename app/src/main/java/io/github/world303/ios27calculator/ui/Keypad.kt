@@ -209,7 +209,7 @@ fun ScientificKeypad(
         val gaps = sg * 4 + 8.dp + bg * 4
         val naturalRows = (sciW + pillH) * 5
         val scale = if (naturalRows <= 0.dp) 1f
-        else ((H - gaps) / naturalRows).coerceIn(0.15f, 1f)
+        else ((H - gaps) * 0.985f / naturalRows).coerceIn(0.15f, 1f)
         val sciSize = sciW * scale
         val pillHeight = pillH * scale
 

@@ -204,9 +204,11 @@ private fun PortraitContent(
                     Modifier.fillMaxWidth().weight(1f).padding(top = 2.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    // Two value rows share this slot: shrink the digits when the window is short.
-                    val valueSp = ((maxHeight.value - 14f) / 2.2f).coerceIn(17f, 38f)
-                    ConvertDisplay(state, palette, onPickFrom, onPickTo, valueSp = valueSp)
+                    // Two value rows share this slot: give each row an explicit height and pick
+                    // the font from it, so the display can never spill into the keypad.
+                    val rowH = ((maxHeight.value - 10f) / 2f).coerceAtLeast(18f)
+                    val valueSp = (rowH / 1.45f).coerceIn(13f, 38f)
+                    ConvertDisplay(state, palette, onPickFrom, onPickTo, valueSp = valueSp, rowHeight = rowH.dp)
                 }
                 ScientificKeypad(
                     state, palette,
@@ -367,6 +369,7 @@ private fun ConvertDisplay(
     onPickTo: () -> Unit,
     compact: Boolean = false,
     valueSp: Float = if (compact) 26f else 38f,
+    rowHeight: Dp? = null,
 ) {
     val haptics = LocalHapticFeedback.current
     val from = state.currentValue()?.number ?: 0.0
@@ -397,7 +400,8 @@ private fun ConvertDisplay(
         }
         Column(Modifier.weight(1f)) {
             Row(
-                Modifier.fillMaxWidth().clickable { onPickFrom() }.padding(vertical = vPad),
+                (if (rowHeight != null) Modifier.fillMaxWidth().height(rowHeight) else Modifier.fillMaxWidth())
+                    .clickable { onPickFrom() }.padding(vertical = vPad),
                 horizontalArrangement = Arrangement.End,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -417,7 +421,8 @@ private fun ConvertDisplay(
             }
             HorizontalDivider(color = palette.primaryText.copy(alpha = 0.16f))
             Row(
-                Modifier.fillMaxWidth().clickable { onPickTo() }.padding(vertical = vPad),
+                (if (rowHeight != null) Modifier.fillMaxWidth().height(rowHeight) else Modifier.fillMaxWidth())
+                    .clickable { onPickTo() }.padding(vertical = vPad),
                 horizontalArrangement = Arrangement.End,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
