@@ -81,16 +81,10 @@ class MainActivity : ComponentActivity() {
      */
     private fun applyRotationPolicy() {
         val locked = Settings.System.getInt(contentResolver, Settings.System.ACCELEROMETER_ROTATION, 1) == 0
-        val target = if (!locked) {
-            ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR
-        } else {
-            when (Settings.System.getInt(contentResolver, Settings.System.USER_ROTATION, 0)) {
-                1 -> ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
-                2 -> ActivityInfo.SCREEN_ORIENTATION_REVERSE_PORTRAIT
-                3 -> ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE
-                else -> ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
-            }
-        }
+        // LOCKED keeps whatever orientation the screen already has (portrait on a phone held
+        // upright); it must not be PORTRAIT, which is relative to the display's natural
+        // orientation and rotates virtual/secondary displays by 90 degrees.
+        val target = if (locked) ActivityInfo.SCREEN_ORIENTATION_LOCKED else ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR
         if (requestedOrientation != target) requestedOrientation = target
     }
 
