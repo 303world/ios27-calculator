@@ -333,8 +333,12 @@ private fun PortraitContent(
                     // number). Keys only shrink when the window is too short for a minimum display.
                     val minDisplay = (maxHeight.value * 0.22f).coerceIn(48f, 110f).dp
                     val keyByHeight = (maxHeight - minDisplay - gap * 4 - 14.dp) / 5
-                    val key = minOf(keyW, keyByHeight).coerceAtLeast(20.dp)
-                    val keypadH = key * 5 + gap * 4 + 14.dp
+                    // In a short window (freeform / small window) MIUI-style: the 4 columns keep
+                    // spanning the full width and the keys become shorter pills, instead of the
+                    // whole grid shrinking sideways and leaving empty margins along the edges.
+                    val keyHeight = minOf(keyW, keyByHeight).coerceAtLeast(20.dp)
+                    val keyWidth = if (keyByHeight < keyW) keyW else keyHeight
+                    val keypadH = keyHeight * 5 + gap * 4 + 14.dp
                     Column(Modifier.fillMaxSize()) {
                         BoxWithConstraints(
                             Modifier.fillMaxWidth().weight(1f).padding(top = 6.dp),
@@ -349,7 +353,7 @@ private fun PortraitContent(
                             contentAlignment = Alignment.BottomCenter,
                         ) {
                             BasicGridSized(
-                                state, palette, keyWidth = key, keyHeight = key, gap = gap,
+                                state, palette, keyWidth = keyWidth, keyHeight = keyHeight, gap = gap,
                                 modifier = Modifier.padding(bottom = 4.dp),
                             )
                         }
