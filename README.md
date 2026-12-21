@@ -92,6 +92,12 @@ CI 在 GitHub Actions 上免费构建（`.github/workflows/build.yml`）：`test
 - **小窗基本/科学显示区**：字号按显示区高度自适应，长结果不再被下方键盘截掉下半部分。
 - **App 图标**：换成主人提供的 iOS 计算器图标（前景为原版像素风计算器图形，自适应图标，背景为原版浅灰渐变）。
 
+## v1.2.3 更新要点（2026-12-21）
+
+- **模式菜单恢复液态玻璃弹层样式**（撤回 1.2.2 的自绘面板）：继续用 GlasmioMenu 的毛玻璃面板与拟物按钮；保留官方图标（基本 ＋−×÷ 2×2、科学斜体 ƒ(x)、数学笔记坐标轴、转换 ⇆）、分隔线与「转换」。
+- **菜单可以立刻连点**：每次菜单关闭时整块菜单实例重建（`key(menuGeneration)`），旧弹窗立即销毁，不用等退场动画；实测选「科学」后马上再点右上角按钮，菜单当场重开且勾已在新模式上。
+- **磁贴打开更快**：`MainActivity` 改 `singleTask`（复用已有任务，不重建）；磁贴 PendingIntent 加 `FLAG_ACTIVITY_NO_ANIMATION`（只剩控制中心收起这一段系统动画）；启动闪屏改为纯黑 + 计算器图形（`windowSplashScreenBackground/AnimatedIcon`），和黑色界面无缝衔接。
+
 ## v1.2.2 更新要点（2026-12-21）
 
 - **控制中心磁贴 + 长按图标快捷方式**：新增 `CalcTileService`（快捷设置磁贴，一点打开计算器，在控制中心编辑里添加「计算器」）；长按桌面图标可直达 基本 / 科学 / 转换 / 数学笔记（`res/xml/shortcuts.xml`，通过 `MainActivity` 的 `calc_mode` extra 处理）。
