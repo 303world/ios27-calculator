@@ -119,8 +119,9 @@ fun CalculatorApp(
                         val to = routeDepth(targetState)
                         val spec = tween<androidx.compose.ui.unit.IntOffset>(350, easing = FastOutSlowInEasing)
                         val fadeSpec = tween<Float>(350, easing = FastOutSlowInEasing)
-                        val newNoteOpen = initialState is AppRoute.Editor && targetState is AppRoute.Editor &&
-                            initialState.noteId != targetState.noteId
+                        val fromEditor = initialState as? AppRoute.Editor
+                        val toEditor = targetState as? AppRoute.Editor
+                        val newNoteOpen = fromEditor != null && toEditor != null && fromEditor.noteId != toEditor.noteId
                         val pushing = to > from || newNoteOpen
                         when {
                             // iOS pushes Math Notes and the note editor in from the right.
