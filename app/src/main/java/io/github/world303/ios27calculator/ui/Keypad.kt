@@ -491,15 +491,15 @@ private fun PillCalcKey(
                     maxLines = 1,
                 )
                 key.style == PillStyle.Func -> androidx.compose.material3.Text(
-                    text = key.text, color = textColor,
+                    text = mathLabel(key.text), color = textColor,
                     fontSize = (kh * 0.44f).coerceIn(10f, 30f).sp, maxLines = 1,
                 )
                 key.style == PillStyle.Op -> androidx.compose.material3.Text(
-                    text = key.text, color = textColor,
+                    text = mathLabel(key.text), color = textColor,
                     fontSize = (kh * 0.52f).coerceIn(11f, 36f).sp, maxLines = 1,
                 )
                 else -> androidx.compose.material3.Text(
-                    text = key.text, color = textColor,
+                    text = mathLabel(key.text), color = textColor,
                     fontSize = (kh * 0.50f).coerceIn(11f, 34f).sp, maxLines = 1,
                 )
             }

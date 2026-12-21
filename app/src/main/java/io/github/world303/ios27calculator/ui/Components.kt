@@ -218,7 +218,7 @@ fun CalcKey(
                 style = TextStyle(lineHeight = fontSize * 1.12f),
             )
             label != null -> Text(
-                text = label,
+                text = mathLabel(label),
                 color = textColor,
                 fontSize = fontSize,
                 fontWeight = fontWeight,
