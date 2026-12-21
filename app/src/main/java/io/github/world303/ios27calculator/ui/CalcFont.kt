@@ -15,9 +15,9 @@ import io.github.world303.ios27calculator.R
 private fun wght(value: Int) = FontVariation.Settings(FontVariation.weight(value))
 
 val CalcFontFamily: FontFamily = FontFamily(
-    Font(R.font.pingfang_sc, FontWeight.Light, FontStyle.Normal, wght(250)),
-    Font(R.font.pingfang_sc, FontWeight.Normal, FontStyle.Normal, wght(330)),
-    Font(R.font.pingfang_sc, FontWeight.Medium, FontStyle.Normal, wght(380)),
-    Font(R.font.pingfang_sc, FontWeight.SemiBold, FontStyle.Normal, wght(520)),
-    Font(R.font.pingfang_sc, FontWeight.Bold, FontStyle.Normal, wght(630)),
+    Font(R.font.pingfang_sc, weight = FontWeight.Light, style = FontStyle.Normal, variationSettings = wght(250)),
+    Font(R.font.pingfang_sc, weight = FontWeight.Normal, style = FontStyle.Normal, variationSettings = wght(330)),
+    Font(R.font.pingfang_sc, weight = FontWeight.Medium, style = FontStyle.Normal, variationSettings = wght(380)),
+    Font(R.font.pingfang_sc, weight = FontWeight.SemiBold, style = FontStyle.Normal, variationSettings = wght(520)),
+    Font(R.font.pingfang_sc, weight = FontWeight.Bold, style = FontStyle.Normal, variationSettings = wght(630)),
 )
