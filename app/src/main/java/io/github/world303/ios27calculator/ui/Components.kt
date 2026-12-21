@@ -28,6 +28,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.BaselineShift
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
@@ -217,7 +218,7 @@ fun CalcKey(
                 maxLines = 1,
                 style = TextStyle(lineHeight = fontSize * 1.12f),
             )
-            label != null -> Text(
+            label != null -> if (label == "−") MinusBar(textColor, fontSize) else Text(
                 text = mathLabel(label),
                 color = textColor,
                 fontSize = fontSize,
@@ -241,4 +242,18 @@ fun TapCatcher(modifier: Modifier, onTap: () -> Unit) {
                 detectTapGestures(onTap = { onTap() })
             }
     )
+}
+
+
+/**
+ * The font draws U+2212 a little below the optical centre, and a baseline shift inside a
+ * vertically centred Text gets half cancelled by the re-centred line box. For the standalone
+ * minus operator we draw the bar ourselves so it is exactly centred in the key, like iOS.
+ */
+@Composable
+fun MinusBar(color: Color, fontSize: TextUnit) {
+    val fdp = with(LocalDensity.current) { fontSize.toDp() }
+    Canvas(Modifier.size(width = fdp * 0.54f, height = fdp * 0.105f)) {
+        drawRoundRect(color = color, cornerRadius = CornerRadius(size.height / 2f, size.height / 2f))
+    }
 }
