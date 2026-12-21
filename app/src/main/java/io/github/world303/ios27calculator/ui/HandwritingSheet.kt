@@ -49,6 +49,7 @@ fun HandwritingSheet(
     palette: CalcPalette,
     onDismiss: () -> Unit,
     onText: (String) -> Unit,
+    visible: Boolean = true,
 ) {
     val strokes = remember { mutableStateListOf<List<Offset>>() }
     var current by remember { mutableStateOf<List<Offset>>(emptyList()) }
@@ -64,6 +65,7 @@ fun HandwritingSheet(
         onDismissRequest = onDismiss,
         title = stringResource(R.string.note_handwriting),
         fitContent = true,
+        visible = visible,
     ) {
         Column(
             Modifier

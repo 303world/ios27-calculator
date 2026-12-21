@@ -29,6 +29,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateListOf
@@ -71,6 +72,7 @@ fun HistorySheet(
     state: CalculatorState,
     store: AppStore,
     onDismiss: () -> Unit,
+    visible: Boolean = true,
 ) {
     var editing by remember { mutableStateOf(false) }
     val selected = remember { mutableStateListOf<String>() }
@@ -88,6 +90,7 @@ fun HistorySheet(
     GlasmioBottomSheet(
         onDismissRequest = onDismiss,
         title = stringResource(R.string.history_title),
+        visible = visible,
     ) {
         Column(
             Modifier.fillMaxWidth().padding(top = sheetPadding.calculateTopPadding()).weight(1f)
@@ -143,6 +146,7 @@ fun HistorySheet(
                 ) {
                     items(entries, key = { it.id }) { entry ->
                         val isSel = selected.contains(entry.id)
+                        Column(Modifier.animateItem()) {
                         HistoryRow(
                             entry = entry,
                             editing = editing,
@@ -162,6 +166,7 @@ fun HistorySheet(
                             Modifier.padding(start = 20.dp),
                             color = Color.White.copy(alpha = 0.08f),
                         )
+                        }
                     }
                 }
                 if (editing) {
@@ -246,6 +251,10 @@ private fun HistoryRow(
     val scope = rememberCoroutineScope()
     val offsetX = remember { Animatable(0f) }
     val revealPx = with(LocalDensity.current) { 76.dp.toPx() }
+    // Entering Edit mode closes any revealed Delete button so the selection circle is visible.
+    LaunchedEffect(editing) {
+        if (editing) offsetX.snapTo(0f)
+    }
     Box(Modifier.fillMaxWidth()) {
         if (!editing) {
             Box(

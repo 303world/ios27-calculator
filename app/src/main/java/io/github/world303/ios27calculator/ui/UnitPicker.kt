@@ -49,6 +49,7 @@ fun UnitPickerSheet(
     initial: UnitRef?,
     onPick: (UnitRef) -> Unit,
     onDismiss: () -> Unit,
+    visible: Boolean = true,
 ) {
     val zh = Units.isZh
     var query by remember { mutableStateOf("") }
@@ -79,6 +80,7 @@ fun UnitPickerSheet(
     GlasmioBottomSheet(
         onDismissRequest = onDismiss,
         title = stringResource(R.string.unit_title),
+        visible = visible,
     ) {
         Column(
             Modifier

@@ -148,6 +148,7 @@ fun NoteEditorScreen(
     palette: CalcPalette,
     onBack: () -> Unit,
     onOpenCalculator: (CalcMode?) -> Unit = {},
+    onNewNote: (String) -> Unit = {},
 ) {
     val stored = store.notes.firstOrNull { it.id == noteId }
     if (stored == null) {
@@ -493,12 +494,22 @@ fun NoteEditorScreen(
                                     BasicTextField(
                                         value = line.text,
                                         onValueChange = { raw ->
-                                            val text = raw.replace("\n", "")
-                                            val justSpaced = text.endsWith(" ") && lineEval.resultText != null && lineEval.appended
-                                            if (justSpaced) {
-                                                updateLine(line.id) { it.copy(text = text.trimEnd(), committed = true) }
+                                            val nl = raw.indexOf('\n')
+                                            if (nl >= 0) {
+                                                // Soft keyboards send a newline for the return key: split into a new line.
+                                                val head = raw.substring(0, nl)
+                                                val tail = raw.substring(nl + 1)
+                                                updateLine(line.id) { it.copy(text = head) }
+                                                val newId = addLineAfter(line.id, tail)
+                                                activeLineId = newId
                                             } else {
-                                                updateLine(line.id) { it.copy(text = text) }
+                                                val text = raw
+                                                val justSpaced = text.endsWith(" ") && lineEval.resultText != null && lineEval.appended
+                                                if (justSpaced) {
+                                                    updateLine(line.id) { it.copy(text = text.trimEnd(), committed = true) }
+                                                } else {
+                                                    updateLine(line.id) { it.copy(text = text) }
+                                                }
                                             }
                                         },
                                         textStyle = TextStyle(fontFamily = CalcFontFamily, 
@@ -508,16 +519,12 @@ fun NoteEditorScreen(
                                             fontFeatureSettings = "tnum",
                                         ),
                                         cursorBrush = SolidColor(palette.accent),
-                                        singleLine = true,
+                                        singleLine = false,
                                         visualTransformation = transform,
                                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                                         keyboardActions = KeyboardActions(onDone = {
-                                            if (line.text.isBlank()) {
-                                                focusManager.clearFocus()
-                                            } else {
-                                                val newId = addLineAfter(line.id)
-                                                activeLineId = newId
-                                            }
+                                            val newId = addLineAfter(line.id)
+                                            activeLineId = newId
                                         }),
                                         modifier = Modifier
                                             .fillMaxWidth()
@@ -525,8 +532,9 @@ fun NoteEditorScreen(
                                             .onFocusChanged { state -> if (state.isFocused) activeLineId = line.id }
                                             .dottedUnderline(showError),
                                         decorationBox = { inner ->
+                                            val bodyEmpty = working.lines.all { it.text.isBlank() && it.kind != 1 && it.graph == null }
                                             Box {
-                                                if (line.text.isEmpty()) {
+                                                if (line.text.isEmpty() && bodyEmpty && index == 0) {
                                                     Text(
                                                         stringResource(R.string.note_body_placeholder),
                                                         color = palette.secondaryText.copy(alpha = 0.6f),
@@ -602,17 +610,22 @@ fun NoteEditorScreen(
                         }
                     }
                 }
-                Row(
-                    Modifier.fillMaxWidth().padding(vertical = 8.dp).clickable {
-                        val id = addLineAfter(working.lines.lastOrNull()?.id)
-                        activeLineId = id
-                    },
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    SfIcon("plus", null, size = 15.dp, tint = palette.secondaryText)
-                    Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.add_line), color = palette.secondaryText, fontSize = 15.sp)
-                }
+                // The rest of the page behaves like the Notes canvas: a tap drops a new empty
+                // line at the end of the document (there is no "Add line" button on iPhone).
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(320.dp)
+                        .pointerInput(working.lines.size) {
+                            detectTapGestures(onTap = {
+                                val last = working.lines.lastOrNull()
+                                val id = if (last == null || last.text.isNotBlank() || last.kind == 1) {
+                                    addLineAfter(last?.id)
+                                } else last.id
+                                activeLineId = id
+                            })
+                        },
+                )
                 Spacer(Modifier.height(110.dp))
                 }
             }
@@ -685,12 +698,22 @@ fun NoteEditorScreen(
             Spacer(Modifier.weight(1f))
             GlassIconCircle(
                 onClick = {
-                    val id = addLineAfter(working.lines.lastOrNull()?.id)
-                    activeLineId = id
+                    val id = UUID.randomUUID().toString()
+                    val now = System.currentTimeMillis()
+                    store.upsertNote(
+                        NoteData(
+                            id = id,
+                            title = "",
+                            created = now,
+                            updated = now,
+                            lines = listOf(NoteLine(id = UUID.randomUUID().toString(), text = "")),
+                        )
+                    )
+                    onNewNote(id)
                 },
                 size = 52.dp,
             ) {
-                SfIcon("square.and.pencil", stringResource(R.string.add_line), size = 22.dp, tint = palette.primaryText)
+                SfIcon("square.and.pencil", stringResource(R.string.notes_new), size = 22.dp, tint = palette.primaryText)
             }
         }
     }

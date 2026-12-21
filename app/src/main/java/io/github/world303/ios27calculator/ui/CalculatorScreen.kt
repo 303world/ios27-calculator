@@ -65,6 +65,10 @@ import io.github.world303.ios27calculator.calc.CalculatorState
 import io.github.world303.ios27calculator.calc.Currency
 import io.github.world303.ios27calculator.calc.Fmt
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -85,6 +89,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.IntOffset
+import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
 @Composable
@@ -97,6 +102,14 @@ fun CalculatorScreen(
 ) {
     var pickerFrom by remember { mutableStateOf(false) }
     var pickerTo by remember { mutableStateOf(false) }
+    var pickerFromMounted by remember { mutableStateOf(false) }
+    var pickerToMounted by remember { mutableStateOf(false) }
+    LaunchedEffect(pickerFrom) {
+        if (pickerFrom) pickerFromMounted = true else { delay(520); pickerFromMounted = false }
+    }
+    LaunchedEffect(pickerTo) {
+        if (pickerTo) pickerToMounted = true else { delay(520); pickerToMounted = false }
+    }
     Currency.revision.let { /* observe rate updates */ }
 
     BoxWithConstraints(modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars)) {
@@ -124,18 +137,20 @@ fun CalculatorScreen(
         }
     }
 
-    if (pickerFrom) {
+    if (pickerFromMounted) {
         UnitPickerSheet(
             initial = state.convertFrom,
             onPick = { state.chooseConvertFrom(it); pickerFrom = false },
             onDismiss = { pickerFrom = false },
+            visible = pickerFrom,
         )
     }
-    if (pickerTo) {
+    if (pickerToMounted) {
         UnitPickerSheet(
             initial = state.convertTo,
             onPick = { state.chooseConvertTo(it); pickerTo = false },
             onDismiss = { pickerTo = false },
+            visible = pickerTo,
         )
     }
 }
@@ -301,8 +316,14 @@ private fun PortraitContent(
     onPickFrom: () -> Unit,
     onPickTo: () -> Unit,
 ) {
+    AnimatedContent(
+        targetState = state.mode,
+        transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(220)) },
+        label = "portraitMode",
+        modifier = Modifier.fillMaxSize(),
+    ) { mode ->
     Column(Modifier.fillMaxSize().padding(horizontal = 8.dp)) {
-        when (state.mode) {
+        when (mode) {
             CalcMode.Basic -> {
                 BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
                     val gap = 7.dp
@@ -366,6 +387,7 @@ private fun PortraitContent(
             }
         }
     }
+    }
 }
 
 @Composable
@@ -377,10 +399,17 @@ private fun LandscapeContent(
     onPickFrom: () -> Unit,
     onPickTo: () -> Unit,
 ) {
-    when (state.mode) {
-        CalcMode.Basic -> LandscapeBasic(state, palette, onOpenHistory, onOpenNotes)
-        CalcMode.Scientific -> LandscapeWide(state, palette, convert = false, onOpenHistory = onOpenHistory, onOpenNotes = onOpenNotes, onPickFrom = onPickFrom, onPickTo = onPickTo)
-        CalcMode.Convert -> LandscapeWide(state, palette, convert = true, onOpenHistory = onOpenHistory, onOpenNotes = onOpenNotes, onPickFrom = onPickFrom, onPickTo = onPickTo)
+    AnimatedContent(
+        targetState = state.mode,
+        transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(220)) },
+        label = "landscapeMode",
+        modifier = Modifier.fillMaxSize(),
+    ) { mode ->
+        when (mode) {
+            CalcMode.Basic -> LandscapeBasic(state, palette, onOpenHistory, onOpenNotes)
+            CalcMode.Scientific -> LandscapeWide(state, palette, convert = false, onOpenHistory = onOpenHistory, onOpenNotes = onOpenNotes, onPickFrom = onPickFrom, onPickTo = onPickTo)
+            CalcMode.Convert -> LandscapeWide(state, palette, convert = true, onOpenHistory = onOpenHistory, onOpenNotes = onOpenNotes, onPickFrom = onPickFrom, onPickTo = onPickTo)
+        }
     }
 }
 

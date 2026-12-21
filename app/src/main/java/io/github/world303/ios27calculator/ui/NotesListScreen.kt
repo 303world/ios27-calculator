@@ -1,55 +1,61 @@
 package io.github.world303.ios27calculator.ui
 
-import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.neoruaa.glasmio.icons.SfIcon
-import io.github.neoruaa.glasmio.ui.GlasmioAlertButtonRole
-import io.github.neoruaa.glasmio.ui.GlasmioAlertButtonSpec
-import io.github.neoruaa.glasmio.ui.GlasmioAlertDialog
 import io.github.neoruaa.glasmio.ui.GlasmioIconButton
 import io.github.world303.ios27calculator.R
 import io.github.world303.ios27calculator.data.AppStore
 import io.github.world303.ios27calculator.data.NoteData
 import io.github.world303.ios27calculator.data.NoteLine
-import java.text.DateFormat
+import kotlinx.coroutines.launch
+import java.text.SimpleDateFormat
+import java.util.Calendar
 import java.util.Date
+import java.util.Locale
 import java.util.UUID
+import kotlin.math.roundToInt
 
 @Composable
 fun NotesListScreen(
@@ -58,7 +64,6 @@ fun NotesListScreen(
     onBack: () -> Unit,
     onOpenNote: (String) -> Unit,
 ) {
-    var deleteTarget by remember { mutableStateOf<NoteData?>(null) }
     val notes = store.notes.sortedByDescending { it.updated }
 
     Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars)) {
@@ -96,19 +101,28 @@ fun NotesListScreen(
                     Spacer(Modifier.height(90.dp))
                 }
             } else {
-                LazyColumn(
-                    Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 110.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
+                // Notes-app list: plain rows with hairline separators, swipe left to delete.
+                LazyColumn(Modifier.fillMaxSize()) {
                     items(notes, key = { it.id }) { note ->
-                        NoteCard(note, palette, onClick = { onOpenNote(note.id) }, onLongClick = { deleteTarget = note })
+                        Column(Modifier.animateItem()) {
+                            SwipeableNoteRow(
+                                note = note,
+                                palette = palette,
+                                onClick = { onOpenNote(note.id) },
+                                onDelete = { store.deleteNote(note.id) },
+                            )
+                            HorizontalDivider(
+                                Modifier.padding(start = 20.dp),
+                                color = palette.primaryText.copy(alpha = 0.08f),
+                            )
+                        }
                     }
+                    item { Spacer(Modifier.height(120.dp)) }
                 }
             }
         }
 
-        // Floating compose button
+        // Floating compose button (new note)
         GlasmioIconButton(
             onClick = {
                 val id = UUID.randomUUID().toString()
@@ -130,76 +144,128 @@ fun NotesListScreen(
             SfIcon("square.and.pencil", stringResource(R.string.notes_new), size = 24.dp, tint = palette.primaryText)
         }
     }
+}
 
-    deleteTarget?.let { note ->
-        GlasmioAlertDialog(
-            visible = true,
-            onDismissRequest = { deleteTarget = null },
-            title = stringResource(R.string.note_delete_confirm),
-            message = note.title.ifBlank { note.lines.joinToString(" ") { it.text }.take(80) },
-            buttons = listOf(
-                GlasmioAlertButtonSpec(stringResource(R.string.cancel), { deleteTarget = null }, GlasmioAlertButtonRole.Cancel),
-                GlasmioAlertButtonSpec(stringResource(R.string.delete), {
-                    store.deleteNote(note.id)
-                    deleteTarget = null
-                }, GlasmioAlertButtonRole.Destructive),
+@Composable
+private fun SwipeableNoteRow(
+    note: NoteData,
+    palette: CalcPalette,
+    onClick: () -> Unit,
+    onDelete: () -> Unit,
+) {
+    val scope = rememberCoroutineScope()
+    val offsetX = remember { Animatable(0f) }
+    val revealPx = with(LocalDensity.current) { 76.dp.toPx() }
+    Box(Modifier.fillMaxWidth()) {
+        Box(
+            Modifier.matchParentSize().background(
+                if (offsetX.value < -1f) Color(0xFFFF453A) else Color.Transparent
             ),
+            contentAlignment = Alignment.CenterEnd,
+        ) {
+            Box(
+                Modifier.width(76.dp).fillMaxHeight().pointerInput(note.id) {
+                    detectTapGestures(onTap = { onDelete() })
+                },
+                contentAlignment = Alignment.Center,
+            ) {
+                SfIcon("trash", stringResource(R.string.history_delete), size = 22.dp, tint = Color.White)
+            }
+        }
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .offset { IntOffset(offsetX.value.roundToInt(), 0) }
+                .background(palette.background)
+                .pointerInput(note.id) {
+                    detectHorizontalDragGestures(
+                        onHorizontalDrag = { change, dragAmount ->
+                            change.consume()
+                            scope.launch {
+                                offsetX.snapTo((offsetX.value + dragAmount).coerceIn(-revealPx, 0f))
+                            }
+                        },
+                        onDragEnd = {
+                            scope.launch {
+                                val target = if (offsetX.value < -revealPx * 0.5f) -revealPx else 0f
+                                offsetX.animateTo(target, tween(160))
+                            }
+                        },
+                        onDragCancel = { scope.launch { offsetX.animateTo(0f, tween(160)) } },
+                    )
+                }
+                .pointerInput(note.id) {
+                    detectTapGestures(onTap = {
+                        if (offsetX.value < -1f) scope.launch { offsetX.animateTo(0f, tween(160)) } else onClick()
+                    })
+                }
+                .padding(horizontal = 20.dp, vertical = 10.dp),
+        ) {
+            NoteRowContent(note, palette)
+        }
+    }
+}
+
+@Composable
+private fun NoteRowContent(note: NoteData, palette: CalcPalette) {
+    val title = note.title.ifBlank { note.lines.firstOrNull { it.text.isNotBlank() }?.text?.take(40) ?: stringResource(R.string.notes_new) }
+    val snippet = note.lines.mapNotNull { line ->
+        when {
+            line.graph != null -> null
+            line.text.isNotBlank() -> line.text.trim()
+            else -> null
+        }
+    }.joinToString(" ").take(140)
+    val titleSize = 17.sp
+    Row(verticalAlignment = Alignment.Top) {
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = title,
+                color = palette.primaryText,
+                fontSize = titleSize,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (snippet.isNotEmpty()) {
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = snippet,
+                    color = palette.secondaryText,
+                    fontSize = 15.sp,
+                    lineHeight = 20.sp,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        Spacer(Modifier.width(10.dp))
+        Text(
+            text = remember(note.updated) { noteDateLabel(note.updated) },
+            color = palette.secondaryText,
+            fontSize = 13.sp,
+            modifier = Modifier.padding(top = 2.dp),
         )
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-private fun NoteCard(
-    note: NoteData,
-    palette: CalcPalette,
-    onClick: () -> Unit,
-    onLongClick: () -> Unit,
-) {
-    val title = note.title.ifBlank { note.lines.firstOrNull { it.text.isNotBlank() }?.text?.take(40) ?: stringResource(R.string.notes_new) }
-    val snippet = note.lines.mapNotNull { line ->
-        when {
-            line.kind == 1 -> "[Photo]"
-            line.graph != null -> "[Graph]"
-            line.text.isNotBlank() -> line.text.trim()
-            else -> null
-        }
-    }.joinToString("  ·  ").take(120)
-    val date = remember(note.updated) {
-        DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(note.updated))
+private fun noteDateLabel(time: Long): String {
+    val now = Calendar.getInstance()
+    val then = Calendar.getInstance().apply { timeInMillis = time }
+    val sameYear = now.get(Calendar.YEAR) == then.get(Calendar.YEAR)
+    val sameDay = sameYear && now.get(Calendar.DAY_OF_YEAR) == then.get(Calendar.DAY_OF_YEAR)
+    val yesterday = Calendar.getInstance().apply {
+        add(Calendar.DAY_OF_YEAR, -1)
     }
-    val bg = if (palette.dark) Color(0xFF1C1C1E) else Color.White
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(22.dp))
-            .background(bg)
-            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
-            .padding(horizontal = 18.dp, vertical = 14.dp),
-    ) {
-        Text(
-            text = title,
-            color = palette.primaryText,
-            fontSize = 18.sp,
-            fontWeight = FontWeight.SemiBold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        if (snippet.isNotEmpty()) {
-            Spacer(Modifier.height(4.dp))
-            Text(
-                text = snippet,
-                color = palette.secondaryText,
-                fontSize = 14.sp,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
+    val isYesterday = yesterday.get(Calendar.YEAR) == then.get(Calendar.YEAR) &&
+        yesterday.get(Calendar.DAY_OF_YEAR) == then.get(Calendar.DAY_OF_YEAR)
+    return when {
+        sameDay -> SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(time))
+        isYesterday -> if (Locale.getDefault().language == "zh") "昨天" else "Yesterday"
+        sameYear -> SimpleDateFormat("M月d日", Locale.getDefault()).format(Date(time)).let {
+            if (Locale.getDefault().language == "zh") it
+            else SimpleDateFormat("MMM d", Locale.getDefault()).format(Date(time))
         }
-        Spacer(Modifier.height(6.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            SfIcon("chart.xyaxis.line", null, size = 12.dp, tint = palette.secondaryText)
-            Spacer(Modifier.width(4.dp))
-            Text(text = date, color = palette.secondaryText, fontSize = 12.sp)
-        }
+        else -> SimpleDateFormat("yyyy/M/d", Locale.getDefault()).format(Date(time))
     }
 }

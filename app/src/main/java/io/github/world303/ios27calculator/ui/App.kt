@@ -3,9 +3,12 @@ package io.github.world303.ios27calculator.ui
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -30,6 +33,7 @@ import io.github.neoruaa.glasmio.core.glasmioTypography
 import io.github.neoruaa.glasmio.glass.GlasmioBackdropHost
 import io.github.world303.ios27calculator.calc.CalculatorState
 import io.github.world303.ios27calculator.data.AppStore
+import kotlinx.coroutines.delay
 
 sealed interface AppRoute {
     data object Calculator : AppRoute
@@ -67,6 +71,15 @@ fun CalculatorApp(
 
     val route = router.route
     var historyOpen by remember { mutableStateOf(false) }
+    // Keep the sheet composed while its dismiss animation plays (visible=false animates it out).
+    var historyMounted by remember { mutableStateOf(false) }
+    LaunchedEffect(historyOpen) {
+        if (historyOpen) historyMounted = true
+        else {
+            delay(520)
+            historyMounted = false
+        }
+    }
     val calculatorVisible = route == AppRoute.Calculator
 
     // Keep status/navigation bar icons legible on both the black calculator and the
@@ -101,7 +114,24 @@ fun CalculatorApp(
             Box(Modifier.fillMaxSize()) {
                 AnimatedContent(
                     targetState = route,
-                    transitionSpec = { fadeIn(tween(150)) togetherWith fadeOut(tween(110)) },
+                    transitionSpec = {
+                        val from = routeDepth(initialState)
+                        val to = routeDepth(targetState)
+                        val spec = tween<androidx.compose.ui.unit.IntOffset>(350, easing = FastOutSlowInEasing)
+                        val fadeSpec = tween<Float>(350, easing = FastOutSlowInEasing)
+                        val newNoteOpen = initialState is AppRoute.Editor && targetState is AppRoute.Editor &&
+                            initialState.noteId != targetState.noteId
+                        val pushing = to > from || newNoteOpen
+                        when {
+                            // iOS pushes Math Notes and the note editor in from the right.
+                            pushing -> (slideInHorizontally(spec) { it } + fadeIn(fadeSpec)) togetherWith
+                                (slideOutHorizontally(spec) { -it / 3 } + fadeOut(fadeSpec))
+                            // Back pops to the right.
+                            to < from -> (slideInHorizontally(spec) { -it / 3 } + fadeIn(fadeSpec)) togetherWith
+                                (slideOutHorizontally(spec) { it } + fadeOut(fadeSpec))
+                            else -> fadeIn(tween(150)) togetherWith fadeOut(tween(110))
+                        }
+                    },
                     label = "route",
                 ) { r ->
                     when (r) {
@@ -136,17 +166,19 @@ fun CalculatorApp(
                                         if (mode != null) calcState.selectMode(mode)
                                         router.route = AppRoute.Calculator
                                     },
+                                    onNewNote = { id -> router.route = AppRoute.Editor(id) },
                                 )
                             }
                         }
                     }
                 }
-                if (historyOpen) {
+                if (historyMounted) {
                     GlasmioTheme(isDark = true, typography = typography) {
                         HistorySheet(
                             state = calcState,
                             store = store,
                             onDismiss = { historyOpen = false },
+                            visible = historyOpen,
                         )
                     }
                 }
@@ -188,4 +220,10 @@ private fun ResponsiveRoot(content: @Composable () -> Unit) {
             content()
         }
     }
+}
+
+private fun routeDepth(route: AppRoute): Int = when (route) {
+    AppRoute.Calculator -> 0
+    AppRoute.Notes -> 1
+    is AppRoute.Editor -> 2
 }
