@@ -314,7 +314,8 @@ class CalculatorStateTest {
         // Switching TO to temperature makes FROM temperature too.
         s.chooseConvertTo(Units.findUnit("temperature", "°F")!!)
         assertEquals("temperature", s.convertFrom.categoryId)
-        assertEquals(100.0, s.convertResult()!!.number.let { it * 9 / 5 + 32 }, 1e-6)
+        assertEquals("°C", s.convertFrom.unit.id)
+        assertEquals(212.0, s.convertResult()!!.number, 1e-6)
 
         // Picking the same unit as the other side swaps instead of producing x -> x.
         val a = s.convertFrom
