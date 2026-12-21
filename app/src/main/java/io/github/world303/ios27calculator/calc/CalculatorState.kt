@@ -136,7 +136,7 @@ class CalculatorState(private val store: CalcPersistence) {
     }
 
     /** iOS lets you type into either convert field; switching fields starts a fresh value. */
-    fun setConvertFocus(target: Int) {
+    fun focusConvertField(target: Int) {
         val clamped = if (target == 1) 1 else 0
         if (convertFocus == clamped) return
         convertFocus = clamped

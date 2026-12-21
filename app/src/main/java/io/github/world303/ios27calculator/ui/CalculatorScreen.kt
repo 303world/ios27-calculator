@@ -676,7 +676,7 @@ private fun ConvertDisplay(
                 vPad = vPad,
                 rowHeight = rowHeight,
                 palette = palette,
-                onSelect = { state.setConvertFocus(0) },
+                onSelect = { state.focusConvertField(0) },
                 onUnitClick = onPickFrom,
             )
             HorizontalDivider(color = palette.primaryText.copy(alpha = 0.16f))
@@ -690,7 +690,7 @@ private fun ConvertDisplay(
                 vPad = vPad,
                 rowHeight = rowHeight,
                 palette = palette,
-                onSelect = { state.setConvertFocus(1) },
+                onSelect = { state.focusConvertField(1) },
                 onUnitClick = onPickTo,
             )
         }

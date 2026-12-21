@@ -361,16 +361,16 @@ class CalculatorStateTest {
         assertEquals(32.808, s.convertResult()!!.number, 0.01)
 
         // Tap the bottom (to) field and type: it becomes the input and converts upward.
-        s.setConvertFocus(1)
+        s.focusConvertField(1)
         assertEquals("0", s.mainDisplay)
         s.type("100")
         assertEquals("ft", s.convertTo.unit.id)
         assertEquals(30.48, s.convertResult()!!.number, 0.001)
         // Tapping the same field again keeps the value.
-        s.setConvertFocus(1)
+        s.focusConvertField(1)
         assertEquals("100", s.mainDisplay)
         // Switching back clears and starts fresh in the top field.
-        s.setConvertFocus(0)
+        s.focusConvertField(0)
         assertEquals("0", s.mainDisplay)
     }
 
