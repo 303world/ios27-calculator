@@ -250,8 +250,8 @@ private fun LandscapeContent(
 ) {
     when (state.mode) {
         CalcMode.Basic -> LandscapeBasic(state, palette, onOpenHistory, onOpenNotes)
-        CalcMode.Scientific -> LandscapeWide(state, palette, convert = false, onOpenHistory, onOpenNotes, onPickFrom, onPickTo)
-        CalcMode.Convert -> LandscapeWide(state, palette, convert = true, onOpenHistory, onOpenNotes, onPickFrom, onPickTo)
+        CalcMode.Scientific -> LandscapeWide(state, palette, convert = false, onOpenHistory = onOpenHistory, onOpenNotes = onOpenNotes, onPickFrom = onPickFrom, onPickTo = onPickTo)
+        CalcMode.Convert -> LandscapeWide(state, palette, convert = true, onOpenHistory = onOpenHistory, onOpenNotes = onOpenNotes, onPickFrom = onPickFrom, onPickTo = onPickTo)
     }
 }
 
