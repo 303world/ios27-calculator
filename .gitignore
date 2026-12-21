@@ -11,3 +11,4 @@ artifacts/
 artifacts*/
 release/
 shots/
+push_via_api.py
