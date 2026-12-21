@@ -205,10 +205,13 @@ fun ScientificKeypad(
         val sciW = (W - hp * 2 - sg * 5) / 6
         val pillW = (W - hp * 2 - bg * 3) / 4
         val pillH = pillW / 1.55f
-        val needed = sciW * 5 + sg * 4 + 8.dp + pillH * 5 + bg * 4
-        val scale = min(1f, (H / needed).coerceAtMost(1f))
-        val sciSize = if (scale < 1f) sciW * scale else sciW
-        val pillHeight = if (scale < 1f) pillH * scale else pillH
+        // Gaps/spacers are fixed in dp and do not scale, so subtract them before dividing.
+        val gaps = sg * 4 + 8.dp + bg * 4
+        val naturalRows = (sciW + pillH) * 5
+        val scale = if (naturalRows <= 0.dp) 1f
+        else ((H - gaps) / naturalRows).coerceIn(0.15f, 1f)
+        val sciSize = sciW * scale
+        val pillHeight = pillH * scale
 
         val rows: List<List<PadKey>> = buildScientificRows(state)
 
