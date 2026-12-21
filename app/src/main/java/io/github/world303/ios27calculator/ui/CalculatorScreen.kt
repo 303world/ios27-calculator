@@ -207,7 +207,7 @@ private fun PortraitContent(
                     // Two value rows share this slot: give each row an explicit height and pick
                     // the font from it, so the display can never spill into the keypad.
                     val rowH = ((maxHeight.value - 10f) / 2f).coerceAtLeast(18f)
-                    val valueSp = (rowH / 1.45f).coerceIn(13f, 38f)
+                    val valueSp = ((rowH - 7f) / 1.45f).coerceIn(13f, 38f)
                     ConvertDisplay(state, palette, onPickFrom, onPickTo, valueSp = valueSp, rowHeight = rowH.dp)
                 }
                 ScientificKeypad(
