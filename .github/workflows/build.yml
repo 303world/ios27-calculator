@@ -79,7 +79,7 @@ jobs:
       - name: Prepare release asset
         run: |
           mkdir -p dist
-          cp apks/*.apk dist/ios27-calculator-v1.0.0.apk
+          cp apks/*.apk "dist/ios27-calculator-${GITHUB_REF_NAME}.apk"
           ls -l dist
 
       - name: Publish release

@@ -68,17 +68,23 @@ fun CalculatorScreen(
     BoxWithConstraints(modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars)) {
         val landscape = maxWidth > maxHeight * 1.05f
         val dense = maxHeight < 300.dp
-        Column(Modifier.fillMaxSize()) {
-            CalculatorTopBar(
-                state = state,
-                palette = palette,
-                compact = landscape || dense,
+        if (landscape) {
+            LandscapeContent(
+                state, palette,
                 onOpenHistory = onOpenHistory,
                 onOpenNotes = onOpenNotes,
+                onPickFrom = { pickerFrom = true },
+                onPickTo = { pickerTo = true },
             )
-            if (landscape) {
-                LandscapeContent(state, palette, onPickFrom = { pickerFrom = true }, onPickTo = { pickerTo = true })
-            } else {
+        } else {
+            Column(Modifier.fillMaxSize()) {
+                CalculatorTopBar(
+                    state = state,
+                    palette = palette,
+                    compact = dense,
+                    onOpenHistory = onOpenHistory,
+                    onOpenNotes = onOpenNotes,
+                )
                 PortraitContent(state, palette, onPickFrom = { pickerFrom = true }, onPickTo = { pickerTo = true })
             }
         }
@@ -101,6 +107,60 @@ fun CalculatorScreen(
 }
 
 @Composable
+private fun HistoryButton(palette: CalcPalette, size: Dp, onClick: () -> Unit) {
+    GlassIconCircle(onClick = onClick, size = size) {
+        SfIcon("clock", stringResource(R.string.history_title), size = size * 0.48f, tint = palette.primaryText)
+    }
+}
+
+@Composable
+private fun ModeMenuButton(
+    state: CalculatorState,
+    palette: CalcPalette,
+    size: Dp,
+    onOpenNotes: () -> Unit,
+) {
+    var modeMenu by remember { mutableStateOf(false) }
+    GlasmioMenu(
+        expanded = modeMenu,
+        onExpandedChange = { modeMenu = it },
+        itemCount = 4,
+        reserveCheckmarkSpace = true,
+        expandFromAnchor = Alignment.End,
+        anchor = { open ->
+            GlassIconCircle(onClick = open, size = size) {
+                CalculatorGlyph(Modifier.size(size * 0.50f), tint = palette.primaryText)
+            }
+        },
+    ) { backdrop, close ->
+        GlasmioMenuItem(
+            title = stringResource(R.string.mode_basic),
+            onClick = { state.selectMode(CalcMode.Basic); close() },
+            checked = state.mode == CalcMode.Basic,
+            backdrop = backdrop,
+        )
+        GlasmioMenuItem(
+            title = stringResource(R.string.mode_scientific),
+            onClick = { state.selectMode(CalcMode.Scientific); close() },
+            checked = state.mode == CalcMode.Scientific,
+            backdrop = backdrop,
+        )
+        GlasmioMenuItem(
+            title = stringResource(R.string.mode_convert),
+            onClick = { state.selectMode(CalcMode.Convert); close() },
+            checked = state.mode == CalcMode.Convert,
+            backdrop = backdrop,
+        )
+        GlasmioMenuItem(
+            title = stringResource(R.string.mode_math_notes),
+            onClick = { close(); onOpenNotes() },
+            checked = false,
+            backdrop = backdrop,
+        )
+    }
+}
+
+@Composable
 private fun CalculatorTopBar(
     state: CalculatorState,
     palette: CalcPalette,
@@ -108,56 +168,16 @@ private fun CalculatorTopBar(
     onOpenHistory: () -> Unit,
     onOpenNotes: () -> Unit,
 ) {
-    var modeMenu by remember { mutableStateOf(false) }
     val button = if (compact) 38.dp else 44.dp
-    val icon = if (compact) 19.dp else 22.dp
     Row(
         Modifier
             .fillMaxWidth()
             .padding(horizontal = if (compact) 12.dp else 18.dp, vertical = if (compact) 2.dp else 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        GlassIconCircle(onClick = onOpenHistory, size = button) {
-            SfIcon("clock", stringResource(R.string.history_title), size = icon, tint = palette.primaryText)
-        }
+        HistoryButton(palette, button, onOpenHistory)
         Spacer(Modifier.weight(1f))
-        GlasmioMenu(
-            expanded = modeMenu,
-            onExpandedChange = { modeMenu = it },
-            itemCount = 4,
-            reserveCheckmarkSpace = true,
-            expandFromAnchor = Alignment.End,
-            anchor = { open ->
-                GlassIconCircle(onClick = open, size = button) {
-                    CalculatorGlyph(Modifier.size(if (compact) 20.dp else 23.dp), tint = palette.primaryText)
-                }
-            },
-        ) { backdrop, close ->
-            GlasmioMenuItem(
-                title = stringResource(R.string.mode_basic),
-                onClick = { state.selectMode(CalcMode.Basic); close() },
-                checked = state.mode == CalcMode.Basic,
-                backdrop = backdrop,
-            )
-            GlasmioMenuItem(
-                title = stringResource(R.string.mode_scientific),
-                onClick = { state.selectMode(CalcMode.Scientific); close() },
-                checked = state.mode == CalcMode.Scientific,
-                backdrop = backdrop,
-            )
-            GlasmioMenuItem(
-                title = stringResource(R.string.mode_convert),
-                onClick = { state.selectMode(CalcMode.Convert); close() },
-                checked = state.mode == CalcMode.Convert,
-                backdrop = backdrop,
-            )
-            GlasmioMenuItem(
-                title = stringResource(R.string.mode_math_notes),
-                onClick = { close(); onOpenNotes() },
-                checked = false,
-                backdrop = backdrop,
-            )
-        }
+        ModeMenuButton(state, palette, button, onOpenNotes)
     }
 }
 
@@ -223,75 +243,101 @@ private fun PortraitContent(
 private fun LandscapeContent(
     state: CalculatorState,
     palette: CalcPalette,
+    onOpenHistory: () -> Unit,
+    onOpenNotes: () -> Unit,
     onPickFrom: () -> Unit,
     onPickTo: () -> Unit,
 ) {
     when (state.mode) {
-        CalcMode.Basic -> LandscapeBasic(state, palette)
-        CalcMode.Scientific -> LandscapeWide(state, palette, convert = false, onPickFrom, onPickTo)
-        CalcMode.Convert -> LandscapeWide(state, palette, convert = true, onPickFrom, onPickTo)
+        CalcMode.Basic -> LandscapeBasic(state, palette, onOpenHistory, onOpenNotes)
+        CalcMode.Scientific -> LandscapeWide(state, palette, convert = false, onOpenHistory, onOpenNotes, onPickFrom, onPickTo)
+        CalcMode.Convert -> LandscapeWide(state, palette, convert = true, onOpenHistory, onOpenNotes, onPickFrom, onPickTo)
     }
 }
 
 /**
- * Landscape basic: the display sits on the left, the 4-column keypad on the right.
- * Mirrors iPhone's landscape habit of using the horizontal space instead of stacking.
+ * Landscape basic: history / display / keypad / mode share one horizontal band, so the
+ * full screen height goes to the keys instead of a separate top bar.
  */
 @Composable
-private fun LandscapeBasic(state: CalculatorState, palette: CalcPalette) {
-    BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
+private fun LandscapeBasic(
+    state: CalculatorState,
+    palette: CalcPalette,
+    onOpenHistory: () -> Unit,
+    onOpenNotes: () -> Unit,
+) {
+    BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 4.dp)) {
         val gap = 7.dp
-        val kh0 = (maxHeight - gap * 4 - 8.dp) / 5
-        val keyW = minOf(kh0 * 1.5f, (maxWidth * 0.56f - gap * 3) / 4)
+        val kh0 = (maxHeight - gap * 4) / 5
+        val keyW = minOf(kh0 * 1.5f, (maxWidth * 0.50f - gap * 3) / 4)
         val keyH = minOf(kh0, keyW / 1.25f)
         val blockW = keyW * 4 + gap * 3
         Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+            HistoryButton(palette, 40.dp, onOpenHistory)
             Box(
-                Modifier.weight(1f).fillMaxHeight().padding(end = 10.dp, bottom = 8.dp),
+                Modifier.weight(1f).fillMaxHeight().padding(horizontal = 10.dp),
                 contentAlignment = Alignment.CenterEnd,
             ) {
-                NumberDisplay(state, palette, base = 60f)
+                NumberDisplay(state, palette, base = 58f)
             }
             BasicGridSized(
                 state, palette, keyWidth = keyW, keyHeight = keyH, gap = gap,
                 modifier = Modifier.width(blockW),
             )
+            Spacer(Modifier.width(4.dp))
+            ModeMenuButton(state, palette, 40.dp, onOpenNotes)
         }
     }
 }
 
 /**
- * Landscape scientific/convert: the classic iPhone landscape 10-column grid —
- * 6 columns of scientific keys, then the 4-column basic keypad on the right.
+ * Landscape scientific/convert: header row with history, display and the mode button, then
+ * the classic iPhone landscape 10-column grid — 6 columns of scientific keys, then the
+ * 4-column basic keypad on the right.
  */
 @Composable
 private fun LandscapeWide(
     state: CalculatorState,
     palette: CalcPalette,
     convert: Boolean,
+    onOpenHistory: () -> Unit,
+    onOpenNotes: () -> Unit,
     onPickFrom: () -> Unit,
     onPickTo: () -> Unit,
 ) {
-    Column(Modifier.fillMaxSize().padding(horizontal = 10.dp)) {
-        if (convert) {
-            Box(Modifier.fillMaxWidth().height(84.dp), contentAlignment = Alignment.Center) {
-                ConvertDisplay(state, palette, onPickFrom, onPickTo, compact = true)
+    Column(Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 2.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            HistoryButton(palette, 40.dp, onOpenHistory)
+            if (convert) {
+                Box(
+                    Modifier.weight(1f).height(78.dp).padding(horizontal = 6.dp),
+                    contentAlignment = Alignment.CenterEnd,
+                ) {
+                    ConvertDisplay(state, palette, onPickFrom, onPickTo, compact = true, valueSp = 24f)
+                }
+            } else {
+                Box(
+                    Modifier.weight(1f).height(54.dp).padding(horizontal = 10.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    NumberDisplay(state, palette, base = 44f)
+                }
             }
-        } else {
-            Box(Modifier.fillMaxWidth().height(52.dp), contentAlignment = Alignment.CenterEnd) {
-                NumberDisplay(state, palette, base = 44f)
-            }
+            ModeMenuButton(state, palette, 40.dp, onOpenNotes)
         }
         BoxWithConstraints(
-            Modifier.fillMaxWidth().weight(1f).padding(bottom = 4.dp),
+            Modifier.fillMaxWidth().weight(1f).padding(top = 2.dp, bottom = 6.dp),
             contentAlignment = Alignment.BottomCenter,
         ) {
             val gap = 5.dp
             val hCap = (maxHeight - gap * 4) / 5
             val hW = (maxWidth - gap * 5 - 14.dp - gap * 3) / 12.2f
             val key = minOf(hCap, hW)
-            val pillW = key * 1.55f
-            Row(horizontalArrangement = Arrangement.Center) {
+            val pillW = minOf(
+                key * 1.55f,
+                (maxWidth - (key * 6 + gap * 5) - 14.dp - gap * 3) / 4,
+            )
+            Row(verticalAlignment = Alignment.Bottom) {
                 SciGridSized(state, palette, keySize = key, gap = gap)
                 Spacer(Modifier.width(14.dp))
                 BasicGridSized(state, palette, keyWidth = pillW, keyHeight = key, gap = gap)
