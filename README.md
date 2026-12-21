@@ -84,6 +84,13 @@ CI 在 GitHub Actions 上免费构建（`.github/workflows/build.yml`）：`test
 
 仓库里的 `keystore/ci.p12` 是公开的 CI 调试签名（口令 `budgetmeow`），仅用于让 CI 产物可覆盖安装。正式发布请换成你自己的密钥。
 
+## v1.3.0 更新要点（2026-12-21）
+
+- **转换模式键盘**：按 Apple 官方 iOS 27《转换单位或货币》文档截图，转换模式键盘是「6 列科学键（5 行）+ 4 列胶囊基本键」。iOS 18 时代的转换是纯基本键盘（见 ioshacker 当年截图），iOS 26 起改为与科学共享键盘，本 App 跟最新版。科学键行外沿现在与下方基本键左右对齐（同宽网格，圆键缩小时把空余宽度均分到间隙）。
+- **上次模式**：只记住「基本 / 科学」；停在「转换」时关闭 App，重开回到之前的基本或科学（转换不写入 lastMode）。
+- **开屏**：去掉启动闪屏里的计算器图标（`windowSplashScreenAnimatedIcon = transparent`），纯黑开场。
+- **字体**：App 内置开源 **Inter**（SIL OFL，4 个字重，`res/font/inter_*.ttf`，许可 `assets/licenses/Inter-OFL.txt`）用于数字与拉丁字母（最接近苹果 SF Pro 的免费字体），中文仍回退到系统字体（本机系统字体为苹方时中文就是苹方）。苹果的 SF Pro / 苹方为专有字体，不能随 App 分发，所以**未内置苹方**；在系统字体不同的手机上，中文会显示该机的系统字体。`GlasmioTheme(typography = glasmioTypography(CalcFontFamily))` 全局生效，另在自绘文本的 TextStyle 里补 `fontFamily = CalcFontFamily`。
+
 ## v1.2.0 更新要点
 
 - **横屏按 iOS 18/26 原版重做**：基本模式 = 上显示 + 下方 5 列 × 4 行宽胶囊键（7 8 9 AC ÷ / 4 5 6 +/− × / 1 2 3 % − / ⌫ 0 . = +）；科学/转换 = 上显示 + 10 列 × 5 行宽胶囊键，逐键对应 Apple 横屏截图（`( ) mc m+ m− mr | AC +/− % ÷` … 第五行 `⌫ sinh cosh tanh π Rad Rand 0 . =`）。参考：瘋先生（mrmad）iOS 18 計算機教學里的横屏实拍截图。
