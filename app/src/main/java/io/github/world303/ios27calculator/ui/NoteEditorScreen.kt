@@ -641,7 +641,7 @@ fun NoteEditorScreen(
                 // Apple: with Suggest Results a "Solve" button appears once an equal sign is typed
                 // (or a solvable problem is selected) and inserts the answer when tapped.
                 val showResultChip = resultMode == 1 && activeEval?.resultText != null &&
-                    activeEval.appended && !activeLine.committed
+                    !activeLine.committed && !activeEval.literal && activeEval.graphPlan == null
                 if (showGraphChip || showResultChip) {
                     Row(
                         Modifier.fillMaxWidth().padding(horizontal = 18.dp).padding(bottom = 84.dp),

@@ -58,10 +58,11 @@ object NotesEngine {
         val eq = topLevelEquals(text)
 
         // Case 1: trailing "=" (pure evaluation request, e.g. "10+5=")
+        // iPhone Math Notes shows the answer once the equal sign is typed.
         if (trailingEquals) {
             val lhs = text.dropLast(1).trim()
             if (lhs.isEmpty()) return LineEval(baseText = text)
-            return evalExpressionLine(text, lhs, env, degrees, appendEquals = false)
+            return evalExpressionLine(text, lhs, env, degrees, appendEquals = true)
         }
 
         // Case 2: a top-level equation somewhere in the line
@@ -118,8 +119,9 @@ object NotesEngine {
             }
         }
 
-        // Case 3: plain expression
-        return evalExpressionLine(text, text, env, degrees, appendEquals = true)
+        // Case 3: plain expression (no equal sign yet) — iPhone does not append an answer
+        // until the user types "=" (Insert Results) or taps Solve (Suggest Results).
+        return evalExpressionLine(text, text, env, degrees, appendEquals = false)
     }
 
     private fun evalExpressionLine(
