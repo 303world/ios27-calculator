@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -55,6 +57,10 @@ fun CalculatorApp(
     // iPhone Calculator is dark in both system appearances. Math Notes follows Apple's
     // "dark background by default" with an explicit "Use Light Background" switch.
     val typography = remember { glasmioTypography(CalcFontFamily) }
+    // Keep the last input/result across launches (the iPhone Calculator restores it too).
+    LaunchedEffect(calcState, store) {
+        snapshotFlow { calcState.sessionSnapshot() }.collect { store.saveSession(it) }
+    }
     val notesLight = store.settings.notesLightBackground
     val calcColors = remember { calcPalette(true) }
     val notesPalette = remember(notesLight) { calcPalette(dark = !notesLight) }

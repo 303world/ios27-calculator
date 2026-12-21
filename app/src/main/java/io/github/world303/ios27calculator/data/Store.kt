@@ -59,6 +59,18 @@ data class SettingsData(
     val notesLightBackground: Boolean = false, // Math Notes: dark paper by default, like the iPhone app
 )
 
+/** Last calculator session (input/result), restored when the app is reopened like on iPhone. */
+@Serializable
+data class CalcSession(
+    val expr: String = "",
+    val justEvaluated: Boolean = false,
+    val evaluatedExpr: String = "",
+    val result: Double? = null,
+    val lastOp: String = "",
+    val lastOpOperand: Double = 0.0,
+    val lastOpPercent: Boolean = false,
+)
+
 class AppStore(context: Context) : CalcPersistence {
     private val appContext = context.applicationContext
     private val prefs = appContext.getSharedPreferences("calculator_prefs", Context.MODE_PRIVATE)
@@ -70,11 +82,28 @@ class AppStore(context: Context) : CalcPersistence {
         private set
     override var settings by mutableStateOf(SettingsData())
         private set
+    /** Persisted calculator input/result so reopening the app shows the last content. */
+    var session by mutableStateOf(CalcSession())
+        private set
 
     init {
         loadHistory()
         loadNotes()
         loadSettings()
+        loadSession()
+    }
+
+    private fun loadSession() {
+        runCatching {
+            val s = prefs.getString("calc_session", null)
+            if (!s.isNullOrEmpty()) session = json.decodeFromString<CalcSession>(s)
+        }
+    }
+
+    fun saveSession(s: CalcSession) {
+        if (s == session) return
+        session = s
+        prefs.edit().putString("calc_session", json.encodeToString(s)).apply()
     }
 
     // ---------------- History ----------------

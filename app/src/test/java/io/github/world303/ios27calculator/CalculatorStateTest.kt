@@ -255,6 +255,33 @@ class CalculatorStateTest {
     }
 
     @Test
+    fun lastInputIsRestoredAfterReopen() {
+        val p = FakePersistence()
+        val s1 = state(p)
+        s1.type("12+7=")
+        assertEquals("19", s1.mainDisplay)
+        val snap = s1.sessionSnapshot()
+
+        // Reopening the app restores the last expression/result ...
+        val s2 = CalculatorState(p, snap)
+        assertEquals("19", s2.mainDisplay)
+        assertEquals("12+7", s2.subDisplay)
+        // ... and the repeat-equals context survives.
+        s2.pressEquals()
+        assertEquals("26", s2.mainDisplay)
+
+        // While typing (not yet evaluated) the typed expression is restored as well.
+        val s3 = state(p)
+        s3.type("123")
+        val s4 = CalculatorState(p, s3.sessionSnapshot())
+        assertEquals("123", s4.mainDisplay)
+        // Clearing resets what is remembered.
+        s4.clearAll()
+        val s5 = CalculatorState(p, s4.sessionSnapshot())
+        assertEquals("0", s5.mainDisplay)
+    }
+
+    @Test
     fun convertModeAndUnitPersistence() {
         val p = FakePersistence()
         val s = state(p)

@@ -165,7 +165,7 @@ fun HistorySheet(
                                         text = entry.result,
                                         color = Color.White,
                                         fontSize = 30.sp,
-                                        fontWeight = FontWeight.Light,
+                                        fontWeight = FontWeight.Normal,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis,
                                         textAlign = TextAlign.End,

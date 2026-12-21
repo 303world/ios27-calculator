@@ -48,7 +48,7 @@ class MainActivity : ComponentActivity() {
 
         store = AppStore(applicationContext)
         store.loadCurrencyCache()
-        calcState = CalculatorState(store)
+        calcState = CalculatorState(store, store.session)
         handleLaunchIntent(intent)
 
         setContent {

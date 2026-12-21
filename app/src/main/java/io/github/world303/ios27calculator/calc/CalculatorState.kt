@@ -3,6 +3,7 @@ package io.github.world303.ios27calculator.calc
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import io.github.world303.ios27calculator.data.CalcSession
 import io.github.world303.ios27calculator.data.HistoryEntry
 import io.github.world303.ios27calculator.data.SettingsData
 import java.util.Locale
@@ -20,7 +21,7 @@ interface CalcPersistence {
 
 data class LastOp(val op: Char, val operand: Double, val percent: Boolean)
 
-class CalculatorState(private val store: CalcPersistence) {
+class CalculatorState(private val store: CalcPersistence, restored: CalcSession? = null) {
     var mode by mutableStateOf(
         // The iPhone app restores only Basic or Scientific on launch - Convert is never
         // the remembered "last opened" mode.
@@ -71,6 +72,39 @@ class CalculatorState(private val store: CalcPersistence) {
 
     init {
         ensureCompatibleUnits()
+        restoreSession(restored)
+    }
+
+    private fun restoreSession(s: CalcSession?) {
+        if (s == null) return
+        if (s.expr.isEmpty() && !s.justEvaluated) return
+        expr = s.expr
+        justEvaluated = s.justEvaluated
+        evaluatedExpr = s.evaluatedExpr
+        val r = s.result
+        if (r != null && r.isFinite()) resultValue = EvalValue(r)
+        if (s.lastOp.isNotEmpty()) lastOp = LastOp(s.lastOp[0], s.lastOpOperand, s.lastOpPercent)
+        // Repair any inconsistent saved data.
+        if (justEvaluated && resultValue == null) {
+            justEvaluated = false
+            evaluatedExpr = ""
+        }
+        if (!justEvaluated && expr.isEmpty()) evaluatedExpr = ""
+    }
+
+    /** Snapshot of the visible input/result, persisted after every change (like the iPhone app). */
+    fun sessionSnapshot(): CalcSession {
+        val op = lastOp
+        val r = resultValue?.number
+        return CalcSession(
+            expr = expr,
+            justEvaluated = justEvaluated,
+            evaluatedExpr = evaluatedExpr,
+            result = if (justEvaluated && r != null && r.isFinite()) r else null,
+            lastOp = op?.op?.toString() ?: "",
+            lastOpOperand = op?.operand ?: 0.0,
+            lastOpPercent = op?.percent ?: false,
+        )
     }
 
     private fun persistUnits() {
