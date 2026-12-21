@@ -109,6 +109,15 @@ fun mathLabel(text: String): AnnotatedString = buildAnnotatedString {
                 continue
             }
         }
+        if (c == '−') {
+            // The font draws U+2212 a bit below the optical centre (measured ~0.06 em low on
+            // device); lift it so the minus key looks centred like on iOS.
+            pushStyle(SpanStyle(baselineShift = BaselineShift(0.06f)))
+            append(c)
+            pop()
+            i++
+            continue
+        }
         append(c)
         i++
     }
