@@ -204,7 +204,7 @@ private fun PortraitContent(
                     contentAlignment = Alignment.Center,
                 ) {
                     // Two value rows share this slot: shrink the digits when the window is short.
-                    val valueSp = ((maxHeight.value - 8f) / 2.45f).coerceIn(18f, 38f)
+                    val valueSp = ((maxHeight.value - 14f) / 2.2f).coerceIn(17f, 38f)
                     ConvertDisplay(state, palette, onPickFrom, onPickTo, valueSp = valueSp)
                 }
                 ScientificKeypad(
@@ -404,6 +404,7 @@ private fun ConvertDisplay(
                     text = fromText,
                     color = palette.primaryText,
                     fontSize = valueSize,
+                    lineHeight = (valueSize.value * 1.08f).sp,
                     fontWeight = FontWeight.Light,
                     maxLines = 1,
                     style = TextStyle(fontFeatureSettings = "tnum"),
@@ -423,6 +424,7 @@ private fun ConvertDisplay(
                     text = toText,
                     color = palette.secondaryText,
                     fontSize = valueSize,
+                    lineHeight = (valueSize.value * 1.08f).sp,
                     fontWeight = FontWeight.Light,
                     maxLines = 1,
                     style = TextStyle(fontFeatureSettings = "tnum"),

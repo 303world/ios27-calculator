@@ -205,7 +205,7 @@ fun ScientificKeypad(
         val sciW = (W - hp * 2 - sg * 5) / 6
         val pillW = (W - hp * 2 - bg * 3) / 4
         val pillH = pillW / 1.55f
-        val needed = sciW * 5 + sg * 4 + 12.dp + pillH * 5 + bg * 4
+        val needed = sciW * 5 + sg * 4 + 8.dp + pillH * 5 + bg * 4
         val scale = min(1f, (H / needed).coerceAtMost(1f))
         val sciSize = if (scale < 1f) sciW * scale else sciW
         val pillHeight = if (scale < 1f) pillH * scale else pillH
