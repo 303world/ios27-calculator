@@ -30,6 +30,8 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -93,22 +95,11 @@ fun CalculatorScreen(
 ) {
     var pickerFrom by remember { mutableStateOf(false) }
     var pickerTo by remember { mutableStateOf(false) }
-    var modeMenuOpen by remember { mutableStateOf(false) }
-    var modeAnchor by remember { mutableStateOf(Rect.Zero) }
-    var rootOrigin by remember { mutableStateOf(Offset.Zero) }
     Currency.revision.let { /* observe rate updates */ }
 
-    BackHandler(enabled = modeMenuOpen) { modeMenuOpen = false }
-
-    BoxWithConstraints(
-        modifier.fillMaxSize()
-            .windowInsetsPadding(WindowInsets.systemBars)
-            .onGloballyPositioned { rootOrigin = it.boundsInRoot().topLeft },
-    ) {
+    BoxWithConstraints(modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars)) {
         val landscape = maxWidth > maxHeight * 1.05f
         val dense = maxHeight < 300.dp
-        val modeToggle: () -> Unit = { modeMenuOpen = !modeMenuOpen }
-        val modeBounds: (Rect) -> Unit = { modeAnchor = it }
         if (landscape) {
             LandscapeContent(
                 state, palette,
@@ -116,8 +107,6 @@ fun CalculatorScreen(
                 onOpenNotes = onOpenNotes,
                 onPickFrom = { pickerFrom = true },
                 onPickTo = { pickerTo = true },
-                onModeToggle = modeToggle,
-                onModeBounds = modeBounds,
             )
         } else {
             Column(Modifier.fillMaxSize()) {
@@ -127,37 +116,9 @@ fun CalculatorScreen(
                     compact = dense,
                     onOpenHistory = onOpenHistory,
                     onOpenNotes = onOpenNotes,
-                    onModeToggle = modeToggle,
-                    onModeBounds = modeBounds,
                 )
                 PortraitContent(state, palette, onPickFrom = { pickerFrom = true }, onPickTo = { pickerTo = true })
             }
-        }
-
-        // Fast mode menu overlay, drawn in the same window as the calculator so that a
-        // choice takes effect at once and the round button stays tappable immediately
-        // (no popup window or exit animation to wait for).
-        if (modeMenuOpen) {
-            Box(
-                Modifier.fillMaxSize().pointerInput(Unit) {
-                    detectTapGestures { modeMenuOpen = false }
-                }
-            )
-            val d = LocalDensity.current
-            val panelWidth = 236.dp
-            val dx = with(d) { ((modeAnchor.right - rootOrigin.x) - panelWidth.toPx()).roundToInt() }
-            val dy = with(d) { ((modeAnchor.bottom - rootOrigin.y) + 8.dp.toPx()).roundToInt() }
-            FastModeMenu(
-                state = state,
-                onOpenNotes = {
-                    modeMenuOpen = false
-                    onOpenNotes()
-                },
-                onClose = { modeMenuOpen = false },
-                modifier = Modifier
-                    .offset { IntOffset(dx.coerceAtLeast(0), dy.coerceAtLeast(0)) }
-                    .width(panelWidth),
-            )
         }
     }
 
@@ -230,112 +191,66 @@ private fun MathNotesIcon(tint: Color) {
 
 @Composable
 private fun ModeMenuButton(
+    state: CalculatorState,
     palette: CalcPalette,
     size: Dp,
-    onToggle: () -> Unit,
-    onBounds: (Rect) -> Unit,
-) {
-    GlassIconCircle(
-        onClick = onToggle,
-        size = size,
-        modifier = Modifier.onGloballyPositioned { onBounds(it.boundsInRoot()) },
-    ) {
-        CalculatorGlyph(Modifier.size(size * 0.50f), tint = palette.primaryText)
-    }
-}
-
-/** iOS 18+ Calculator mode menu, rendered inline with an instant, springy pop. */
-@Composable
-private fun FastModeMenu(
-    state: CalculatorState,
     onOpenNotes: () -> Unit,
-    onClose: () -> Unit,
-    modifier: Modifier = Modifier,
 ) {
-    val progress = remember { Animatable(0f) }
-    LaunchedEffect(Unit) {
-        progress.animateTo(1f, tween(durationMillis = 120, easing = FastOutSlowInEasing))
-    }
-    val shape = RoundedCornerShape(28.dp)
-    Column(
-        modifier
-            .graphicsLayer {
-                alpha = progress.value.coerceIn(0f, 1f)
-                val sc = 0.90f + 0.10f * progress.value
-                scaleX = sc
-                scaleY = sc
-                transformOrigin = TransformOrigin(1f, 0f)
-            }
-            .shadow(22.dp, shape, clip = false)
-            .clip(shape)
-            .background(Brush.verticalGradient(listOf(Color(0xF22E2E31), Color(0xF019191B))))
-            .border(0.8.dp, Color.White.copy(alpha = 0.14f), shape)
-            .padding(vertical = 6.dp),
-    ) {
-        FastMenuRow(
-            title = stringResource(R.string.mode_basic),
-            checked = state.mode == CalcMode.Basic,
-            onClick = { state.selectMode(CalcMode.Basic); onClose() },
-            icon = { BasicOpsIcon(Color.White) },
-        )
-        FastMenuRow(
-            title = stringResource(R.string.mode_scientific),
-            checked = state.mode == CalcMode.Scientific,
-            onClick = { state.selectMode(CalcMode.Scientific); onClose() },
-            icon = { FunctionIcon(Color.White) },
-        )
-        FastMenuRow(
-            title = stringResource(R.string.mode_math_notes),
-            checked = false,
-            onClick = onOpenNotes,
-            icon = { MathNotesIcon(Color.White) },
-        )
-        Box(
-            Modifier.padding(horizontal = 16.dp, vertical = 5.dp)
-                .fillMaxWidth().height(0.7.dp)
-                .background(Color.White.copy(alpha = 0.16f))
-        )
-        FastMenuRow(
-            title = stringResource(R.string.mode_convert),
-            checked = state.mode == CalcMode.Convert,
-            onClick = { state.selectMode(CalcMode.Convert); onClose() },
-            icon = { SfIcon("arrow.left.arrow.right", null, size = 19.dp, tint = Color.White) },
-        )
-    }
-}
-
-@Composable
-private fun FastMenuRow(
-    title: String,
-    checked: Boolean,
-    onClick: () -> Unit,
-    icon: @Composable () -> Unit,
-) {
-    Row(
-        Modifier.fillMaxWidth().height(52.dp)
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onClick = onClick,
+    var modeMenu by remember { mutableStateOf(false) }
+    var menuGeneration by remember { mutableIntStateOf(0) }
+    // Restarting the menu instance on every dismiss removes its popup at once, so the round
+    // button is tappable again immediately after a choice (no exit animation to wait out).
+    key(menuGeneration) {
+        GlasmioMenu(
+            expanded = modeMenu,
+            onExpandedChange = { want ->
+                if (want) {
+                    modeMenu = true
+                } else if (modeMenu) {
+                    modeMenu = false
+                    menuGeneration++
+                }
+            },
+            itemCount = 4,
+            separatorCount = 1,
+            reserveCheckmarkSpace = true,
+            expandFromAnchor = Alignment.End,
+            anchor = { open ->
+                GlassIconCircle(onClick = open, size = size) {
+                    CalculatorGlyph(Modifier.size(size * 0.50f), tint = palette.primaryText)
+                }
+            },
+        ) { backdrop, close ->
+            GlasmioMenuItem(
+                title = stringResource(R.string.mode_basic),
+                onClick = { state.selectMode(CalcMode.Basic); close() },
+                checked = state.mode == CalcMode.Basic,
+                icon = { BasicOpsIcon(palette.primaryText) },
+                backdrop = backdrop,
             )
-            .padding(horizontal = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(Modifier.width(20.dp), contentAlignment = Alignment.CenterStart) {
-            if (checked) {
-                SfIcon("checkmark", null, size = 16.dp, tint = Color.White, weight = FontWeight.SemiBold)
-            }
+            GlasmioMenuItem(
+                title = stringResource(R.string.mode_scientific),
+                onClick = { state.selectMode(CalcMode.Scientific); close() },
+                checked = state.mode == CalcMode.Scientific,
+                icon = { FunctionIcon(palette.primaryText) },
+                backdrop = backdrop,
+            )
+            GlasmioMenuItem(
+                title = stringResource(R.string.mode_math_notes),
+                onClick = { close(); onOpenNotes() },
+                checked = false,
+                icon = { MathNotesIcon(palette.primaryText) },
+                backdrop = backdrop,
+            )
+            GlasmioMenuSeparator()
+            GlasmioMenuItem(
+                title = stringResource(R.string.mode_convert),
+                onClick = { state.selectMode(CalcMode.Convert); close() },
+                checked = state.mode == CalcMode.Convert,
+                systemName = "arrow.left.arrow.right",
+                backdrop = backdrop,
+            )
         }
-        Spacer(Modifier.width(8.dp))
-        Box(Modifier.width(26.dp), contentAlignment = Alignment.Center) { icon() }
-        Spacer(Modifier.width(12.dp))
-        Text(
-            text = title,
-            color = Color.White,
-            fontSize = 19.sp,
-            fontWeight = FontWeight.Medium,
-            maxLines = 1,
-        )
     }
 }
 
@@ -360,8 +275,6 @@ private fun CalculatorTopBar(
     compact: Boolean,
     onOpenHistory: () -> Unit,
     onOpenNotes: () -> Unit,
-    onModeToggle: () -> Unit,
-    onModeBounds: (Rect) -> Unit,
 ) {
     val button = if (compact) 38.dp else 44.dp
     Row(
@@ -372,7 +285,7 @@ private fun CalculatorTopBar(
     ) {
         HistoryButton(palette, button, onOpenHistory)
         Spacer(Modifier.weight(1f))
-        ModeMenuButton(palette, button, onModeToggle, onModeBounds)
+        ModeMenuButton(state, palette, button, onOpenNotes)
     }
 }
 
@@ -458,13 +371,11 @@ private fun LandscapeContent(
     onOpenNotes: () -> Unit,
     onPickFrom: () -> Unit,
     onPickTo: () -> Unit,
-    onModeToggle: () -> Unit,
-    onModeBounds: (Rect) -> Unit,
 ) {
     when (state.mode) {
-        CalcMode.Basic -> LandscapeBasic(state, palette, onOpenHistory, onOpenNotes, onModeToggle, onModeBounds)
-        CalcMode.Scientific -> LandscapeWide(state, palette, convert = false, onOpenHistory = onOpenHistory, onOpenNotes = onOpenNotes, onPickFrom = onPickFrom, onPickTo = onPickTo, onModeToggle = onModeToggle, onModeBounds = onModeBounds)
-        CalcMode.Convert -> LandscapeWide(state, palette, convert = true, onOpenHistory = onOpenHistory, onOpenNotes = onOpenNotes, onPickFrom = onPickFrom, onPickTo = onPickTo, onModeToggle = onModeToggle, onModeBounds = onModeBounds)
+        CalcMode.Basic -> LandscapeBasic(state, palette, onOpenHistory, onOpenNotes)
+        CalcMode.Scientific -> LandscapeWide(state, palette, convert = false, onOpenHistory = onOpenHistory, onOpenNotes = onOpenNotes, onPickFrom = onPickFrom, onPickTo = onPickTo)
+        CalcMode.Convert -> LandscapeWide(state, palette, convert = true, onOpenHistory = onOpenHistory, onOpenNotes = onOpenNotes, onPickFrom = onPickFrom, onPickTo = onPickTo)
     }
 }
 
@@ -478,8 +389,6 @@ private fun LandscapeBasic(
     palette: CalcPalette,
     onOpenHistory: () -> Unit,
     onOpenNotes: () -> Unit,
-    onModeToggle: () -> Unit,
-    onModeBounds: (Rect) -> Unit,
 ) {
     Column(Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 2.dp)) {
         Row(
@@ -494,7 +403,7 @@ private fun LandscapeBasic(
                 val base = (maxHeight.value * 0.60f).coerceIn(16f, 50f)
                 NumberDisplay(state, palette, base = base)
             }
-            ModeMenuButton(palette, 40.dp, onModeToggle, onModeBounds)
+            ModeMenuButton(state, palette, 40.dp, onOpenNotes)
         }
         BoxWithConstraints(
             Modifier.fillMaxWidth().weight(1f).padding(top = 2.dp, bottom = 6.dp),
@@ -523,8 +432,6 @@ private fun LandscapeWide(
     onOpenNotes: () -> Unit,
     onPickFrom: () -> Unit,
     onPickTo: () -> Unit,
-    onModeToggle: () -> Unit,
-    onModeBounds: (Rect) -> Unit,
 ) {
     Column(Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 2.dp)) {
         Row(
@@ -548,7 +455,7 @@ private fun LandscapeWide(
                     NumberDisplay(state, palette, base = base)
                 }
             }
-            ModeMenuButton(palette, 40.dp, onModeToggle, onModeBounds)
+            ModeMenuButton(state, palette, 40.dp, onOpenNotes)
         }
         BoxWithConstraints(
             Modifier.fillMaxWidth().weight(1f).padding(top = 2.dp, bottom = 6.dp),
