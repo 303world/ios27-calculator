@@ -249,26 +249,35 @@ private fun PortraitContent(
     Column(Modifier.fillMaxSize().padding(horizontal = 8.dp)) {
         when (state.mode) {
             CalcMode.Basic -> {
-                BoxWithConstraints(
-                    Modifier.fillMaxWidth().weight(1f).padding(top = 6.dp),
-                    contentAlignment = Alignment.BottomEnd,
-                ) {
-                    // Short windows must never clip the result: size the digits from the slot height.
-                    val base = (maxHeight.value * 0.60f).coerceIn(16f, 72f)
-                    NumberDisplay(state, palette, base = base)
-                }
-                BoxWithConstraints(
-                    Modifier.fillMaxWidth().weight(4.4f).padding(bottom = 10.dp),
-                    contentAlignment = Alignment.BottomCenter,
-                ) {
+                BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
                     val gap = 7.dp
                     val keyW = (maxWidth - 28.dp - gap * 3) / 4
-                    val keyH = (maxHeight - gap * 4 - 8.dp) / 5
-                    val key = minOf(keyW, keyH)
-                    BasicGridSized(
-                        state, palette, keyWidth = key, keyHeight = key, gap = gap,
-                        modifier = Modifier.padding(bottom = 4.dp),
-                    )
+                    // iOS anchors the keypad to the bottom edge and the digits sit right on top of
+                    // it, so the spare height belongs to the display slot (never to a gap under the
+                    // number). Keys only shrink when the window is too short for a minimum display.
+                    val minDisplay = (maxHeight.value * 0.22f).coerceIn(48f, 110f).dp
+                    val keyByHeight = (maxHeight - minDisplay - gap * 4 - 14.dp) / 5
+                    val key = minOf(keyW, keyByHeight).coerceAtLeast(20.dp)
+                    val keypadH = key * 5 + gap * 4 + 14.dp
+                    Column(Modifier.fillMaxSize()) {
+                        BoxWithConstraints(
+                            Modifier.fillMaxWidth().weight(1f).padding(top = 6.dp),
+                            contentAlignment = Alignment.BottomEnd,
+                        ) {
+                            // Short windows must never clip the result: size the digits from the slot height.
+                            val base = (maxHeight.value * 0.60f).coerceIn(16f, 72f)
+                            NumberDisplay(state, palette, base = base)
+                        }
+                        Box(
+                            Modifier.fillMaxWidth().height(keypadH).padding(bottom = 10.dp),
+                            contentAlignment = Alignment.BottomCenter,
+                        ) {
+                            BasicGridSized(
+                                state, palette, keyWidth = key, keyHeight = key, gap = gap,
+                                modifier = Modifier.padding(bottom = 4.dp),
+                            )
+                        }
+                    }
                 }
             }
             CalcMode.Scientific -> {
