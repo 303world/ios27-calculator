@@ -213,7 +213,7 @@ fun ScientificKeypad(
         val rows: List<List<PadKey>> = buildScientificRows(state)
 
         Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Bottom) {
-            rows.forEach { row ->
+            rows.forEachIndexed { rowIndex, row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(sg)) {
                     row.forEach { key ->
                         CalcKey(
@@ -239,7 +239,7 @@ fun ScientificKeypad(
                         )
                     }
                 }
-                Spacer(Modifier.height(sg))
+                if (rowIndex < rows.lastIndex) Spacer(Modifier.height(sg))
             }
             Spacer(Modifier.height(8.dp))
             BasicGridSized(state, palette, keyWidth = pillW, keyHeight = pillHeight, gap = bg)

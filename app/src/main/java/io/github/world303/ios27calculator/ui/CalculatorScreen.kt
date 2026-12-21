@@ -199,10 +199,14 @@ private fun PortraitContent(
                 )
             }
             CalcMode.Convert -> {
-                Box(
-                    Modifier.fillMaxWidth().weight(1f).padding(top = 6.dp),
+                BoxWithConstraints(
+                    Modifier.fillMaxWidth().weight(1f).padding(top = 2.dp),
                     contentAlignment = Alignment.Center,
-                ) { ConvertDisplay(state, palette, onPickFrom, onPickTo) }
+                ) {
+                    // Two value rows share this slot: shrink the digits when the window is short.
+                    val valueSp = ((maxHeight.value - 8f) / 2.45f).coerceIn(18f, 38f)
+                    ConvertDisplay(state, palette, onPickFrom, onPickTo, valueSp = valueSp)
+                }
                 ScientificKeypad(
                     state, palette,
                     Modifier.fillMaxWidth().weight(3.35f).padding(bottom = 6.dp),
@@ -241,7 +245,7 @@ private fun LandscapeBasic(state: CalculatorState, palette: CalcPalette) {
         Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
             Box(
                 Modifier.weight(1f).fillMaxHeight().padding(end = 10.dp, bottom = 8.dp),
-                contentAlignment = Alignment.BottomEnd,
+                contentAlignment = Alignment.CenterEnd,
             ) {
                 NumberDisplay(state, palette, base = 60f)
             }
@@ -361,15 +365,22 @@ private fun ConvertDisplay(
     onPickFrom: () -> Unit,
     onPickTo: () -> Unit,
     compact: Boolean = false,
+    valueSp: Float = if (compact) 26f else 38f,
 ) {
     val haptics = LocalHapticFeedback.current
     val from = state.currentValue()?.number ?: 0.0
     val converted = state.convertResult()?.number
-    val valueSize: TextUnit = if (compact) 26.sp else 38.sp
-    val unitSize: TextUnit = if (compact) 14.sp else 17.sp
-    val swapSize: Dp = if (compact) 32.dp else 40.dp
-    val swapIcon: Dp = if (compact) 18.dp else 22.dp
-    val vPad: Dp = if (compact) 1.dp else 4.dp
+    val fromText = if (from == 0.0) "0" else Fmt.formatPlain(from, 6, true)
+    val toText = converted?.let { Fmt.formatConvert(it) } ?: "—"
+    // Long values shrink a little so both rows always fit the width.
+    val longest = maxOf(fromText.length, toText.length)
+    val fitted = if (longest > 10) valueSp * (10f / longest).coerceIn(0.55f, 1f) else valueSp
+    val valueSize: TextUnit = fitted.sp
+    val unitSize: TextUnit = (fitted * 0.45f).coerceAtLeast(11f).sp
+    val swapSize: Dp = (fitted * 1.05f).coerceIn(24f, 40f).dp
+    val swapIcon: Dp = (fitted * 0.58f).coerceIn(14f, 22f).dp
+    val vPad: Dp = if (compact) 1.dp else 3.dp
+    val chevron: Dp = if (compact) 9.dp else 11.dp
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -390,7 +401,7 @@ private fun ConvertDisplay(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = Fmt.formatPlain(from, 10, true),
+                    text = fromText,
                     color = palette.primaryText,
                     fontSize = valueSize,
                     fontWeight = FontWeight.Light,
@@ -400,7 +411,7 @@ private fun ConvertDisplay(
                 Spacer(Modifier.width(8.dp))
                 Text(state.convertFrom.unit.id, color = palette.primaryText, fontSize = unitSize, fontWeight = FontWeight.Medium)
                 Spacer(Modifier.width(2.dp))
-                SfIcon("chevron.up.chevron.down", null, size = if (compact) 9.dp else 11.dp, tint = palette.primaryText)
+                SfIcon("chevron.up.chevron.down", null, size = chevron, tint = palette.primaryText)
             }
             HorizontalDivider(color = palette.primaryText.copy(alpha = 0.16f))
             Row(
@@ -409,7 +420,7 @@ private fun ConvertDisplay(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = if (converted != null) Fmt.formatPlain(converted, 10, true) else "—",
+                    text = toText,
                     color = palette.secondaryText,
                     fontSize = valueSize,
                     fontWeight = FontWeight.Light,
@@ -419,7 +430,7 @@ private fun ConvertDisplay(
                 Spacer(Modifier.width(8.dp))
                 Text(state.convertTo.unit.id, color = palette.secondaryText, fontSize = unitSize, fontWeight = FontWeight.Medium)
                 Spacer(Modifier.width(2.dp))
-                SfIcon("chevron.up.chevron.down", null, size = if (compact) 9.dp else 11.dp, tint = palette.secondaryText)
+                SfIcon("chevron.up.chevron.down", null, size = chevron, tint = palette.secondaryText)
             }
         }
     }

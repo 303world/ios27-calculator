@@ -126,6 +126,17 @@ object Fmt {
         return formatPlain(value.number, 10, grouping) + " " + unit.unit.id
     }
 
+    /** Convert-mode result: keeps 6 significant digits, at least 2 decimals when fractional. */
+    fun formatConvert(value: Double): String {
+        if (value.isNaN() || value.isInfinite()) return "—"
+        if (value == 0.0) return "0"
+        val a = abs(value)
+        if (a >= 1e15 || a < 1e-9) return formatPlain(value, 6, grouping = true)
+        val intDigits = floor(log10(a)).toInt() + 1
+        val decimals = (6 - intDigits).coerceIn(2, 6)
+        return formatPlain(value, decimals, grouping = true)
+    }
+
     /** Rounds to a short string for inserting into the scratch display. */
     fun resultForInsert(value: Double): String {
         return formatPlain(value, 10, grouping = false)
