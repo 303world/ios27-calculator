@@ -1,7 +1,9 @@
 package io.github.world303.ios27calculator.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -14,12 +16,15 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -33,6 +38,24 @@ private data class PadKey(
     val icon: String? = null,
     val action: (CalculatorState) -> Unit,
 )
+
+/**
+ * One keypad row. Puts the pressed key (and its whole row) above neighbouring keys so the
+ * press/lift animation is never clipped by the buttons next to it.
+ */
+@Composable
+private fun KeyRow(
+    modifier: Modifier = Modifier,
+    horizontalArrangement: Arrangement.Horizontal = Arrangement.Start,
+    content: @Composable RowScope.() -> Unit,
+) {
+    val host = remember { KeyPressHost() }
+    CompositionLocalProvider(LocalKeyPressHost provides host) {
+        Box(Modifier.zIndex(if (host.pressed != null) 2f else 0f)) {
+            Row(modifier, horizontalArrangement = horizontalArrangement, content = content)
+        }
+    }
+}
 
 @Composable
 fun BasicKeypad(
@@ -201,28 +224,32 @@ fun ScientificKeypad(
         val W = maxWidth
         val H = maxHeight
         val hp = 12.dp
-        val sg = 5.dp
         val bg = 6.dp
-        val sciW = (W - hp * 2 - sg * 5) / 6
-        val pillW = (W - hp * 2 - bg * 3) / 4
+        val gridW = W - hp * 2
+        // Apple's scientific keys are not circles: they are slightly wide capsules
+        // (measured from the official iOS screenshot: 58 x 54 px, gap ~ 12 px — ratio w/h ~ 1.074,
+        // gap ~ 0.21 x key width). Keep that proportion and let the 6 columns span the full width.
+        val sg = gridW * 0.031f
+        val sciKeyW = (gridW - sg * 5) / 6
+        val sciKeyH0 = sciKeyW / 1.074f
+        val pillW = (gridW - bg * 3) / 4
         val pillH = pillW / 1.55f
         // Gaps/spacers are fixed in dp and do not scale, so subtract them before dividing.
         val gaps = sg * 4 + 8.dp + bg * 4
-        val naturalRows = (sciW + pillH) * 5
+        val naturalRows = (sciKeyH0 + pillH) * 5
         val scale = if (naturalRows <= 0.dp) 1f
         else ((H - gaps) * 0.95f / naturalRows).coerceIn(0.15f, 1f)
-        val sciSize = sciW * scale
+        // In a short / small window only the key HEIGHT shrinks: the columns keep their full
+        // width, so the keys become wide capsules (like the basic pills below) instead of
+        // shrinking into small circles with empty space between them.
+        val sciKeyH = sciKeyH0 * scale
         val pillHeight = pillH * scale
-        // Both grids share the same outer width so the 6-column scientific keys line up
-        // with the 4-column basic keys below (as in Apple's Convert screenshot). When the
-        // height budget shrinks the circles, the spare width is spread between them.
-        val gridW = W - hp * 2
 
         val rows: List<List<PadKey>> = buildScientificRows(state)
 
         Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Bottom) {
             rows.forEachIndexed { rowIndex, row ->
-                Row(
+                KeyRow(
                     modifier = Modifier.width(gridW),
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
@@ -231,17 +258,17 @@ fun ScientificKeypad(
                             onClick = { key.action(state) },
                             tint = palette.sciKey,
                             isDark = palette.dark,
-                            shape = CircleShape,
+                            shape = CapsuleShape,
                             textColor = if (key.active) Color.White else palette.primaryText,
-                            modifier = Modifier.size(sciSize),
+                            modifier = Modifier.width(sciKeyW).height(sciKeyH),
                             content = {
                                 if (key.icon != null) {
-                                    SfIcon(key.icon, null, size = sciSize * 0.42f, tint = palette.primaryText)
+                                    SfIcon(key.icon, null, size = sciKeyH * 0.42f, tint = palette.primaryText)
                                 } else {
                                     androidx.compose.material3.Text(
                                         text = mathLabel(key.text),
                                         color = if (key.active) Color.White else palette.primaryText,
-                                        fontSize = sciFontSize(key.text, sciSize),
+                                        fontSize = sciFontSize(key.text, sciKeyH),
                                         fontWeight = if (key.active) FontWeight.SemiBold else FontWeight.Normal,
                                         maxLines = 1,
                                     )
@@ -289,7 +316,7 @@ fun BasicGridSized(
     val delIcon = (kh * 0.50f).coerceIn(12f, 34f).dp
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(gap), horizontalAlignment = Alignment.CenterHorizontally) {
-        Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
+        KeyRow(horizontalArrangement = Arrangement.spacedBy(gap)) {
             CalcKey(
                 onClick = { state.pressBackspace() },
                 onLongClick = { state.pressClear(longPress = true) },
@@ -319,7 +346,7 @@ fun BasicGridSized(
             listOf("4", "5", "6", "−"),
             listOf("1", "2", "3", "+"),
         ).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
+            KeyRow(horizontalArrangement = Arrangement.spacedBy(gap)) {
                 row.take(3).forEach { d ->
                     CalcKey(
                         onClick = { state.pressDigit(d[0]) },
@@ -335,7 +362,7 @@ fun BasicGridSized(
                 )
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
+        KeyRow(horizontalArrangement = Arrangement.spacedBy(gap)) {
             CalcKey(
                 onClick = { state.pressToggleSign() },
                 tint = palette.digitKey, isDark = palette.dark, shape = shape, textColor = palette.digitText,
@@ -419,7 +446,7 @@ fun SciGridSized(
     val rows = buildScientificRows(state)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(gap), horizontalAlignment = Alignment.CenterHorizontally) {
         rows.forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
+            KeyRow(horizontalArrangement = Arrangement.spacedBy(gap)) {
                 row.forEach { key ->
                     CalcKey(
                         onClick = { key.action(state) },
@@ -526,7 +553,7 @@ private fun PillCalcKey(
 private fun PillGrid(rows: List<List<PillKey>>, state: CalculatorState, palette: CalcPalette, keyW: Dp, keyH: Dp, gap: Dp, modifier: Modifier = Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(gap), horizontalAlignment = Alignment.CenterHorizontally) {
         rows.forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
+            KeyRow(horizontalArrangement = Arrangement.spacedBy(gap)) {
                 row.forEach { key -> PillCalcKey(key, state, palette, keyW, keyH, CapsuleShape) }
             }
         }

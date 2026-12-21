@@ -1,6 +1,8 @@
 package io.github.world303.ios27calculator.ui
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -181,6 +183,18 @@ fun CalculatorGlyph(
 }
 
 /** A round/capsule glass calculator key. */
+/**
+ * Tracks which key is currently pressed inside one keypad row, so the pressed key can be
+ * raised above its neighbours while Glasmio's press/lift ("jelly") animation plays.
+ * Apple's HIG doesn't document a z-order rule for pressed keys, but on iOS the pressed
+ * key's highlight/lift is never clipped by the keys around it.
+ */
+class KeyPressHost {
+    var pressed by mutableStateOf<Any?>(null)
+}
+
+val LocalKeyPressHost = staticCompositionLocalOf<KeyPressHost?> { null }
+
 @Composable
 fun CalcKey(
     onClick: () -> Unit,
@@ -196,8 +210,32 @@ fun CalcKey(
     richLabel: AnnotatedString? = null,
     content: (@Composable () -> Unit)? = null,
 ) {
+    val pressHost = LocalKeyPressHost.current
+    val pressToken = remember { Any() }
+    val isPressed = pressHost != null && pressHost.pressed === pressToken
+    val pressModifier = if (pressHost != null) {
+        Modifier
+            .zIndex(if (isPressed) 1f else 0f)
+            .pointerInput(pressHost, pressToken) {
+                awaitEachGesture {
+                    awaitFirstDown(requireUnconsumed = false)
+                    pressHost.pressed = pressToken
+                    try {
+                        while (true) {
+                            val event = awaitPointerEvent()
+                            if (event.changes.none { it.pressed }) break
+                        }
+                    } finally {
+                        if (pressHost.pressed === pressToken) pressHost.pressed = null
+                    }
+                }
+            }
+    } else Modifier
+    DisposableEffect(pressHost, pressToken) {
+        onDispose { if (pressHost?.pressed === pressToken) pressHost?.pressed = null }
+    }
     GlassSurface(
-        modifier = modifier,
+        modifier = modifier.then(pressModifier),
         shape = shape,
         material = NavigationGlassMaterial.RegularSmall,
         emphasis = GlassEmphasis.Regular,
