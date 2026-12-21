@@ -22,6 +22,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.text.PlatformTextStyle
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.zIndex
@@ -37,6 +39,16 @@ private data class PadKey(
     val active: Boolean = false,
     val icon: String? = null,
     val action: (CalculatorState) -> Unit,
+)
+
+/**
+ * Key labels are centred by line box; without an explicit lineHeight the Material default
+ * (24sp) is kept when the font shrinks in a short pill, pushing the glyph below centre.
+ */
+private fun keyTextStyle(size: TextUnit): TextStyle = TextStyle(
+    fontFamily = CalcFontFamily,
+    lineHeight = size * 1.1f,
+    platformStyle = PlatformTextStyle(includeFontPadding = false),
 )
 
 /**
@@ -265,12 +277,14 @@ fun ScientificKeypad(
                                 if (key.icon != null) {
                                     SfIcon(key.icon, null, size = sciKeyH * 0.42f, tint = palette.primaryText)
                                 } else {
+                                    val keyFont = sciFontSize(key.text, sciKeyH)
                                     androidx.compose.material3.Text(
                                         text = mathLabel(key.text),
                                         color = if (key.active) Color.White else palette.primaryText,
-                                        fontSize = sciFontSize(key.text, sciKeyH),
+                                        fontSize = keyFont,
                                         fontWeight = if (key.active) FontWeight.SemiBold else FontWeight.Normal,
                                         maxLines = 1,
+                                        style = keyTextStyle(keyFont),
                                     )
                                 }
                             },
@@ -521,29 +535,40 @@ private fun PillCalcKey(
         content = {
             when {
                 key.icon != null -> SfIcon(key.icon, null, size = (kh * 0.46f).coerceIn(12f, 30f).dp, tint = textColor)
-                key.style == PillStyle.Sci -> androidx.compose.material3.Text(
-                    text = mathLabel(key.text),
-                    color = if (key.active) Color.White else textColor,
-                    fontSize = sciFontSize(key.text, keyH).let { (it.value * 1.12f).sp },
-                    fontWeight = if (key.active) FontWeight.SemiBold else FontWeight.Normal,
-                    maxLines = 1,
-                )
-                key.style == PillStyle.Func -> androidx.compose.material3.Text(
-                    text = mathLabel(key.text), color = textColor,
-                    fontSize = (kh * 0.44f).coerceIn(10f, 30f).sp, maxLines = 1,
-                )
+                key.style == PillStyle.Sci -> {
+                    val fs = sciFontSize(key.text, keyH).let { (it.value * 1.12f).sp }
+                    androidx.compose.material3.Text(
+                        text = mathLabel(key.text),
+                        color = if (key.active) Color.White else textColor,
+                        fontSize = fs,
+                        fontWeight = if (key.active) FontWeight.SemiBold else FontWeight.Normal,
+                        maxLines = 1,
+                        style = keyTextStyle(fs),
+                    )
+                }
+                key.style == PillStyle.Func -> {
+                    val fs = (kh * 0.44f).coerceIn(10f, 30f).sp
+                    androidx.compose.material3.Text(
+                        text = mathLabel(key.text), color = textColor,
+                        fontSize = fs, maxLines = 1, style = keyTextStyle(fs),
+                    )
+                }
                 key.style == PillStyle.Op -> if (key.text == "−") {
                     MinusBar(textColor, (kh * 0.52f).coerceIn(11f, 36f).sp)
                 } else {
+                    val fs = (kh * 0.52f).coerceIn(11f, 36f).sp
                     androidx.compose.material3.Text(
                         text = mathLabel(key.text), color = textColor,
-                        fontSize = (kh * 0.52f).coerceIn(11f, 36f).sp, maxLines = 1,
+                        fontSize = fs, maxLines = 1, style = keyTextStyle(fs),
                     )
                 }
-                else -> androidx.compose.material3.Text(
-                    text = mathLabel(key.text), color = textColor,
-                    fontSize = (kh * 0.50f).coerceIn(11f, 34f).sp, maxLines = 1,
-                )
+                else -> {
+                    val fs = (kh * 0.50f).coerceIn(11f, 34f).sp
+                    androidx.compose.material3.Text(
+                        text = mathLabel(key.text), color = textColor,
+                        fontSize = fs, maxLines = 1, style = keyTextStyle(fs),
+                    )
+                }
             }
         },
     )
