@@ -394,31 +394,35 @@ private fun LandscapeBasic(
     onOpenHistory: () -> Unit,
     onOpenNotes: () -> Unit,
 ) {
-    Column(Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 2.dp)) {
-        Row(
-            Modifier.fillMaxWidth().height(64.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            HistoryButton(palette, 40.dp, onOpenHistory)
-            BoxWithConstraints(
-                Modifier.weight(1f).fillMaxHeight().padding(horizontal = 10.dp),
-                contentAlignment = Alignment.CenterEnd,
-            ) {
-                val base = (maxHeight.value * 0.60f).coerceIn(16f, 50f)
-                NumberDisplay(state, palette, base = base)
+    // Measured from a real iPhone iOS 18 landscape-basic photo: five wide pills per row
+    // spanning ~83% of the screen width (8.3% side margins), pill width:height ~3.1:1,
+    // keypad pinned to the bottom; the display sits right above it, and the two round
+    // glass buttons stay in the top corners.
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val gap = 6.dp
+        val side = maxWidth * 0.083f
+        val keyW = (maxWidth - side * 2 - gap * 4) / 5
+        val headerMin = 76.dp
+        val keyH = minOf((maxHeight - headerMin - gap * 3) / 4, keyW / 3.05f)
+        Column(Modifier.fillMaxSize().padding(bottom = 8.dp)) {
+            Box(Modifier.fillMaxWidth().weight(1f)) {
+                Box(Modifier.align(Alignment.TopStart).padding(start = 10.dp, top = 4.dp)) {
+                    HistoryButton(palette, 40.dp, onOpenHistory)
+                }
+                Box(Modifier.align(Alignment.TopEnd).padding(end = 10.dp, top = 4.dp)) {
+                    ModeMenuButton(state, palette, 40.dp, onOpenNotes)
+                }
+                BoxWithConstraints(
+                    Modifier.align(Alignment.BottomEnd).fillMaxWidth().padding(horizontal = 18.dp),
+                    contentAlignment = Alignment.BottomEnd,
+                ) {
+                    val base = (maxHeight.value * 0.62f).coerceIn(24f, 56f)
+                    NumberDisplay(state, palette, base = base)
+                }
             }
-            ModeMenuButton(state, palette, 40.dp, onOpenNotes)
-        }
-        BoxWithConstraints(
-            Modifier.fillMaxWidth().weight(1f).padding(top = 2.dp, bottom = 6.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            val gap = 6.dp
-            val wCap = (maxWidth - gap * 4) / 5
-            val hCap = (maxHeight - gap * 3) / 4
-            val keyH = minOf(hCap, wCap / 1.85f)
-            val keyW = minOf(wCap, keyH * 1.95f)
-            LandscapeBasicGrid(state, palette, keyW, keyH, gap)
+            Box(Modifier.fillMaxWidth().padding(horizontal = side)) {
+                LandscapeBasicGrid(state, palette, keyW, keyH, gap)
+            }
         }
     }
 }
