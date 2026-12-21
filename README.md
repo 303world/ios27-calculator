@@ -4,9 +4,37 @@
 
 > 非官方项目，与 Apple 无关。界面与交互参考 Apple 官方 iOS 27 支持文档截图与公开资料，玻璃材质使用开源库 [Glasmio](https://github.com/NEORUAA/Glasmio)（Apache-2.0，对 iOS 27 Liquid Glass 的 1:1 复刻）。
 
-![基本](docs/screenshots/basic.jpg) ![科学](docs/screenshots/scientific.jpg) ![换算](docs/screenshots/convert.jpg)
+| 基本 | 科学 | 换算 |
+| --- | --- | --- |
+| ![基本](docs/screenshots/basic.jpg) | ![科学](docs/screenshots/scientific.jpg) | ![换算](docs/screenshots/convert.jpg) |
 
-![数学笔记](docs/screenshots/math-notes.jpg) ![笔记列表](docs/screenshots/notes-list.jpg)
+| 数学笔记 | 笔记列表 |
+| --- | --- |
+| ![数学笔记](docs/screenshots/math-notes.jpg) | ![笔记列表](docs/screenshots/notes-list.jpg) |
+
+横屏（基本 / 科学 / 换算）：
+
+![横屏基本](docs/screenshots/landscape-basic.jpg)
+![横屏科学](docs/screenshots/landscape-scientific.jpg)
+![横屏换算](docs/screenshots/landscape-convert.jpg)
+
+小窗（240×400dp 自由窗口，基本 / 换算）：
+
+![小窗基本](docs/screenshots/small-window-basic.jpg) ![小窗换算](docs/screenshots/small-window-convert.jpg)
+
+## 参考（细节校对依据）
+
+没有可公开获取的 iPhone 内置计算器 IPA（系统 App 不对外分发、也没有公开解密包），所以界面细节以 Apple 官方资料为准，并逐项对照：
+
+- Apple 支持文档 iOS 27 版《在 iPhone 上使用计算器》系列（基本 / 科学 / 换算 / 数学笔记 / 二维与三维图形 / 历史记录），以及文档中的官方 iPhone 截图（本仓库 `research/` 下只保留说明，不随源码分发）。
+- Apple 支持文档对横屏键位的说明（横屏时 `Rad/Deg` 位于底部中间、`Rand` 位于左下或中下），对应本项目的横屏 10 列科学布局。
+- MacRumors《iOS 18: What's New With the Calculator App》与 Gadget Hacks 的 iOS 18 计算器评测截图：换算模式的两行数值 + 橙色互换箭头、单位选择器的搜索框/类别胶囊/字母索引/汇率更新时间、模式菜单四项（基本/科学/换算/数学笔记）与 iOS 18 起「方向不再强制切换模式、两种方向都可使用当前模式」。
+- iPadOS 18 计算器 SwiftUI 复刻（bofeiw/ios-calculator-clone-for-ipados）用于对照换算单位类别列表。
+- 液态玻璃材质：NEORUAA/Glasmio 0.1.7（Apache-2.0，iOS 27 Liquid Glass 的开源复现）。
+
+## 外观：为什么计算器不跟随浅色模式
+
+iPhone 计算器从 iOS 18 重做到 iOS 26/27 **始终是深色外观**，系统切到浅色也不会变白（浅色的计算器只存在于 iPadOS / macOS）。本项目照此处理：基本/科学/换算固定深色；数学笔记（属于备忘录家族）跟随系统深浅色，浅色模式下是白底黑字。
 
 ## 下载
 
@@ -53,6 +81,13 @@ CI 在 GitHub Actions 上免费构建（`.github/workflows/build.yml`）：`test
 ## 签名
 
 仓库里的 `keystore/ci.p12` 是公开的 CI 调试签名（口令 `budgetmeow`），仅用于让 CI 产物可覆盖安装。正式发布请换成你自己的密钥。
+
+## v1.1.0 更新要点
+
+- 横屏：基本模式为「历史 / 显示 / 键盘 / 模式按钮」一行式；科学/换算为 10 列键盘（上一条为 v1.0 的旧布局），换算的两行数值放在标题行右侧。
+- 小窗：`ResponsiveRoot` 以 360×600dp（竖）/640×320dp（横）为逻辑画布按比例缩放 `LocalDensity`；换算两行数值有明确行高与随高度计算的字号，科学键盘按「固定间距 + 剩余高度」缩放，任何小窗都不再被裁切。
+- 换算：选择不同类别单位时另一侧自动切到同类默认单位；新增「力」与「油耗」类别；油耗为倒数换算（L/100km ↔ mpg ↔ km/L）。
+- 结果格式：换算结果保留 6 位有效数字（至少 2 位小数），输入框最多 6 位小数。
 
 ## 已知边界
 
