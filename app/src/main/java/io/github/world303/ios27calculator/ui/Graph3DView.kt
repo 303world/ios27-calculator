@@ -257,7 +257,7 @@ fun Graph3DView(
                 }
 
                 // Axis labels
-                val labelStyle = TextStyle(color = labelColor, fontSize = 11.sp)
+                val labelStyle = TextStyle(fontFamily = CalcFontFamily, color = labelColor, fontSize = 11.sp)
                 fun label(text: String, x: Float, y: Float, z: Float) {
                     val layout = textMeasurer.measure(AnnotatedString(text), labelStyle)
                     val p = project(x, y, z)

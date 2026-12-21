@@ -24,6 +24,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.Density
 import androidx.core.view.WindowCompat
 import io.github.neoruaa.glasmio.core.GlasmioTheme
+import io.github.neoruaa.glasmio.core.glasmioTypography
 import io.github.neoruaa.glasmio.glass.GlasmioBackdropHost
 import io.github.world303.ios27calculator.calc.CalculatorState
 import io.github.world303.ios27calculator.data.AppStore
@@ -53,6 +54,7 @@ fun CalculatorApp(
 ) {
     // iPhone Calculator is dark in both system appearances. Math Notes follows Apple's
     // "dark background by default" with an explicit "Use Light Background" switch.
+    val typography = remember { glasmioTypography(CalcFontFamily) }
     val notesLight = store.settings.notesLightBackground
     val calcColors = remember { calcPalette(true) }
     val notesPalette = remember(notesLight) { calcPalette(dark = !notesLight) }
@@ -97,7 +99,7 @@ fun CalculatorApp(
                     label = "route",
                 ) { r ->
                     when (r) {
-                        AppRoute.Calculator -> GlasmioTheme(isDark = true) {
+                        AppRoute.Calculator -> GlasmioTheme(isDark = true, typography = typography) {
                             Box(Modifier.fillMaxSize().background(calcColors.background)) {
                                 CalculatorScreen(
                                     state = calcState,
@@ -107,7 +109,7 @@ fun CalculatorApp(
                                 )
                             }
                         }
-                        AppRoute.Notes -> GlasmioTheme(isDark = !notesLight) {
+                        AppRoute.Notes -> GlasmioTheme(isDark = !notesLight, typography = typography) {
                             Box(Modifier.fillMaxSize().background(notesPalette.background)) {
                                 NotesListScreen(
                                     store = store,
@@ -117,7 +119,7 @@ fun CalculatorApp(
                                 )
                             }
                         }
-                        is AppRoute.Editor -> GlasmioTheme(isDark = !notesLight) {
+                        is AppRoute.Editor -> GlasmioTheme(isDark = !notesLight, typography = typography) {
                             Box(Modifier.fillMaxSize().background(notesPalette.background)) {
                                 NoteEditorScreen(
                                     noteId = r.noteId,
@@ -134,7 +136,7 @@ fun CalculatorApp(
                     }
                 }
                 if (historyOpen) {
-                    GlasmioTheme(isDark = true) {
+                    GlasmioTheme(isDark = true, typography = typography) {
                         HistorySheet(
                             state = calcState,
                             store = store,

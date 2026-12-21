@@ -267,7 +267,7 @@ private fun FunctionIcon(tint: Color) {
         fontWeight = FontWeight.Medium,
         maxLines = 1,
         softWrap = false,
-        style = TextStyle(letterSpacing = (-0.4).sp),
+        style = TextStyle(fontFamily = CalcFontFamily, letterSpacing = (-0.4).sp),
         modifier = Modifier.wrapContentWidth(unbounded = true, align = Alignment.CenterHorizontally),
     )
 }
@@ -515,7 +515,7 @@ private fun NumberDisplay(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.End,
-            style = TextStyle(fontFeatureSettings = "tnum", platformStyle = PlatformTextStyle(includeFontPadding = false)),
+            style = TextStyle(fontFamily = CalcFontFamily, fontFeatureSettings = "tnum", platformStyle = PlatformTextStyle(fontFamily = CalcFontFamily, includeFontPadding = false)),
             modifier = Modifier.fillMaxWidth().pointerInput(main) {
                 detectTapGestures(onLongPress = {
                     clipboard.setText(AnnotatedString(main))
@@ -644,9 +644,9 @@ private fun ConvertRow(
             lineHeight = (valueSize.value * 1.08f).sp,
             fontWeight = FontWeight.Light,
             maxLines = 1,
-            style = TextStyle(
+            style = TextStyle(fontFamily = CalcFontFamily, 
                 fontFeatureSettings = "tnum",
-                platformStyle = PlatformTextStyle(includeFontPadding = false),
+                platformStyle = PlatformTextStyle(fontFamily = CalcFontFamily, includeFontPadding = false),
             ),
         )
         Spacer(Modifier.width(8.dp))

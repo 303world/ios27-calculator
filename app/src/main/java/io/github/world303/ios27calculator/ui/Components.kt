@@ -216,7 +216,7 @@ fun CalcKey(
                 fontWeight = fontWeight,
                 textAlign = TextAlign.Center,
                 maxLines = 1,
-                style = TextStyle(lineHeight = fontSize * 1.12f),
+                style = TextStyle(fontFamily = CalcFontFamily, lineHeight = fontSize * 1.12f),
             )
             label != null -> if (label == "−") MinusBar(textColor, fontSize) else Text(
                 text = mathLabel(label),
@@ -225,7 +225,7 @@ fun CalcKey(
                 fontWeight = fontWeight,
                 textAlign = TextAlign.Center,
                 maxLines = 1,
-                style = TextStyle(lineHeight = fontSize * 1.12f),
+                style = TextStyle(fontFamily = CalcFontFamily, lineHeight = fontSize * 1.12f),
             )
         }
     }

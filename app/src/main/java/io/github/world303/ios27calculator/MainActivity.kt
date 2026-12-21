@@ -12,7 +12,9 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import io.github.neoruaa.glasmio.core.GlasmioTheme
+import io.github.neoruaa.glasmio.core.glasmioTypography
 import io.github.world303.ios27calculator.calc.CalcMode
 import io.github.world303.ios27calculator.calc.CalculatorState
 import io.github.world303.ios27calculator.calc.Currency
@@ -20,6 +22,7 @@ import io.github.world303.ios27calculator.data.AppStore
 import io.github.world303.ios27calculator.data.CurrencyRates
 import io.github.world303.ios27calculator.ui.AppRoute
 import io.github.world303.ios27calculator.ui.AppRouter
+import io.github.world303.ios27calculator.ui.CalcFontFamily
 import io.github.world303.ios27calculator.ui.CalculatorApp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -57,7 +60,7 @@ class MainActivity : ComponentActivity() {
                     Currency.setRates(fetched.first, fetched.second)
                 }
             }
-            GlasmioTheme(isDark = dark) {
+            GlasmioTheme(isDark = dark, typography = remember { glasmioTypography(CalcFontFamily) }) {
                 CalculatorApp(store = store, calcState = calcState, router = router)
             }
         }

@@ -22,7 +22,10 @@ data class LastOp(val op: Char, val operand: Double, val percent: Boolean)
 
 class CalculatorState(private val store: CalcPersistence) {
     var mode by mutableStateOf(
+        // The iPhone app restores only Basic or Scientific on launch - Convert is never
+        // the remembered "last opened" mode.
         CalcMode.entries.getOrElse(store.settings.lastMode) { CalcMode.Basic }
+            .let { if (it == CalcMode.Convert) CalcMode.Basic else it }
     )
 
     /** Raw expression being edited (display symbols, ungrouped numbers). */
@@ -123,7 +126,10 @@ class CalculatorState(private val store: CalcPersistence) {
         if (newMode == CalcMode.Convert) convertFocus = 0
         errorText = null
         second = false
-        store.updateSettings { it.copy(lastMode = newMode.ordinal) }
+        // Remember Basic/Scientific across launches; Convert is deliberately not persisted.
+        if (newMode != CalcMode.Convert) {
+            store.updateSettings { it.copy(lastMode = newMode.ordinal) }
+        }
     }
 
     fun toggleAngle() {

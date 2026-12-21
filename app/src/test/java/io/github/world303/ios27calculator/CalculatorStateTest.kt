@@ -246,9 +246,11 @@ class CalculatorStateTest {
         val s2 = CalculatorState(p)
         assertEquals(CalcMode.Scientific, s2.mode)
 
+        // Convert is not remembered: reopening restores the last Basic/Scientific mode.
         s1.selectMode(CalcMode.Convert)
+        assertEquals(CalcMode.Convert, s1.mode)
         val s3 = CalculatorState(p)
-        assertEquals(CalcMode.Convert, s3.mode)
+        assertEquals(CalcMode.Scientific, s3.mode)
         assertEquals("0", s2.mainDisplay) // a fresh state starts with an empty display
     }
 

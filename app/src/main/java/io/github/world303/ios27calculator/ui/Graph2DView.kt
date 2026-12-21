@@ -178,7 +178,7 @@ fun Graph2DView(
                 drawLine(axisColor, Offset(axisX, 0f), Offset(axisX, h), strokeWidth = 1.5f * density)
 
                 // Tick labels
-                val labelStyle = TextStyle(color = labelColor, fontSize = 11.sp)
+                val labelStyle = TextStyle(fontFamily = CalcFontFamily, color = labelColor, fontSize = 11.sp)
                 var tx = floor(xMin / step) * step
                 guard = 0
                 var labelIndex = 0

@@ -384,7 +384,7 @@ fun NoteEditorScreen(
                 BasicTextField(
                     value = working.title,
                     onValueChange = { t -> apply(working.copy(title = t.replace("\n", "")), coalesceKey = "title") },
-                    textStyle = TextStyle(color = palette.primaryText, fontSize = 28.sp, fontWeight = FontWeight.Bold),
+                    textStyle = TextStyle(fontFamily = CalcFontFamily, color = palette.primaryText, fontSize = 28.sp, fontWeight = FontWeight.Bold),
                     cursorBrush = SolidColor(palette.accent),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
@@ -468,7 +468,7 @@ fun NoteEditorScreen(
                                                 updateLine(line.id) { it.copy(text = text) }
                                             }
                                         },
-                                        textStyle = TextStyle(
+                                        textStyle = TextStyle(fontFamily = CalcFontFamily, 
                                             color = palette.primaryText,
                                             fontSize = 19.sp,
                                             lineHeight = 26.sp,

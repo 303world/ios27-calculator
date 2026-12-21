@@ -212,12 +212,19 @@ fun ScientificKeypad(
         else ((H - gaps) * 0.95f / naturalRows).coerceIn(0.15f, 1f)
         val sciSize = sciW * scale
         val pillHeight = pillH * scale
+        // Both grids share the same outer width so the 6-column scientific keys line up
+        // with the 4-column basic keys below (as in Apple's Convert screenshot). When the
+        // height budget shrinks the circles, the spare width is spread between them.
+        val gridW = W - hp * 2
 
         val rows: List<List<PadKey>> = buildScientificRows(state)
 
         Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Bottom) {
             rows.forEachIndexed { rowIndex, row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(sg)) {
+                Row(
+                    modifier = Modifier.width(gridW),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
                     row.forEach { key ->
                         CalcKey(
                             onClick = { key.action(state) },
