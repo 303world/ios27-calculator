@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
@@ -257,14 +258,17 @@ private fun ModeMenuButton(
 /** Apple's Scientific menu glyph: an italic "ƒ(x)" (SF Symbol "function"). */
 @Composable
 private fun FunctionIcon(tint: Color) {
+    // The menu gives icons a 20dp slot; let this wider glyph centre over it unclipped.
     Text(
         text = "ƒ(x)",
         color = tint,
-        fontSize = 17.sp,
+        fontSize = 15.sp,
         fontStyle = FontStyle.Italic,
         fontWeight = FontWeight.Medium,
         maxLines = 1,
-        style = TextStyle(letterSpacing = (-0.3).sp),
+        softWrap = false,
+        style = TextStyle(letterSpacing = (-0.4).sp),
+        modifier = Modifier.wrapContentWidth(unbounded = true, align = Alignment.CenterHorizontally),
     )
 }
 
