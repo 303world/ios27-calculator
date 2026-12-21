@@ -515,7 +515,7 @@ private fun NumberDisplay(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.End,
-            style = TextStyle(fontFamily = CalcFontFamily, fontFeatureSettings = "tnum", platformStyle = PlatformTextStyle(fontFamily = CalcFontFamily, includeFontPadding = false)),
+            style = TextStyle(fontFamily = CalcFontFamily, fontFeatureSettings = "tnum", platformStyle = PlatformTextStyle(includeFontPadding = false)),
             modifier = Modifier.fillMaxWidth().pointerInput(main) {
                 detectTapGestures(onLongPress = {
                     clipboard.setText(AnnotatedString(main))
@@ -646,7 +646,7 @@ private fun ConvertRow(
             maxLines = 1,
             style = TextStyle(fontFamily = CalcFontFamily, 
                 fontFeatureSettings = "tnum",
-                platformStyle = PlatformTextStyle(fontFamily = CalcFontFamily, includeFontPadding = false),
+                platformStyle = PlatformTextStyle(includeFontPadding = false),
             ),
         )
         Spacer(Modifier.width(8.dp))
