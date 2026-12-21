@@ -272,6 +272,13 @@ fun BasicGridSized(
 ) {
     val shape: Shape = CapsuleShape
     fun key(): Modifier = Modifier.width(keyWidth).height(keyHeight)
+    // Everything scales with the key height so shrunken (convert / short-window) keypads keep text inside.
+    val kh = keyHeight.value
+    val funcFont = (kh * 0.46f).coerceIn(10f, 30f).sp
+    val opFont = (kh * 0.52f).coerceIn(11f, 34f).sp
+    val digitFont = (kh * 0.50f).coerceIn(11f, 33f).sp
+    val signFont = (kh * 0.38f).coerceIn(9f, 25f).sp
+    val delIcon = (kh * 0.38f).coerceIn(10f, 25f).dp
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(gap), horizontalAlignment = Alignment.CenterHorizontally) {
         Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
@@ -279,23 +286,23 @@ fun BasicGridSized(
                 onClick = { state.pressBackspace() },
                 tint = palette.functionKey, isDark = palette.dark, shape = shape, textColor = palette.functionText,
                 modifier = key(), content = {
-                    SfIcon("delete.left", null, size = 24.dp, tint = palette.functionText)
+                    SfIcon("delete.left", null, size = delIcon, tint = palette.functionText)
                 },
             )
             CalcKey(
                 onClick = { state.pressClear() }, onLongClick = { state.pressClear(longPress = true) },
                 tint = palette.functionKey, isDark = palette.dark, shape = shape, textColor = palette.functionText,
-                modifier = key(), fontSize = 28.sp, label = state.clearLabel,
+                modifier = key(), fontSize = funcFont, label = state.clearLabel,
             )
             CalcKey(
                 onClick = { state.pressPercent() },
                 tint = palette.functionKey, isDark = palette.dark, shape = shape, textColor = palette.functionText,
-                modifier = key(), fontSize = 28.sp, label = "%",
+                modifier = key(), fontSize = funcFont, label = "%",
             )
             CalcKey(
                 onClick = { state.pressOperator('÷') },
                 tint = palette.operatorKey, isDark = palette.dark, shape = shape, textColor = palette.operatorText,
-                modifier = key(), fontSize = 32.sp, label = "÷",
+                modifier = key(), fontSize = opFont, label = "÷",
             )
         }
         listOf(
@@ -308,14 +315,14 @@ fun BasicGridSized(
                     CalcKey(
                         onClick = { state.pressDigit(d[0]) },
                         tint = palette.digitKey, isDark = palette.dark, shape = shape, textColor = palette.digitText,
-                        modifier = key(), fontSize = 31.sp, label = d,
+                        modifier = key(), fontSize = digitFont, label = d,
                     )
                 }
                 val op = row[3][0]
                 CalcKey(
                     onClick = { state.pressOperator(op) },
                     tint = palette.operatorKey, isDark = palette.dark, shape = shape, textColor = palette.operatorText,
-                    modifier = key(), fontSize = 32.sp, label = row[3],
+                    modifier = key(), fontSize = opFont, label = row[3],
                 )
             }
         }
@@ -323,22 +330,22 @@ fun BasicGridSized(
             CalcKey(
                 onClick = { state.pressToggleSign() },
                 tint = palette.digitKey, isDark = palette.dark, shape = shape, textColor = palette.digitText,
-                modifier = key(), fontSize = 24.sp, label = "+/−",
+                modifier = key(), fontSize = signFont, label = "+/−",
             )
             CalcKey(
                 onClick = { state.pressDigit('0') },
                 tint = palette.digitKey, isDark = palette.dark, shape = shape, textColor = palette.digitText,
-                modifier = key(), fontSize = 31.sp, label = "0",
+                modifier = key(), fontSize = digitFont, label = "0",
             )
             CalcKey(
                 onClick = { state.pressDot() },
                 tint = palette.digitKey, isDark = palette.dark, shape = shape, textColor = palette.digitText,
-                modifier = key(), fontSize = 31.sp, label = ".",
+                modifier = key(), fontSize = digitFont, label = ".",
             )
             CalcKey(
                 onClick = { state.pressEquals() },
                 tint = palette.operatorKey, isDark = palette.dark, shape = shape, textColor = palette.operatorText,
-                modifier = key(), fontSize = 32.sp, label = "=",
+                modifier = key(), fontSize = opFont, label = "=",
             )
         }
     }
