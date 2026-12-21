@@ -37,6 +37,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -333,7 +334,7 @@ private fun NumberDisplay(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.End,
-            style = TextStyle(fontFeatureSettings = "tnum"),
+            style = TextStyle(fontFeatureSettings = "tnum", platformStyle = PlatformTextStyle(includeFontPadding = false)),
             modifier = Modifier.fillMaxWidth().pointerInput(main) {
                 detectTapGestures(onLongPress = {
                     clipboard.setText(AnnotatedString(main))
@@ -407,7 +408,7 @@ private fun ConvertDisplay(
                     lineHeight = (valueSize.value * 1.08f).sp,
                     fontWeight = FontWeight.Light,
                     maxLines = 1,
-                    style = TextStyle(fontFeatureSettings = "tnum"),
+                    style = TextStyle(fontFeatureSettings = "tnum", platformStyle = PlatformTextStyle(includeFontPadding = false)),
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(state.convertFrom.unit.id, color = palette.primaryText, fontSize = unitSize, fontWeight = FontWeight.Medium)
@@ -427,7 +428,7 @@ private fun ConvertDisplay(
                     lineHeight = (valueSize.value * 1.08f).sp,
                     fontWeight = FontWeight.Light,
                     maxLines = 1,
-                    style = TextStyle(fontFeatureSettings = "tnum"),
+                    style = TextStyle(fontFeatureSettings = "tnum", platformStyle = PlatformTextStyle(includeFontPadding = false)),
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(state.convertTo.unit.id, color = palette.secondaryText, fontSize = unitSize, fontWeight = FontWeight.Medium)

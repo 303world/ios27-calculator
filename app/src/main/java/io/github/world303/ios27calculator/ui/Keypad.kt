@@ -249,9 +249,10 @@ fun ScientificKeypad(
 
 private fun sciFontSize(text: String, size: Dp): TextUnit {
     val plain = text.replace(Regex("\\^\\{[^}]*\\}|_\\{[^}]*\\}"), "")
-    val base = if (size < 44.dp) 15f else 17f
+    // Scale glyphs with the key so shrunken (short-window / landscape) keypads never wrap.
+    val base = (size.value * 0.36f).coerceIn(9.0f, 17.5f)
     return when {
-        plain.length >= 6 -> (base - 1.5f).sp
+        plain.length >= 6 -> (base - 1.5f).coerceAtLeast(8.0f).sp
         plain.length >= 4 -> (base - 0.5f).sp
         else -> base.sp
     }
