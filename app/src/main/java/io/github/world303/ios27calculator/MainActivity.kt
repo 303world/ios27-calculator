@@ -2,11 +2,8 @@ package io.github.world303.ios27calculator
 
 import android.content.Intent
 import android.content.pm.ActivityInfo
-import android.database.ContentObserver
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
-import android.provider.Settings
+import android.view.Display
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -31,20 +28,11 @@ class MainActivity : ComponentActivity() {
     private lateinit var store: AppStore
     private lateinit var calcState: CalculatorState
     private val router = AppRouter()
-    private var rotationObserver: ContentObserver? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         applyRotationPolicy()
-        rotationObserver = object : ContentObserver(Handler(Looper.getMainLooper())) {
-            override fun onChange(selfChange: Boolean) = applyRotationPolicy()
-        }.also {
-            contentResolver.registerContentObserver(
-                Settings.System.getUriFor(Settings.System.ACCELEROMETER_ROTATION), false, it)
-            contentResolver.registerContentObserver(
-                Settings.System.getUriFor(Settings.System.USER_ROTATION), false, it)
-        }
 
         store = AppStore(applicationContext)
         store.loadCurrencyCache()
@@ -71,23 +59,21 @@ class MainActivity : ComponentActivity() {
         applyRotationPolicy()
     }
 
-    override fun onDestroy() {
-        rotationObserver?.let { contentResolver.unregisterContentObserver(it) }
-        rotationObserver = null
-        super.onDestroy()
-    }
-
     /**
-     * Like the iPhone Calculator, the app follows the system rotation lock: with rotation
-     * lock on it stays at the locked orientation (normally portrait); with rotation lock off
-     * it rotates freely with the sensors.
+     * Follow the system rotation policy exactly like any other app:
+     * - main display: leave the orientation to Android (UNSPECIFIED). With the system rotation
+     *   lock on, the activity stays at the locked orientation (normally portrait) even when the
+     *   phone is held sideways at launch; with the lock off it rotates freely with the sensors.
+     * - secondary / virtual displays: keep the display's current orientation, because the
+     *   system default rotates those displays by 90 degrees.
      */
     private fun applyRotationPolicy() {
-        val locked = Settings.System.getInt(contentResolver, Settings.System.ACCELEROMETER_ROTATION, 1) == 0
-        // LOCKED keeps whatever orientation the screen already has (portrait on a phone held
-        // upright); it must not be PORTRAIT, which is relative to the display's natural
-        // orientation and rotates virtual/secondary displays by 90 degrees.
-        val target = if (locked) ActivityInfo.SCREEN_ORIENTATION_LOCKED else ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR
+        val displayId = display?.displayId ?: Display.DEFAULT_DISPLAY
+        val target = if (displayId == Display.DEFAULT_DISPLAY) {
+            ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+        } else {
+            ActivityInfo.SCREEN_ORIENTATION_LOCKED
+        }
         if (requestedOrientation != target) requestedOrientation = target
     }
 

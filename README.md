@@ -84,6 +84,10 @@ CI 在 GitHub Actions 上免费构建（`.github/workflows/build.yml`）：`test
 
 仓库里的 `keystore/ci.p12` 是公开的 CI 调试签名（口令 `budgetmeow`），仅用于让 CI 产物可覆盖安装。正式发布请换成你自己的密钥。
 
+## v1.3.7 更新要点（2026-12-22）
+
+- **修复方向锁定**：之前开启系统「方向锁定」时，我们在代码里设 `SCREEN_ORIENTATION_LOCKED`（锁定「当前」方向）——如果打开 App 时手机横着拿，Android 会把「当前方向」算成横屏，结果锁成了横屏。现在和普通 App 一样把方向交给系统（manifest 去掉 `fullSensor`，主屏 `UNSPECIFIED`）：**方向锁定开启 → 跟着系统锁定方向（竖屏）**，锁定关闭 → 随重力感应旋转。虚拟/副屏仍用 `LOCKED` 保持该屏当前方向（否则会被系统默认旋转 90°）。
+
 ## v1.3.6 更新要点（2026-12-21）
 
 - **小窗下科学键文字偏下**：科学键/胶囊键的 Text 没有显式 lineHeight，字号缩小后仍沿用 Material 默认的 24sp 行高，字形落在行框偏下的位置。现在所有键帽文字统一 `lineHeight = fontSize × 1.1`、`includeFontPadding = false`，在矮胶囊里也垂直居中（竖屏科学键 + 横屏胶囊键都改了）。
