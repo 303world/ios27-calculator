@@ -84,6 +84,15 @@ CI 在 GitHub Actions 上免费构建（`.github/workflows/build.yml`）：`test
 
 仓库里的 `keystore/ci.p12` 是公开的 CI 调试签名（口令 `budgetmeow`），仅用于让 CI 产物可覆盖安装。正式发布请换成你自己的密钥。
 
+## v1.3.8 更新要点（2026-12-22）
+
+- **控制中心磁贴图标**：换成主人提供的计算器图标素材（600×600 白色透明底 PNG → `res/drawable-nodpi/ic_tile_calc.png`，替换旧矢量）。
+- **逆向系统自带小米计算器（com.miui.calculator）**：
+  - 引擎在 `com.miui.calculator.cal.engine`：`CalculatorExpr`（Token/Operator 词法语法分析）、`Evaluator`（同步/异步求值、TypingState 等状态机）、`BoundedRational` = BigInteger 分子/分母的精确有理数、`UnifiedReal` = `BoundedRational` + `com.hp.creals.CR`（Hans Boehm 构造性实数，任意精度）处理无理数；`NumberFormatUtils` 用 DecimalFormat：最多 15 位整数、`#,###` 分组。
+  - 结论：小米计算器走**精确有理数 + 高精度实数**路线，完全避免二进制浮点误差；我们的复刻按 iPhone 官方行为仍是 double + 最多 10 位小数四舍五入显示（iPhone 本身也用双精度），小数显示已能消除 `0.1+0.2`、`4.35×100`、`0.29×100`、`1÷3×3`、`sin(30)` 等伪影。
+  - 据此新增 `precisionEdgeCases` 回归单测（0.1+0.2=0.3、4.35×100=435、1÷3=0.3333333333、1÷3×3=1、√2=1.4142135624、25!=1.551121004E+25、tan(90)°、1÷0/0÷0/171! 报错），CI 每次构建都会跑。
+- **光标编辑**：查证 Apple 手册与 iOS 26 资料，iPhone 计算器**不支持**在表达式中间点选光标/插入数字（只能 ⌫ 逐位删、C 删当前数、AC 或长按清除表达式），按「不凭空造功能」原则未添加。
+
 ## v1.3.7 更新要点（2026-12-22）
 
 - **修复方向锁定**：之前开启系统「方向锁定」时，我们在代码里设 `SCREEN_ORIENTATION_LOCKED`（锁定「当前」方向）——如果打开 App 时手机横着拿，Android 会把「当前方向」算成横屏，结果锁成了横屏。现在和普通 App 一样把方向交给系统（manifest 去掉 `fullSensor`，主屏 `UNSPECIFIED`）：**方向锁定开启 → 跟着系统锁定方向（竖屏）**，锁定关闭 → 随重力感应旋转。虚拟/副屏仍用 `LOCKED` 保持该屏当前方向（否则会被系统默认旋转 90°）。

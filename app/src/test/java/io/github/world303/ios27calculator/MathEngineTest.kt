@@ -152,6 +152,31 @@ class MathEngineTest {
     }
 
     @Test
+    fun precisionEdgeCases() {
+        // Regression guard after auditing the MIUI Calculator engine (exact rationals/reals):
+        // our iPhone-style double engine must not expose binary floating-point artifacts.
+        fun fmt(expr: String, deg: Boolean = false) = Fmt.formatPlain(eval(expr, deg = deg).number)
+        assertEquals("0.3", fmt("0.1+0.2"))
+        assertEquals("435", fmt("4.35×100"))
+        assertEquals("100.5", fmt("1.005×100"))
+        assertEquals("29", fmt("0.29×100"))
+        assertEquals("1.21", fmt("1.1×1.1"))
+        assertEquals("0.02", fmt("0.1×0.2"))
+        assertEquals("0.3333333333", fmt("1÷3"))
+        assertEquals("0.6666666667", fmt("2÷3"))
+        assertEquals("1", fmt("1÷3×3"))
+        assertEquals("1.4142135624", fmt("√2"))
+        assertEquals("1.551121004E+25", fmt("25!"))
+        assertEquals("1.633123935E+16", fmt("tan(90)", deg = true))
+        assertEquals("0.5", fmt("sin(30)", deg = true))
+        assertEquals("1,234,567,890", fmt("1234567.89×1000"))
+        assertEquals("1E-12", fmt("0.000001×0.000001"))
+        assertTrue(MathEngine.evaluateOrNull("1÷0") == null)
+        assertTrue(MathEngine.evaluateOrNull("0÷0") == null)
+        assertTrue(MathEngine.evaluateOrNull("171!") == null)
+    }
+
+    @Test
     fun noteUnitsAndFullWidthInput() {
         val note = NoteData(
             id = "u",
