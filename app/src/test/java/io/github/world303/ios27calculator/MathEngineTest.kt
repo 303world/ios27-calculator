@@ -165,7 +165,7 @@ class MathEngineTest {
         assertEquals("0.3333333333", fmt("1÷3"))
         assertEquals("0.6666666667", fmt("2÷3"))
         assertEquals("1", fmt("1÷3×3"))
-        assertEquals("1.4142135624", fmt("√2"))
+        assertEquals("1.4142135624", fmt("√(2)"))
         assertEquals("1.551121004E+25", fmt("25!"))
         assertEquals("1.633123935E+16", fmt("tan(90)", deg = true))
         assertEquals("0.5", fmt("sin(30)", deg = true))
