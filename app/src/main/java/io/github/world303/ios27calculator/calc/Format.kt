@@ -44,11 +44,15 @@ object Fmt {
                     i++
                     while (i < expr.length && expr[i].isDigit()) i++
                 }
-                if (i < expr.length && expr[i] == 'E') {
-                    hasExponent = true
-                    i++
-                    if (i < expr.length && (expr[i] == '-' || expr[i] == '+')) i++
-                    while (i < expr.length && expr[i].isDigit()) i++
+                if (i < expr.length && (expr[i] == 'E' || expr[i] == 'e') &&
+                    i + 1 < expr.length && (expr[i + 1].isDigit() || expr[i + 1] == '-' || expr[i + 1] == '+')) {
+                    val next = if (expr[i + 1] == '-' || expr[i + 1] == '+') i + 2 else i + 1
+                    if (next < expr.length && expr[next].isDigit()) {
+                        hasExponent = true
+                        i++
+                        if (i < expr.length && (expr[i] == '-' || expr[i] == '+')) i++
+                        while (i < expr.length && expr[i].isDigit()) i++
+                    }
                 }
                 val num = expr.substring(start, i)
                 if (hasExponent) {
@@ -76,14 +80,16 @@ object Fmt {
         val a = abs(value)
         if (a < 1e-13) return "0"
         if (a >= 1e15 || a < 1e-9) {
-            var s = String.format(Locale.US, "%.9E", value)
-            val e = s.indexOf('E')
-            var mantissa = s.substring(0, e)
-            val exp = s.substring(e)
+            // iPhone Calculator: lowercase "e", no "+" for positive exponents and no zero
+            // padding (e.g. 1.1e7, 5.6e-5, 1e10).
+            val s = String.format(Locale.US, "%.9E", value)
+            val eIdx = s.indexOf('E')
+            var mantissa = s.substring(0, eIdx)
+            val exp = s.substring(eIdx + 1).toIntOrNull() ?: 0
             if (mantissa.contains('.')) {
                 mantissa = mantissa.trimEnd('0').trimEnd('.')
             }
-            return mantissa + exp
+            return mantissa + "e" + exp
         }
         val intDigits = floor(log10(a)).toInt() + 1
         val decimals = (15 - intDigits).coerceIn(0, maxDecimals)

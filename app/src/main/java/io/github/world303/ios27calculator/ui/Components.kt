@@ -1,5 +1,6 @@
 package io.github.world303.ios27calculator.ui
 
+import android.os.SystemClock
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -16,6 +17,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
@@ -42,6 +44,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import io.github.neoruaa.glasmio.glass.GlassEmphasis
 import io.github.neoruaa.glasmio.glass.GlassSurface
 import io.github.neoruaa.glasmio.glass.NavigationGlassMaterial
@@ -198,6 +202,8 @@ fun CalculatorGlyph(
  */
 class KeyPressHost {
     var pressed by mutableStateOf<Any?>(null)
+    /** Timestamp of the press that set [pressed]; guards delayed clears against a re-press. */
+    var since: Long = 0L
 }
 
 val LocalKeyPressHost = staticCompositionLocalOf<KeyPressHost?> { null }
@@ -219,6 +225,7 @@ fun CalcKey(
 ) {
     val pressHost = LocalKeyPressHost.current
     val pressToken = remember { Any() }
+    val scope = rememberCoroutineScope()
     val isPressed = pressHost != null && pressHost.pressed === pressToken
     val pressModifier = if (pressHost != null) {
         Modifier
@@ -226,6 +233,8 @@ fun CalcKey(
             .pointerInput(pressHost, pressToken) {
                 awaitEachGesture {
                     awaitFirstDown(requireUnconsumed = false)
+                    val started = SystemClock.uptimeMillis()
+                    pressHost.since = started
                     pressHost.pressed = pressToken
                     try {
                         while (true) {
@@ -233,7 +242,14 @@ fun CalcKey(
                             if (event.changes.none { it.pressed }) break
                         }
                     } finally {
-                        if (pressHost.pressed === pressToken) pressHost.pressed = null
+                        // Keep the key on top until the release spring has settled (the jelly
+                        // shrink would otherwise snap under its neighbours the moment you lift).
+                        scope.launch {
+                            delay(450)
+                            if (pressHost.pressed === pressToken && pressHost.since == started) {
+                                pressHost.pressed = null
+                            }
+                        }
                     }
                 }
             }
