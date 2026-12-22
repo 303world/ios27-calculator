@@ -162,6 +162,7 @@ fun NoteEditorScreen(
     var selectedGraphId by remember(noteId) { mutableStateOf<String?>(null) }
     var handwritingOpen by remember { mutableStateOf(false) }
     var deleteConfirm by remember { mutableStateOf(false) }
+    var errorDetail by remember { mutableStateOf<String?>(null) }
     var moreMenu by remember { mutableStateOf(false) }
     var modeMenu by remember { mutableStateOf(false) }
     val focusManager = LocalFocusManager.current
@@ -486,8 +487,13 @@ fun NoteEditorScreen(
                                 Box(
                                     Modifier.fillMaxWidth().pointerInput(line.id) {
                                         detectTapGestures(onTap = {
-                                            selectedGraphId = null
-                                            activeLineId = line.id
+                                            // Apple: "Tap any dotted red lines to see details about the error."
+                                            if (showError) {
+                                                errorDetail = noteErrorDetail(lineEval.error)
+                                            } else {
+                                                selectedGraphId = null
+                                                activeLineId = line.id
+                                            }
                                         })
                                     }
                                 ) {
@@ -736,6 +742,18 @@ fun NoteEditorScreen(
         )
     }
 
+    errorDetail?.let { detail ->
+        GlasmioAlertDialog(
+            visible = true,
+            onDismissRequest = { errorDetail = null },
+            title = stringResource(R.string.error),
+            message = detail,
+            buttons = listOf(
+                GlasmioAlertButtonSpec(stringResource(R.string.ok), { errorDetail = null }),
+            ),
+        )
+    }
+
     if (deleteConfirm) {
         GlasmioAlertDialog(
             visible = true,
@@ -800,3 +818,27 @@ private fun Modifier.dottedUnderline(show: Boolean): Modifier =
             )
         }
     )
+
+
+/** Friendly explanation for a red-dotted Math Notes line (Apple shows details when tapped). */
+private fun noteErrorDetail(raw: String?): String {
+    val r = raw ?: ""
+    val zh = java.util.Locale.getDefault().language == "zh"
+    return when {
+        r.contains("Divide by zero", ignoreCase = true) ->
+            if (zh) "无法计算：不能除以零。" else "Can't divide by zero."
+        r.contains("not finite", ignoreCase = true) ->
+            if (zh) "无法计算：结果无效。" else "Invalid result."
+        r.contains("Factorial", ignoreCase = true) ->
+            if (zh) "阶乘无定义（需要 0–170 的整数）。" else "Factorial is undefined."
+        r.contains("Even root", ignoreCase = true) ->
+            if (zh) "负数不能开偶次方根。" else "Even root of a negative number."
+        r.contains("Undefined variable", ignoreCase = true) ->
+            if (zh) "这是一个未定义的变量。" else "This variable isn't defined."
+        r.contains("Incompatible units", ignoreCase = true) || r.contains("No unit", ignoreCase = true) ||
+            r.contains("Cannot convert", ignoreCase = true) ->
+            if (zh) "单位不匹配，无法换算。" else "Incompatible units."
+        else ->
+            if (zh) "无法识别的数学表达式。" else "Unrecognized math expression."
+    }
+}

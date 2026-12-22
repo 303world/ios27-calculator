@@ -296,7 +296,7 @@ private fun CalculatorTopBar(
     onOpenHistory: () -> Unit,
     onOpenNotes: () -> Unit,
 ) {
-    val button = if (compact) 38.dp else 44.dp
+    val button = if (compact) 36.dp else 42.dp
     Row(
         Modifier
             .fillMaxWidth()
@@ -345,7 +345,7 @@ private fun PortraitContent(
                             contentAlignment = Alignment.BottomEnd,
                         ) {
                             // Short windows must never clip the result: size the digits from the slot height.
-                            val base = (maxHeight.value * 0.60f).coerceIn(16f, 72f)
+                            val base = (maxHeight.value * 0.60f).coerceIn(16f, 62f)
                             NumberDisplay(state, palette, base = base)
                         }
                         Box(
@@ -365,7 +365,7 @@ private fun PortraitContent(
                     Modifier.fillMaxWidth().weight(1f).padding(top = 6.dp),
                     contentAlignment = Alignment.BottomEnd,
                 ) {
-                    val base = (maxHeight.value * 0.56f).coerceIn(15f, 58f)
+                    val base = (maxHeight.value * 0.56f).coerceIn(15f, 47f)
                     NumberDisplay(state, palette, base = base)
                 }
                 ScientificKeypad(
@@ -381,7 +381,7 @@ private fun PortraitContent(
                     // Two value rows share this slot: give each row an explicit height and pick
                     // the font from it, so the display can never spill into the keypad.
                     val rowH = ((maxHeight.value - 10f) / 2f).coerceAtLeast(18f)
-                    val valueSp = ((rowH - 7f) / 1.45f).coerceIn(13f, 38f)
+                    val valueSp = ((rowH - 7f) / 1.60f).coerceIn(13f, 35f)
                     ConvertDisplay(state, palette, onPickFrom, onPickTo, valueSp = valueSp, rowHeight = rowH.dp)
                 }
                 ScientificKeypad(
@@ -450,7 +450,7 @@ private fun LandscapeBasic(
                     Modifier.align(Alignment.BottomEnd).fillMaxWidth().padding(horizontal = 18.dp),
                     contentAlignment = Alignment.BottomEnd,
                 ) {
-                    val base = (maxHeight.value * 0.62f).coerceIn(24f, 56f)
+                    val base = (maxHeight.value * 0.62f).coerceIn(24f, 48f)
                     NumberDisplay(state, palette, base = base)
                 }
             }
@@ -486,14 +486,14 @@ private fun LandscapeWide(
                     Modifier.weight(1f).fillMaxHeight().padding(horizontal = 6.dp),
                     contentAlignment = Alignment.CenterEnd,
                 ) {
-                    ConvertDisplay(state, palette, onPickFrom, onPickTo, compact = true, valueSp = 24f)
+                    ConvertDisplay(state, palette, onPickFrom, onPickTo, compact = true, valueSp = 22f)
                 }
             } else {
                 BoxWithConstraints(
                     Modifier.weight(1f).fillMaxHeight().padding(horizontal = 10.dp),
                     contentAlignment = Alignment.CenterEnd,
                 ) {
-                    val base = (maxHeight.value * 0.60f).coerceIn(16f, 52f)
+                    val base = (maxHeight.value * 0.60f).coerceIn(16f, 45f)
                     NumberDisplay(state, palette, base = base)
                 }
             }
@@ -550,7 +550,7 @@ private fun NumberDisplay(
             return size.sp
         }
         val mainSize = fitted(shownMain, base, 11f, FontWeight.Normal)
-        val subStart = (base * 0.34f).coerceIn(15f, 24f)
+        val subStart = (base * 0.40f).coerceIn(15f, 24f)
         val subSize = fitted(sub, subStart, 9f, FontWeight.Normal)
         Column(
             Modifier.fillMaxWidth(),
@@ -614,7 +614,7 @@ private fun ConvertDisplay(
     val longest = maxOf(fromText.length, toText.length)
     val fitted = if (longest > 10) valueSp * (10f / longest).coerceIn(0.55f, 1f) else valueSp
     val valueSize: TextUnit = fitted.sp
-    val unitSize: TextUnit = (fitted * 0.45f).coerceAtLeast(11f).sp
+    val unitSize: TextUnit = (fitted * 0.38f).coerceAtLeast(10f).sp
     val swapSize: Dp = (fitted * 1.05f).coerceIn(24f, 40f).dp
     val swapIcon: Dp = (fitted * 0.58f).coerceIn(14f, 22f).dp
     val vPad: Dp = if (compact) 1.dp else 3.dp
