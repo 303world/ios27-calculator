@@ -9,6 +9,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -485,16 +487,29 @@ fun NoteEditorScreen(
                             val showError = lineEval.error != null && line.text.any { it.isDigit() || it == '=' }
                             Column(Modifier.fillMaxWidth().padding(vertical = 2.dp).bringIntoViewRequester(bringIntoView)) {
                                 Box(
-                                    Modifier.fillMaxWidth().pointerInput(line.id) {
-                                        detectTapGestures(onTap = {
+                                    Modifier.fillMaxWidth().pointerInput(line.id, showError) {
+                                        if (showError) {
                                             // Apple: "Tap any dotted red lines to see details about the error."
-                                            if (showError) {
-                                                errorDetail = noteErrorDetail(lineEval.error)
-                                            } else {
+                                            // The text field consumes normal taps, so watch the raw gesture
+                                            // (requireUnconsumed = false) and treat down+up without slop as a tap.
+                                            awaitEachGesture {
+                                                val down = awaitFirstDown(requireUnconsumed = false)
+                                                var moved = false
+                                                var released = false
+                                                while (!released) {
+                                                    val event = awaitPointerEvent()
+                                                    val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                                                    if ((change.position - down.position).getDistance() > viewConfiguration.touchSlop) moved = true
+                                                    if (!change.pressed) released = true
+                                                }
+                                                if (!moved && released) errorDetail = noteErrorDetail(lineEval.error)
+                                            }
+                                        } else {
+                                            detectTapGestures(onTap = {
                                                 selectedGraphId = null
                                                 activeLineId = line.id
-                                            }
-                                        })
+                                            })
+                                        }
                                     }
                                 ) {
                                     BasicTextField(
