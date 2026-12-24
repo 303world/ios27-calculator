@@ -17,6 +17,9 @@ interface CalcPersistence {
     val settings: SettingsData
     fun updateSettings(transform: (SettingsData) -> SettingsData)
     fun addHistory(expr: String, result: String, mode: Int)
+    /** Hidden "easter egg" formulas; default empty so tests/fakes don't need to implement it. */
+    val easterEggs: List<io.github.world303.ios27calculator.data.EasterEggEntry>
+        get() = emptyList()
 }
 
 data class LastOp(val op: Char, val operand: Double, val percent: Boolean)
