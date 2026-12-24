@@ -193,7 +193,7 @@ private fun MathNotesIcon(tint: Color) {
         val w = size.width
         val h = size.height
         val sw = w * 0.075f
-        fun p(u: Float, v: Float) = Offset(u * w, v * h)
+        fun p(u: Float, v: Float) = Offset(u / 100f * w, v / 100f * h)
         fun line(u1: Float, v1: Float, u2: Float, v2: Float) =
             drawLine(tint, p(u1, v1), p(u2, v2), strokeWidth = sw, cap = StrokeCap.Round)
         // small "y" (top-left)
@@ -206,9 +206,9 @@ private fun MathNotesIcon(tint: Color) {
         line(0f, 52f, 98f, 52f)
         // sweeping curve from top-right down to bottom-left
         val arc = Path()
-        arc.moveTo(97f * w, 16f * h)
-        arc.cubicTo(78f * w, 20f * h, 62f * w, 36f * h, 45f * w, 58f * h)
-        arc.cubicTo(35f * w, 71f * h, 20f * w, 82f * h, 5f * w, 86f * h)
+        arc.moveTo(0.97f * w, 0.16f * h)
+        arc.cubicTo(0.78f * w, 0.20f * h, 0.62f * w, 0.36f * h, 0.45f * w, 0.58f * h)
+        arc.cubicTo(0.35f * w, 0.71f * h, 0.20f * w, 0.82f * h, 0.05f * w, 0.86f * h)
         drawPath(arc, tint, style = Stroke(width = sw, cap = StrokeCap.Round, join = StrokeJoin.Round))
         // small "x" (bottom-right)
         line(62f, 71f, 91f, 97f)
@@ -288,7 +288,7 @@ private fun FunctionIcon(tint: Color) {
     Text(
         text = "ƒ(x)",
         color = tint,
-        fontSize = 16.sp,
+        fontSize = 17.sp,
         fontStyle = FontStyle.Italic,
         fontWeight = FontWeight.Normal,
         maxLines = 1,
