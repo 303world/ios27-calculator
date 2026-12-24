@@ -220,11 +220,13 @@ fun ClockGlyph(modifier: Modifier = Modifier, tint: Color = Color.White) {
             center = Offset(cx, cy),
             style = Stroke(width = ring),
         )
-        val hand = s * 0.104f
+        // Hands float inside the ring (official: 86px icon, inner radius 30, hand stroke 9,
+        // vertical tip 24.5 above centre, horizontal tip 20.5 left of centre).
+        val hand = s * 0.1047f
         val path = Path()
-        path.moveTo(cx - s * 0.294f, cy)
+        path.moveTo(cx - s * 0.186f, cy)
         path.lineTo(cx, cy)
-        path.lineTo(cx, cy - s * 0.376f)
+        path.lineTo(cx, cy - s * 0.2326f)
         drawPath(
             path = path,
             color = tint,
