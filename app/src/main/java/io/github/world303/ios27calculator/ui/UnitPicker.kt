@@ -209,7 +209,15 @@ fun UnitPickerSheet(
                 }
                 Spacer(Modifier.height(8.dp))
                 HorizontalDivider(color = Color.White.copy(alpha = 0.10f))
-                LazyColumn(Modifier.fillMaxWidth().weight(1f)) {
+                val initialSelected = remember(categoryId) {
+                    if (query.isBlank()) {
+                        filtered.indexOfFirst { it.categoryId == initial?.categoryId && it.unit.id == initial?.unit?.id }
+                    } else -1
+                }
+                val listState = rememberLazyListState(
+                    initialFirstVisibleItemIndex = if (initialSelected > 0) initialSelected else 0
+                )
+                LazyColumn(state = listState, modifier = Modifier.fillMaxWidth().weight(1f)) {
                     items(filtered, key = { "${it.categoryId}:${it.unit.id}" }) { ref ->
                         val unit = ref.unit
                         val selected = initial != null && initial.categoryId == ref.categoryId && initial.unit.id == unit.id

@@ -601,7 +601,7 @@ private fun NumberDisplay(
         // under-estimates the width and long numbers overflow the screen.
         // CJK status text (错误 / 不确定) is rendered a little larger on iPhone.
         val cjkMain = shownMain.any { it.code >= 0x2E80 }
-        val mainSize = fitted(shownMain, if (cjkMain) base * 1.12f else base, 11f, FontWeight.SemiBold)
+        val mainSize = fitted(shownMain, if (cjkMain) base * 1.04f else base, 11f, FontWeight.SemiBold)
         val subStart = (base * 0.45f).coerceIn(15f, 26f)
         val subSize = fitted(sub, subStart, 9f, FontWeight.Normal)
         Column(
