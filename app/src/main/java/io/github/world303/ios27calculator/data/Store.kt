@@ -51,6 +51,14 @@ data class NoteData(
     val paper: Int = 0,
 )
 
+/** A hidden "easter egg": typing the formula in Basic mode and "=" shows the custom content. */
+@Serializable
+data class EasterEggEntry(
+    val id: String = "",
+    val formula: String = "",
+    val content: String = "",
+)
+
 @Serializable
 data class SettingsData(
     val radians: Boolean = false,
@@ -87,12 +95,41 @@ class AppStore(context: Context) : CalcPersistence {
     /** Persisted calculator input/result so reopening the app shows the last content. */
     var session by mutableStateOf(CalcSession())
         private set
+    var easterEggs by mutableStateOf<List<EasterEggEntry>>(emptyList())
+        private set
 
     init {
         loadHistory()
         loadNotes()
         loadSettings()
         loadSession()
+        loadEasterEggs()
+    }
+
+    // ---------------- Hidden easter eggs ----------------
+
+    private fun easterEggsFile() = File(filesDir, "easter_eggs.json")
+
+    private fun loadEasterEggs() {
+        runCatching {
+            val f = easterEggsFile()
+            if (f.exists()) easterEggs = json.decodeFromString<List<EasterEggEntry>>(f.readText())
+        }
+    }
+
+    private fun saveEasterEggs() {
+        runCatching { easterEggsFile().writeText(json.encodeToString(easterEggs)) }
+    }
+
+    fun addEasterEgg(formula: String, content: String) {
+        val entry = EasterEggEntry(UUID.randomUUID().toString(), formula, content)
+        easterEggs = easterEggs + entry
+        saveEasterEggs()
+    }
+
+    fun deleteEasterEgg(id: String) {
+        easterEggs = easterEggs.filterNot { it.id == id }
+        saveEasterEggs()
     }
 
     private fun loadSession() {

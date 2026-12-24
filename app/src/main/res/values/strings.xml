@@ -63,6 +63,7 @@
     <string name="radians">Rad</string>
     <string name="degrees">Deg</string>
     <string name="second">2nd</string>
+    <string name="indeterminate">Undefined</string>
     <string name="error">Error</string>
     <string name="math_notes_welcome_title">Math Notes</string>
     <string name="math_notes_welcome_body">Type or write math expressions. Include an equals sign and the result appears. Assign variables, and graph equations in 2D or 3D.</string>

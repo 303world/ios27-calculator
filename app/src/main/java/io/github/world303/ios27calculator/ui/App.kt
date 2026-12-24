@@ -39,6 +39,7 @@ sealed interface AppRoute {
     data object Calculator : AppRoute
     data object Notes : AppRoute
     data class Editor(val noteId: String) : AppRoute
+    data object EasterEgg : AppRoute
 }
 
 /** Small navigation holder so launcher shortcuts can land straight on a mode or the notes list. */
@@ -102,6 +103,7 @@ fun CalculatorApp(
             historyOpen -> historyOpen = false
             route is AppRoute.Editor -> router.route = AppRoute.Notes
             route == AppRoute.Notes -> router.route = AppRoute.Calculator
+            route == AppRoute.EasterEgg -> router.route = AppRoute.Calculator
             else -> Unit
         }
     }
@@ -143,6 +145,7 @@ fun CalculatorApp(
                                     palette = calcColors,
                                     onOpenHistory = { historyOpen = true },
                                     onOpenNotes = { router.route = AppRoute.Notes },
+                                    onOpenEasterEgg = { router.route = AppRoute.EasterEgg },
                                 )
                             }
                         }
@@ -153,6 +156,15 @@ fun CalculatorApp(
                                     palette = notesPalette,
                                     onBack = { router.route = AppRoute.Calculator },
                                     onOpenNote = { id -> router.route = AppRoute.Editor(id) },
+                                )
+                            }
+                        }
+                        AppRoute.EasterEgg -> GlasmioTheme(isDark = true, typography = typography) {
+                            Box(Modifier.fillMaxSize().background(calcColors.background)) {
+                                EasterEggScreen(
+                                    store = store,
+                                    palette = calcColors,
+                                    onBack = { router.route = AppRoute.Calculator },
                                 )
                             }
                         }
@@ -226,5 +238,6 @@ private fun ResponsiveRoot(content: @Composable () -> Unit) {
 private fun routeDepth(route: AppRoute): Int = when (route) {
     AppRoute.Calculator -> 0
     AppRoute.Notes -> 1
+    AppRoute.EasterEgg -> 1
     is AppRoute.Editor -> 2
 }

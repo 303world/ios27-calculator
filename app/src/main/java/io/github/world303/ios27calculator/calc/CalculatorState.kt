@@ -54,6 +54,12 @@ class CalculatorState(private val store: CalcPersistence, restored: CalcSession?
     var convertTo by mutableStateOf(loadUnit(store.settings.convertToId, "length", "ft"))
     /** Which convert field receives typed input: 0 = the top (from) field, 1 = the bottom (to) field. */
     var convertFocus by mutableStateOf(0)
+    /** True when Convert was entered from Basic (iPhone then shows the basic 4-column keypad). */
+    var convertFromBasic by mutableStateOf(false)
+        private set
+    /** Custom text shown instead of a numeric result when a hidden "egg" formula matched. */
+    var customResult by mutableStateOf<String?>(null)
+        private set
 
     private fun loadUnit(saved: String, defaultCat: String, defaultUnit: String): UnitRef {
         if (saved.contains('|')) {
@@ -126,8 +132,11 @@ class CalculatorState(private val store: CalcPersistence, restored: CalcSession?
 
     val mainDisplay: String
         get() {
-            if (errorText != null) return "Error"
+            if (errorText != null) {
+                return if (errorText == MathEngine.INDETERMINATE_MESSAGE) "Indeterminate" else "Error"
+            }
             if (justEvaluated) {
+                customResult?.let { return it }
                 val v = resultValue
                 return if (v != null) Fmt.formatValue(v) else "0"
             }
@@ -137,7 +146,11 @@ class CalculatorState(private val store: CalcPersistence, restored: CalcSession?
 
     val subDisplay: String
         get() {
-            if (errorText != null) return ""
+            // On an error the iPhone keeps the attempted expression above the message (0÷0 → 不确定).
+            if (errorText != null) {
+                val shown = if (expr.isNotEmpty()) expr else evaluatedExpr
+                return if (shown.isEmpty()) "" else Fmt.groupExpression(shown)
+            }
             if (!justEvaluated) return ""
             return Fmt.groupExpression(evaluatedExpr)
         }
@@ -156,6 +169,7 @@ class CalculatorState(private val store: CalcPersistence, restored: CalcSession?
 
     fun selectMode(newMode: CalcMode) {
         if (mode == newMode) return
+        if (newMode == CalcMode.Convert) convertFromBasic = (mode == CalcMode.Basic)
         mode = newMode
         if (newMode == CalcMode.Convert) convertFocus = 0
         errorText = null
@@ -239,6 +253,7 @@ class CalculatorState(private val store: CalcPersistence, restored: CalcSession?
             evaluatedExpr = ""
             expr = ""
             resultValue = null
+            customResult = null
         }
     }
 
@@ -248,6 +263,7 @@ class CalculatorState(private val store: CalcPersistence, restored: CalcSession?
             justEvaluated = false
             evaluatedExpr = ""
             resultValue = null
+            customResult = null
         }
     }
 
@@ -259,6 +275,7 @@ class CalculatorState(private val store: CalcPersistence, restored: CalcSession?
         errorText = null
         lastOp = null
         second = false
+        customResult = null
     }
 
     fun pressDigit(d: Char) {
@@ -306,6 +323,14 @@ class CalculatorState(private val store: CalcPersistence, restored: CalcSession?
 
     fun pressOperator(op: Char) {
         clearErrorIfNeeded()
+        if (customResult != null) {
+            // After a custom egg result, an operator starts a fresh expression from 0.
+            customResult = null
+            justEvaluated = false
+            evaluatedExpr = ""
+            resultValue = null
+            expr = ""
+        }
         if (justEvaluated) {
             val v = resultValue ?: EvalValue(0.0)
             expr = Fmt.resultForInsert(v.number) + op
@@ -530,6 +555,7 @@ class CalculatorState(private val store: CalcPersistence, restored: CalcSession?
             evaluatedExpr = ""
             justEvaluated = false
             resultValue = null
+            customResult = null
             return
         }
         if (expr.isEmpty()) return
@@ -580,6 +606,21 @@ class CalculatorState(private val store: CalcPersistence, restored: CalcSession?
                 return
             }
         }
+        // Hidden "easter egg": basic mode only, an exact custom formula shows its own content on "=".
+        if (mode == CalcMode.Basic) {
+            val norm = normalizeCustomFormula(expr)
+            val hit = if (norm.isEmpty()) null else store.easterEggs.firstOrNull { normalizeCustomFormula(it.formula) == norm }
+            if (hit != null) {
+                errorText = null
+                resultValue = null
+                evaluatedExpr = expr
+                customResult = hit.content
+                justEvaluated = true
+                lastOp = null
+                store.addHistory(expr, hit.content, mode.ordinal)
+                return
+            }
+        }
         val cleaned = trimForEvaluation(expr)
         if (cleaned.isEmpty()) {
             clearAll()
@@ -601,6 +642,7 @@ class CalculatorState(private val store: CalcPersistence, restored: CalcSession?
             return
         }
         errorText = null
+        customResult = null
         resultValue = EvalValue(value)
         evaluatedExpr = historyExpr
         expr = Fmt.resultForInsert(value)
@@ -632,6 +674,7 @@ class CalculatorState(private val store: CalcPersistence, restored: CalcSession?
         resultValue = null
         errorText = null
         lastOp = null
+        customResult = null
     }
 
     // ------------------------------------------------------------------
@@ -810,3 +853,14 @@ class CalculatorState(private val store: CalcPersistence, restored: CalcSession?
         return null
     }
 }
+
+
+/** Normalizes a hand-typed egg formula so "12-9", "12−9" and "1 2 - 9" compare equal. */
+fun normalizeCustomFormula(raw: String): String = raw
+    .replace(" ", "")
+    .replace("\u3000", "")
+    .replace('*', '×')
+    .replace('/', '÷')
+    .replace('-', '−')
+    .replace('＋', '+')
+    .replace('－', '−')

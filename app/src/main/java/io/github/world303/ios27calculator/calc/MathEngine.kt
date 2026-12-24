@@ -34,6 +34,7 @@ data class EvalValue(val number: Double, val unit: UnitRef? = null)
  * single-letter products like `at`), functions, factorials, percentages, and units.
  */
 object MathEngine {
+    const val INDETERMINATE_MESSAGE = "Indeterminate"
     fun evaluate(
         expression: String,
         env: Map<String, EvalValue> = emptyMap(),
@@ -454,7 +455,11 @@ object MathEngine {
         }
 
         private fun divide(a: EvalValue, b: EvalValue): EvalValue {
-            if (b.number == 0.0) throw EvalException("Divide by zero")
+            if (b.number == 0.0) {
+                // iPhone (iOS 26): 0 ÷ 0 shows "不确定" (Indeterminate), n ÷ 0 shows "错误".
+                if (a.number == 0.0 && a.unit == null && b.unit == null) throw EvalException(INDETERMINATE_MESSAGE)
+                throw EvalException("Divide by zero")
+            }
             return when {
                 a.unit == null && b.unit == null -> EvalValue(a.number / b.number)
                 a.unit != null && b.unit == null -> EvalValue(a.number / b.number, a.unit)

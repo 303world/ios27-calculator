@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -99,6 +100,7 @@ fun CalculatorScreen(
     onOpenHistory: () -> Unit,
     onOpenNotes: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenEasterEgg: () -> Unit = {},
 ) {
     var pickerFrom by remember { mutableStateOf(false) }
     var pickerTo by remember { mutableStateOf(false) }
@@ -112,6 +114,7 @@ fun CalculatorScreen(
     }
     Currency.revision.let { /* observe rate updates */ }
 
+    CompositionLocalProvider(LocalEasterEggGate provides onOpenEasterEgg) {
     BoxWithConstraints(modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars)) {
         val landscape = maxWidth > maxHeight * 1.05f
         val dense = maxHeight < 300.dp
@@ -153,12 +156,13 @@ fun CalculatorScreen(
             visible = pickerTo,
         )
     }
+    }
 }
 
 @Composable
 private fun HistoryButton(palette: CalcPalette, size: Dp, onClick: () -> Unit) {
     GlassIconCircle(onClick = onClick, size = size) {
-        SfIcon("clock", stringResource(R.string.history_title), size = size * 0.48f, tint = palette.primaryText)
+        SfIcon("clock", stringResource(R.string.history_title), size = size * 0.76f, tint = palette.primaryText)
     }
 }
 
@@ -182,27 +186,30 @@ private fun BasicOpsIcon(tint: Color) {
     }
 }
 
-/** iOS 18+ "Math Notes" menu glyph: axes with a hyperbola and x/y labels. */
+/** iOS 26 "Math Notes" menu glyph: a scribbled note — y, crossed strokes, arc and x. */
 @Composable
 private fun MathNotesIcon(tint: Color) {
     Canvas(Modifier.size(20.dp)) {
         val u = size.minDimension / 20f
-        // axes
-        drawLine(tint, Offset(10.2f * u, 3.2f * u), Offset(10.2f * u, 16.8f * u), strokeWidth = 1.25f * u, cap = StrokeCap.Round)
-        drawLine(tint, Offset(3.6f * u, 10.6f * u), Offset(16.8f * u, 10.6f * u), strokeWidth = 1.25f * u, cap = StrokeCap.Round)
-        // hyperbola branches (quadrant I and III)
+        val sw = 1.55f * u
+        fun line(x1: Float, y1: Float, x2: Float, y2: Float) =
+            drawLine(tint, Offset(x1 * u, y1 * u), Offset(x2 * u, y2 * u), strokeWidth = sw, cap = StrokeCap.Round)
+        // small "y" (top-left)
+        line(2.4f, 2.6f, 4.4f, 6.2f)
+        line(7.2f, 2.6f, 5.0f, 8.4f)
+        // horizontal bar
+        line(1.4f, 8.8f, 13.8f, 8.8f)
+        // vertical stroke
+        line(8.8f, 1.6f, 8.8f, 18.4f)
+        // sweeping arc from the top-right down to the bottom-left
         val path = Path()
-        path.moveTo(11.6f * u, 3.4f * u)
-        path.cubicTo(13.2f * u, 6.2f * u, 13.6f * u, 6.4f * u, 16.4f * u, 7.6f * u)
-        path.moveTo(8.8f * u, 16.6f * u)
-        path.cubicTo(7.2f * u, 13.8f * u, 6.8f * u, 13.6f * u, 4.0f * u, 12.4f * u)
-        drawPath(path, tint, style = Stroke(width = 1.45f * u, cap = StrokeCap.Round, join = StrokeJoin.Round))
-        // tiny "y" top-left
-        drawLine(tint, Offset(3.0f * u, 3.6f * u), Offset(4.2f * u, 5.8f * u), strokeWidth = 1.05f * u, cap = StrokeCap.Round)
-        drawLine(tint, Offset(5.4f * u, 3.6f * u), Offset(3.8f * u, 7.8f * u), strokeWidth = 1.05f * u, cap = StrokeCap.Round)
-        // tiny "x" bottom-right
-        drawLine(tint, Offset(14.4f * u, 14.4f * u), Offset(16.8f * u, 16.8f * u), strokeWidth = 1.05f * u, cap = StrokeCap.Round)
-        drawLine(tint, Offset(16.8f * u, 14.4f * u), Offset(14.4f * u, 16.8f * u), strokeWidth = 1.05f * u, cap = StrokeCap.Round)
+        path.moveTo(13.4f * u, 3.2f * u)
+        path.cubicTo(10.6f * u, 4.2f * u, 11.6f * u, 7.6f * u, 10.2f * u, 10.2f * u)
+        path.cubicTo(8.8f * u, 12.8f * u, 5.4f * u, 12.4f * u, 2.0f * u, 15.0f * u)
+        drawPath(path, tint, style = Stroke(width = sw, cap = StrokeCap.Round, join = StrokeJoin.Round))
+        // small "x" (bottom-right)
+        line(12.8f, 13.0f, 17.2f, 17.4f)
+        line(17.2f, 13.0f, 12.8f, 17.4f)
     }
 }
 
@@ -234,7 +241,7 @@ private fun ModeMenuButton(
             expandFromAnchor = Alignment.End,
             anchor = { open ->
                 GlassIconCircle(onClick = open, size = size) {
-                    CalculatorGlyph(Modifier.size(size * 0.50f), tint = palette.primaryText)
+                    CalculatorGlyph(Modifier.size(size * 0.84f), tint = palette.primaryText)
                 }
             },
         ) { backdrop, close ->
@@ -278,7 +285,7 @@ private fun FunctionIcon(tint: Color) {
     Text(
         text = "ƒ(x)",
         color = tint,
-        fontSize = 15.sp,
+        fontSize = 16.sp,
         fontStyle = FontStyle.Italic,
         fontWeight = FontWeight.Medium,
         maxLines = 1,
@@ -296,7 +303,7 @@ private fun CalculatorTopBar(
     onOpenHistory: () -> Unit,
     onOpenNotes: () -> Unit,
 ) {
-    val button = if (compact) 36.dp else 42.dp
+    val button = if (compact) 34.dp else 40.dp
     Row(
         Modifier
             .fillMaxWidth()
@@ -374,20 +381,52 @@ private fun PortraitContent(
                 )
             }
             CalcMode.Convert -> {
-                BoxWithConstraints(
-                    Modifier.fillMaxWidth().weight(1f).padding(top = 2.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    // Two value rows share this slot: give each row an explicit height and pick
-                    // the font from it, so the display can never spill into the keypad.
-                    val rowH = ((maxHeight.value - 10f) / 2f).coerceAtLeast(18f)
-                    val valueSp = ((rowH - 7f) / 1.60f).coerceIn(13f, 35f)
-                    ConvertDisplay(state, palette, onPickFrom, onPickTo, valueSp = valueSp, rowHeight = rowH.dp)
+                if (state.convertFromBasic) {
+                    // iPhone: Convert entered from Basic keeps the basic 4-column keypad.
+                    BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
+                        val gap = 7.dp
+                        val keyW = (maxWidth - 28.dp - gap * 3) / 4
+                        val minDisplay = (maxHeight.value * 0.30f).coerceIn(56f, 150f).dp
+                        val keyByHeight = (maxHeight - minDisplay - gap * 4 - 14.dp) / 5
+                        val keyHeight = minOf(keyW, keyByHeight).coerceAtLeast(20.dp)
+                        val keyWidth = if (keyByHeight < keyW) keyW else keyHeight
+                        val keypadH = keyHeight * 5 + gap * 4 + 14.dp
+                        Column(Modifier.fillMaxSize()) {
+                            BoxWithConstraints(
+                                Modifier.fillMaxWidth().weight(1f).padding(top = 2.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                val rowH = ((maxHeight.value - 10f) / 2f).coerceAtLeast(18f)
+                                val valueSp = ((rowH - 7f) / 1.60f).coerceIn(13f, 35f)
+                                ConvertDisplay(state, palette, onPickFrom, onPickTo, valueSp = valueSp, rowHeight = rowH.dp)
+                            }
+                            Box(
+                                Modifier.fillMaxWidth().height(keypadH).padding(bottom = 10.dp),
+                                contentAlignment = Alignment.BottomCenter,
+                            ) {
+                                BasicGridSized(
+                                    state, palette, keyWidth = keyWidth, keyHeight = keyHeight, gap = gap,
+                                    modifier = Modifier.padding(bottom = 4.dp),
+                                )
+                            }
+                        }
+                    }
+                } else {
+                    BoxWithConstraints(
+                        Modifier.fillMaxWidth().weight(1f).padding(top = 2.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        // Two value rows share this slot: give each row an explicit height and pick
+                        // the font from it, so the display can never spill into the keypad.
+                        val rowH = ((maxHeight.value - 10f) / 2f).coerceAtLeast(18f)
+                        val valueSp = ((rowH - 7f) / 1.60f).coerceIn(13f, 35f)
+                        ConvertDisplay(state, palette, onPickFrom, onPickTo, valueSp = valueSp, rowHeight = rowH.dp)
+                    }
+                    ScientificKeypad(
+                        state, palette,
+                        Modifier.fillMaxWidth().weight(3.35f).padding(bottom = 6.dp),
+                    )
                 }
-                ScientificKeypad(
-                    state, palette,
-                    Modifier.fillMaxWidth().weight(3.35f).padding(bottom = 6.dp),
-                )
             }
         }
     }
@@ -527,7 +566,11 @@ private fun NumberDisplay(
     val density = LocalDensity.current
     // What iPhone does: the digits shrink smoothly to fit the width instead of showing
     // an ellipsis (touch-and-hold any number in the expression, then slide).
-    val shownMain = if (main == "Error") stringResource(R.string.error) else main
+    val shownMain = when (main) {
+        "Error" -> stringResource(R.string.error)
+        "Indeterminate" -> stringResource(R.string.indeterminate)
+        else -> main
+    }
     BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 14.dp)) {
         val availPx = with(density) { maxWidth.toPx() }
         fun fitted(text: String, startSp: Float, minSp: Float, weight: FontWeight): TextUnit {
@@ -713,9 +756,10 @@ private fun ConvertRow(
                 .padding(horizontal = 3.dp, vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(unit, color = palette.secondaryText, fontSize = unitSize, fontWeight = FontWeight.Medium)
+            val unitColor = if (active) palette.primaryText.copy(alpha = 0.85f) else palette.secondaryText
+            Text(unit, color = unitColor, fontSize = unitSize, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.width(2.dp))
-            SfIcon("chevron.up.chevron.down", null, size = chevron, tint = palette.secondaryText)
+            SfIcon("chevron.up.chevron.down", null, size = chevron, tint = unitColor)
         }
     }
 }

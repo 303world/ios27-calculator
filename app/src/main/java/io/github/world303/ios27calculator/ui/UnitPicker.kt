@@ -17,6 +17,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
@@ -33,6 +35,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.neoruaa.glasmio.icons.SfIcon
 import io.github.neoruaa.glasmio.ui.GlasmioBottomSheet
 import io.github.neoruaa.glasmio.ui.GlasmioTextField
 import io.github.neoruaa.glasmio.ui.LocalGlasmioSheetContentPadding
@@ -82,12 +85,35 @@ fun UnitPickerSheet(
         title = stringResource(R.string.unit_title),
         visible = visible,
     ) {
+        val accent = Color(0xFFFF9F0A)
         Column(
             Modifier
                 .fillMaxWidth()
                 .padding(top = sheetPadding.calculateTopPadding())
                 .weight(1f)
         ) {
+            // Header: centered title + orange round checkmark (official unit picker style).
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Spacer(Modifier.size(36.dp))
+                Text(
+                    text = stringResource(R.string.unit_title),
+                    color = Color.White,
+                    fontSize = 17.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.weight(1f),
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                )
+                Box(
+                    Modifier.size(36.dp).clip(CircleShape).background(accent).clickable { onDismiss() },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    SfIcon("checkmark", null, size = 19.dp, tint = Color.White)
+                }
+            }
+            Spacer(Modifier.height(6.dp))
             Box(Modifier.padding(horizontal = 16.dp)) {
                 GlasmioTextField(
                     value = query,
@@ -103,14 +129,14 @@ fun UnitPickerSheet(
                 state = chipState,
                 modifier = Modifier.fillMaxWidth(),
                 contentPadding = PaddingValues(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 items(categories, key = { it.id }) { cat ->
                     val selected = cat.id == categoryId && query.isBlank()
                     Box(
                         Modifier
                             .clip(RoundedCornerShape(50))
-                            .background(if (selected) Color.White.copy(alpha = 0.24f) else Color.White.copy(alpha = 0.08f))
+                            .background(if (selected) accent else Color.Transparent)
                             .clickable {
                                 query = ""
                                 categoryId = cat.id
@@ -119,9 +145,9 @@ fun UnitPickerSheet(
                     ) {
                         Text(
                             text = cat.name(zh),
-                            color = Color.White,
+                            color = if (selected) Color.White else accent,
                             fontSize = 15.sp,
-                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
                             maxLines = 1,
                         )
                     }
@@ -151,23 +177,34 @@ fun UnitPickerSheet(
             ) {
                 items(filtered, key = { "${it.categoryId}:${it.unit.id}" }) { ref ->
                     val unit = ref.unit
+                    val selected = initial != null && initial.categoryId == ref.categoryId && initial.unit.id == unit.id
                     Row(
                         Modifier
                             .fillMaxWidth()
                             .clickable { onPick(ref) }
-                            .padding(horizontal = 20.dp, vertical = 13.dp),
+                            .padding(start = 12.dp, end = 20.dp, top = 12.dp, bottom = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Column(Modifier.weight(1f)) {
-                            Text(unit.name(zh), color = Color.White, fontSize = 17.sp)
-                            if (unit.currency) {
-                                Text(unit.id, color = Color.White.copy(alpha = 0.5f), fontSize = 13.sp)
-                            }
+                        Box(Modifier.width(30.dp), contentAlignment = Alignment.CenterStart) {
+                            if (selected) SfIcon("checkmark", null, size = 18.dp, tint = accent)
                         }
-                        Text(unit.id, color = Color.White.copy(alpha = 0.6f), fontSize = 16.sp)
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                unit.name(zh),
+                                color = if (selected) accent else Color.White,
+                                fontSize = 19.sp,
+                                fontWeight = FontWeight.Medium,
+                            )
+                            Spacer(Modifier.height(1.dp))
+                            Text(
+                                unit.id,
+                                color = if (selected) accent.copy(alpha = 0.85f) else Color.White.copy(alpha = 0.5f),
+                                fontSize = 14.sp,
+                            )
+                        }
                     }
                     HorizontalDivider(
-                        Modifier.padding(start = 20.dp),
+                        Modifier.padding(start = 42.dp, end = 20.dp),
                         color = Color.White.copy(alpha = 0.08f),
                     )
                 }

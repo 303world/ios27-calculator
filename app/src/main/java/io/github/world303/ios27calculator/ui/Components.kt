@@ -22,6 +22,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.graphicsLayer
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -160,38 +163,53 @@ fun CalculatorGlyph(
     tint: Color = Color.White,
     stroke: Dp = 1.7.dp,
 ) {
-    Canvas(modifier) {
-        val w = this.size.width
-        val h = this.size.height
-        val sx = w / 24f
-        val sy = h / 24f
-        val corner = CornerRadius(4.5f * sx, 4.5f * sy)
-        val bodyTopLeft = Offset(4.5f * sx, 2.5f * sy)
-        val bodySize = Size(15f * sx, 19f * sy)
-        val sw = stroke.toPx()
+    // iOS 26 top-right button: a mostly white *filled* calculator, with the display and a
+    // 3x3 key grid punched out (transparent) so the glass shows through.
+    Canvas(modifier.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
+        val sx = size.width / 24f
+        val sy = size.height / 24f
         drawRoundRect(
             color = tint,
-            topLeft = bodyTopLeft,
-            size = bodySize,
-            cornerRadius = corner,
-            style = Stroke(width = sw),
+            topLeft = Offset(5.1f * sx, 2.2f * sy),
+            size = Size(13.8f * sx, 19.6f * sy),
+            cornerRadius = CornerRadius(3.1f * sx, 3.1f * sy),
         )
-        // display
         drawRoundRect(
-            color = tint,
-            topLeft = Offset(7.2f * sx, 5.4f * sy),
-            size = Size(9.6f * sx, 3.3f * sy),
+            color = Color.Black,
+            topLeft = Offset(7.3f * sx, 4.5f * sy),
+            size = Size(9.4f * sx, 4.1f * sy),
             cornerRadius = CornerRadius(1.2f * sx, 1.2f * sy),
+            blendMode = BlendMode.Clear,
         )
-        // 2 x 3 keys
-        val r = 1.25f * sx
-        val xs = listOf(8.5f, 12f, 15.5f)
-        val ys = listOf(11.6f, 15.0f, 18.2f)
+        val r = 1.12f * sx
+        val xs = listOf(8.55f, 12f, 15.45f)
+        val ys = listOf(11.35f, 14.45f, 17.55f)
         for (y in ys) for (x in xs) {
-            drawCircle(color = tint, radius = r, center = Offset(x * sx, y * sy))
+            drawCircle(color = Color.Black, radius = r, center = Offset(x * sx, y * sy), blendMode = BlendMode.Clear)
         }
     }
 }
+
+/** Drawn "plus over forwardslash minus" glyph (Apple's SF Symbol plus.forwardslash.minus). */
+@Composable
+fun PlusMinusGlyph(modifier: Modifier = Modifier, tint: Color = Color.White, size: Dp = 28.dp) {
+    Canvas(modifier.size(width = size * 1.03f, height = size)) {
+        val w = this.size.width
+        val h = this.size.height
+        val sw = w * 0.095f
+        fun p(x: Float, y: Float) = Offset(x * w, y * h)
+        // long diagonal slash: bottom-left to top-right
+        drawLine(tint, p(0.155f, 0.99f), p(0.845f, 0.01f), strokeWidth = sw, cap = StrokeCap.Round)
+        // plus (top-left)
+        drawLine(tint, p(0.02f, 0.255f), p(0.36f, 0.255f), strokeWidth = sw, cap = StrokeCap.Round)
+        drawLine(tint, p(0.19f, 0.08f), p(0.19f, 0.43f), strokeWidth = sw, cap = StrokeCap.Round)
+        // minus (bottom-right)
+        drawLine(tint, p(0.64f, 0.76f), p(0.98f, 0.76f), strokeWidth = sw, cap = StrokeCap.Round)
+    }
+}
+
+/** Gate provided by the calculator so the hidden 10-second +/- gesture can open the egg page. */
+val LocalEasterEggGate = staticCompositionLocalOf<(() -> Unit)?> { null }
 
 /** A round/capsule glass calculator key. */
 /**
@@ -217,8 +235,11 @@ fun CalcKey(
     textColor: Color,
     modifier: Modifier = Modifier,
     onLongClick: (() -> Unit)? = null,
+    /** Fired after holding the key down for [holdMillis] (used by the hidden +/− egg gesture). */
+    onHold: (() -> Unit)? = null,
+    holdMillis: Long = 10_000L,
     fontSize: TextUnit = 34.sp,
-    fontWeight: FontWeight = FontWeight.Normal,
+    fontWeight: FontWeight = FontWeight.SemiBold,
     label: String? = null,
     richLabel: AnnotatedString? = null,
     content: (@Composable () -> Unit)? = null,
@@ -226,22 +247,31 @@ fun CalcKey(
     val pressHost = LocalKeyPressHost.current
     val pressToken = remember { Any() }
     val scope = rememberCoroutineScope()
+    var holdFired by remember { mutableStateOf(false) }
     val isPressed = pressHost != null && pressHost.pressed === pressToken
     val pressModifier = if (pressHost != null) {
         Modifier
             .zIndex(if (isPressed) 1f else 0f)
-            .pointerInput(pressHost, pressToken) {
+            .pointerInput(pressHost, pressToken, onHold) {
                 awaitEachGesture {
                     awaitFirstDown(requireUnconsumed = false)
                     val started = SystemClock.uptimeMillis()
                     pressHost.since = started
                     pressHost.pressed = pressToken
+                    val holdJob = onHold?.let { action ->
+                        scope.launch {
+                            delay(holdMillis)
+                            holdFired = true
+                            action()
+                        }
+                    }
                     try {
                         while (true) {
                             val event = awaitPointerEvent()
                             if (event.changes.none { it.pressed }) break
                         }
                     } finally {
+                        holdJob?.cancel()
                         // Keep the key on top until the release spring has settled (the jelly
                         // shrink would otherwise snap under its neighbours the moment you lift).
                         scope.launch {
@@ -264,7 +294,7 @@ fun CalcKey(
         emphasis = GlassEmphasis.Regular,
         navigationSurfaceColor = tint,
         navigationSurfaceAlphaMultiplier = 1.0f,
-        onClick = onClick,
+        onClick = { if (holdFired) holdFired = false else onClick() },
         onLongClick = onLongClick,
         contentAlignment = Alignment.Center,
     ) {

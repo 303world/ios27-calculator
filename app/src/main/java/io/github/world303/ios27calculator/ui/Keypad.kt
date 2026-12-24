@@ -282,7 +282,7 @@ fun ScientificKeypad(
                                         text = mathLabel(key.text),
                                         color = if (key.active) Color.White else palette.primaryText,
                                         fontSize = keyFont,
-                                        fontWeight = if (key.active) FontWeight.SemiBold else FontWeight.Normal,
+                                        fontWeight = FontWeight.SemiBold,
                                         maxLines = 1,
                                         style = keyTextStyle(keyFont),
                                     )
@@ -324,10 +324,10 @@ fun BasicGridSized(
     // Everything scales with the key height so shrunken (convert / short-window) keypads keep text inside.
     val kh = keyHeight.value
     val funcFont = (kh * 0.46f).coerceIn(10f, 30f).sp
-    val opFont = (kh * 0.52f).coerceIn(11f, 34f).sp
-    val digitFont = (kh * 0.50f).coerceIn(11f, 33f).sp
-    val signFont = (kh * 0.38f).coerceIn(9f, 25f).sp
-    val delIcon = (kh * 0.50f).coerceIn(12f, 34f).dp
+    val opFont = (kh * 0.50f).coerceIn(11f, 33f).sp
+    val digitFont = (kh * 0.48f).coerceIn(11f, 32f).sp
+    val signIcon = (kh * 0.42f).coerceIn(10f, 34f).dp
+    val delIcon = (kh * 0.55f).coerceIn(12f, 38f).dp
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(gap), horizontalAlignment = Alignment.CenterHorizontally) {
         KeyRow(horizontalArrangement = Arrangement.spacedBy(gap)) {
@@ -379,8 +379,10 @@ fun BasicGridSized(
         KeyRow(horizontalArrangement = Arrangement.spacedBy(gap)) {
             CalcKey(
                 onClick = { state.pressToggleSign() },
+                onHold = LocalEasterEggGate.current,
                 tint = palette.digitKey, isDark = palette.dark, shape = shape, textColor = palette.digitText,
-                modifier = key(), fontSize = signFont, label = "+/−",
+                modifier = key(),
+                content = { PlusMinusGlyph(tint = palette.digitText, size = signIcon) },
             )
             CalcKey(
                 onClick = { state.pressDigit('0') },
@@ -535,13 +537,14 @@ private fun PillCalcKey(
         content = {
             when {
                 key.icon != null -> SfIcon(key.icon, null, size = (kh * 0.46f).coerceIn(12f, 30f).dp, tint = textColor)
+                key.text == "+/−" -> PlusMinusGlyph(tint = textColor, size = (kh * 0.52f).coerceIn(12f, 32f).dp)
                 key.style == PillStyle.Sci -> {
                     val fs = sciFontSize(key.text, keyH).let { (it.value * 1.12f).sp }
                     androidx.compose.material3.Text(
                         text = mathLabel(key.text),
                         color = if (key.active) Color.White else textColor,
                         fontSize = fs,
-                        fontWeight = if (key.active) FontWeight.SemiBold else FontWeight.Normal,
+                        fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
                         style = keyTextStyle(fs),
                     )
@@ -550,7 +553,7 @@ private fun PillCalcKey(
                     val fs = (kh * 0.44f).coerceIn(10f, 30f).sp
                     androidx.compose.material3.Text(
                         text = mathLabel(key.text), color = textColor,
-                        fontSize = fs, maxLines = 1, style = keyTextStyle(fs),
+                        fontSize = fs, maxLines = 1, fontWeight = FontWeight.SemiBold, style = keyTextStyle(fs),
                     )
                 }
                 key.style == PillStyle.Op -> if (key.text == "−") {
@@ -559,14 +562,14 @@ private fun PillCalcKey(
                     val fs = (kh * 0.52f).coerceIn(11f, 36f).sp
                     androidx.compose.material3.Text(
                         text = mathLabel(key.text), color = textColor,
-                        fontSize = fs, maxLines = 1, style = keyTextStyle(fs),
+                        fontSize = fs, maxLines = 1, fontWeight = FontWeight.SemiBold, style = keyTextStyle(fs),
                     )
                 }
                 else -> {
                     val fs = (kh * 0.50f).coerceIn(11f, 34f).sp
                     androidx.compose.material3.Text(
                         text = mathLabel(key.text), color = textColor,
-                        fontSize = fs, maxLines = 1, style = keyTextStyle(fs),
+                        fontSize = fs, maxLines = 1, fontWeight = FontWeight.SemiBold, style = keyTextStyle(fs),
                     )
                 }
             }
