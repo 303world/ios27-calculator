@@ -162,7 +162,7 @@ fun CalculatorScreen(
 @Composable
 private fun HistoryButton(palette: CalcPalette, size: Dp, onClick: () -> Unit) {
     GlassIconCircle(onClick = onClick, size = size) {
-        SfIcon("clock", stringResource(R.string.history_title), size = size * 0.76f, tint = palette.primaryText)
+        ClockGlyph(Modifier.size(size * 0.645f), tint = palette.primaryText)
     }
 }
 
@@ -186,30 +186,33 @@ private fun BasicOpsIcon(tint: Color) {
     }
 }
 
-/** iOS 26 "Math Notes" menu glyph: a scribbled note — y, crossed strokes, arc and x. */
+/** iOS 26 "Math Notes" menu glyph, traced from the official screenshot (scribbled math note). */
 @Composable
 private fun MathNotesIcon(tint: Color) {
     Canvas(Modifier.size(20.dp)) {
-        val u = size.minDimension / 20f
-        val sw = 1.55f * u
-        fun line(x1: Float, y1: Float, x2: Float, y2: Float) =
-            drawLine(tint, Offset(x1 * u, y1 * u), Offset(x2 * u, y2 * u), strokeWidth = sw, cap = StrokeCap.Round)
+        val w = size.width
+        val h = size.height
+        val sw = w * 0.075f
+        fun p(u: Float, v: Float) = Offset(u * w, v * h)
+        fun line(u1: Float, v1: Float, u2: Float, v2: Float) =
+            drawLine(tint, p(u1, v1), p(u2, v2), strokeWidth = sw, cap = StrokeCap.Round)
         // small "y" (top-left)
-        line(2.4f, 2.6f, 4.4f, 6.2f)
-        line(7.2f, 2.6f, 5.0f, 8.4f)
-        // horizontal bar
-        line(1.4f, 8.8f, 13.8f, 8.8f)
+        line(10f, 5f, 18f, 29f)
+        line(37f, 4f, 28f, 29f)
+        line(28f, 29f, 20f, 40f)
         // vertical stroke
-        line(8.8f, 1.6f, 8.8f, 18.4f)
-        // sweeping arc from the top-right down to the bottom-left
-        val path = Path()
-        path.moveTo(13.4f * u, 3.2f * u)
-        path.cubicTo(10.6f * u, 4.2f * u, 11.6f * u, 7.6f * u, 10.2f * u, 10.2f * u)
-        path.cubicTo(8.8f * u, 12.8f * u, 5.4f * u, 12.4f * u, 2.0f * u, 15.0f * u)
-        drawPath(path, tint, style = Stroke(width = sw, cap = StrokeCap.Round, join = StrokeJoin.Round))
+        line(52f, 0f, 52f, 99f)
+        // horizontal bar
+        line(0f, 52f, 98f, 52f)
+        // sweeping curve from top-right down to bottom-left
+        val arc = Path()
+        arc.moveTo(97f * w, 16f * h)
+        arc.cubicTo(78f * w, 20f * h, 62f * w, 36f * h, 45f * w, 58f * h)
+        arc.cubicTo(35f * w, 71f * h, 20f * w, 82f * h, 5f * w, 86f * h)
+        drawPath(arc, tint, style = Stroke(width = sw, cap = StrokeCap.Round, join = StrokeJoin.Round))
         // small "x" (bottom-right)
-        line(12.8f, 13.0f, 17.2f, 17.4f)
-        line(17.2f, 13.0f, 12.8f, 17.4f)
+        line(62f, 71f, 91f, 97f)
+        line(91f, 71f, 62f, 97f)
     }
 }
 
@@ -287,10 +290,10 @@ private fun FunctionIcon(tint: Color) {
         color = tint,
         fontSize = 16.sp,
         fontStyle = FontStyle.Italic,
-        fontWeight = FontWeight.Medium,
+        fontWeight = FontWeight.Normal,
         maxLines = 1,
         softWrap = false,
-        style = TextStyle(fontFamily = CalcFontFamily, letterSpacing = (-0.4).sp),
+        style = TextStyle(fontFamily = androidx.compose.ui.text.font.FontFamily.Serif, letterSpacing = (-0.2).sp),
         modifier = Modifier.wrapContentWidth(unbounded = true, align = Alignment.CenterHorizontally),
     )
 }
@@ -392,14 +395,15 @@ private fun PortraitContent(
                         val keyWidth = if (keyByHeight < keyW) keyW else keyHeight
                         val keypadH = keyHeight * 5 + gap * 4 + 14.dp
                         Column(Modifier.fillMaxSize()) {
-                            BoxWithConstraints(
-                                Modifier.fillMaxWidth().weight(1f).padding(top = 2.dp),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                val rowH = ((maxHeight.value - 10f) / 2f).coerceAtLeast(18f)
-                                val valueSp = ((rowH - 7f) / 1.60f).coerceIn(13f, 35f)
-                                ConvertDisplay(state, palette, onPickFrom, onPickTo, valueSp = valueSp, rowHeight = rowH.dp)
-                            }
+                            Spacer(Modifier.weight(1f))
+                            // iOS 26: two big value rows (same size class as the main display)
+                            // stacked tightly right above the keypad.
+                            ConvertDisplay(
+                                state, palette, onPickFrom, onPickTo,
+                                valueSp = (maxWidth.value * 0.148f).coerceIn(20f, 58f),
+                                rowHeight = null,
+                            )
+                            Spacer(Modifier.height(12.dp))
                             Box(
                                 Modifier.fillMaxWidth().height(keypadH).padding(bottom = 10.dp),
                                 contentAlignment = Alignment.BottomCenter,
@@ -618,7 +622,7 @@ private fun NumberDisplay(
                 color = palette.primaryText,
                 fontSize = mainSize,
                 lineHeight = (mainSize.value * 1.08f).sp,
-                fontWeight = FontWeight.Normal,
+                fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
                 softWrap = false,
                 overflow = TextOverflow.Clip,
@@ -737,7 +741,7 @@ private fun ConvertRow(
             color = if (active) palette.primaryText else palette.secondaryText,
             fontSize = valueSize,
             lineHeight = (valueSize.value * 1.08f).sp,
-            fontWeight = FontWeight.Normal,
+            fontWeight = FontWeight.SemiBold,
             maxLines = 1,
             style = TextStyle(fontFamily = CalcFontFamily, 
                 fontFeatureSettings = "tnum",
@@ -757,7 +761,7 @@ private fun ConvertRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             val unitColor = if (active) palette.primaryText.copy(alpha = 0.85f) else palette.secondaryText
-            Text(unit, color = unitColor, fontSize = unitSize, fontWeight = FontWeight.SemiBold)
+            Text(unit, color = unitColor, fontSize = unitSize, fontWeight = FontWeight.Medium)
             Spacer(Modifier.width(2.dp))
             SfIcon("chevron.up.chevron.down", null, size = chevron, tint = unitColor)
         }

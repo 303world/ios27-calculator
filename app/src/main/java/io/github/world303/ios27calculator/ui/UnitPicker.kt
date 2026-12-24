@@ -80,10 +80,71 @@ fun UnitPickerSheet(
         }
     }
 
+    val chipState = rememberLazyListState(
+        initialFirstVisibleItemIndex = categories.indexOfFirst { it.id == categoryId }.coerceAtLeast(0)
+    )
     GlasmioBottomSheet(
         onDismissRequest = onDismiss,
         title = stringResource(R.string.unit_title),
         visible = visible,
+        // Liquid-glass chrome: the title + category chips stay pinned over a blurred bar
+        // while the list scrolls underneath (official iOS 26 picker).
+        topBarBlurProgress = 1f,
+        topBar = {
+            val accent = Color(0xFFFF9F0A)
+            Column(Modifier.fillMaxWidth()) {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Spacer(Modifier.size(36.dp))
+                    Text(
+                        text = stringResource(R.string.unit_title),
+                        color = Color.White,
+                        fontSize = 17.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.weight(1f),
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    )
+                    Box(
+                        Modifier.size(36.dp).clip(CircleShape).background(accent).clickable { onDismiss() },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        SfIcon("checkmark", null, size = 19.dp, tint = Color.White)
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                LazyRow(
+                    state = chipState,
+                    modifier = Modifier.fillMaxWidth(),
+                    contentPadding = PaddingValues(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    items(categories, key = { it.id }) { cat ->
+                        val selected = cat.id == categoryId && query.isBlank()
+                        Box(
+                            Modifier
+                                .clip(RoundedCornerShape(50))
+                                .background(if (selected) accent else Color.Transparent)
+                                .clickable {
+                                    query = ""
+                                    categoryId = cat.id
+                                }
+                                .padding(horizontal = 14.dp, vertical = 8.dp),
+                        ) {
+                            Text(
+                                text = cat.name(zh),
+                                color = if (selected) Color.White else accent,
+                                fontSize = 15.sp,
+                                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                                maxLines = 1,
+                            )
+                        }
+                    }
+                }
+                Spacer(Modifier.height(4.dp))
+            }
+        },
     ) {
         val accent = Color(0xFFFF9F0A)
         Column(
@@ -92,88 +153,9 @@ fun UnitPickerSheet(
                 .padding(top = sheetPadding.calculateTopPadding())
                 .weight(1f)
         ) {
-            // Header: centered title + orange round checkmark (official unit picker style).
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Spacer(Modifier.size(36.dp))
-                Text(
-                    text = stringResource(R.string.unit_title),
-                    color = Color.White,
-                    fontSize = 17.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.weight(1f),
-                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                )
-                Box(
-                    Modifier.size(36.dp).clip(CircleShape).background(accent).clickable { onDismiss() },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    SfIcon("checkmark", null, size = 19.dp, tint = Color.White)
-                }
-            }
-            Spacer(Modifier.height(6.dp))
-            Box(Modifier.padding(horizontal = 16.dp)) {
-                GlasmioTextField(
-                    value = query,
-                    onValueChange = { query = it },
-                    placeholder = stringResource(R.string.unit_search),
-                )
-            }
-            Spacer(Modifier.height(10.dp))
-            val chipState = rememberLazyListState(
-                initialFirstVisibleItemIndex = categories.indexOfFirst { it.id == categoryId }.coerceAtLeast(0)
-            )
-            LazyRow(
-                state = chipState,
-                modifier = Modifier.fillMaxWidth(),
-                contentPadding = PaddingValues(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                items(categories, key = { it.id }) { cat ->
-                    val selected = cat.id == categoryId && query.isBlank()
-                    Box(
-                        Modifier
-                            .clip(RoundedCornerShape(50))
-                            .background(if (selected) accent else Color.Transparent)
-                            .clickable {
-                                query = ""
-                                categoryId = cat.id
-                            }
-                            .padding(horizontal = 14.dp, vertical = 8.dp),
-                    ) {
-                        Text(
-                            text = cat.name(zh),
-                            color = if (selected) Color.White else accent,
-                            fontSize = 15.sp,
-                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                            maxLines = 1,
-                        )
-                    }
-                }
-            }
-            if (query.isBlank() && categoryId == Currency.CATEGORY_ID) {
-                val updated = Currency.updatedAt
-                val label = if (updated > 0) {
-                    stringResource(
-                        R.string.currency_updated,
-                        DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(updated)),
-                    )
-                } else {
-                    stringResource(R.string.currency_offline)
-                }
-                Text(
-                    label,
-                    color = Color.White.copy(alpha = 0.55f),
-                    fontSize = 13.sp,
-                    modifier = Modifier.padding(start = 20.dp, top = 10.dp),
-                )
-            }
-            Spacer(Modifier.height(6.dp))
             LazyColumn(
-                Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(bottom = sheetPadding.calculateBottomPadding() + 16.dp),
+                Modifier.fillMaxWidth().weight(1f),
+                contentPadding = PaddingValues(top = 4.dp),
             ) {
                 items(filtered, key = { "${it.categoryId}:${it.unit.id}" }) { ref ->
                     val unit = ref.unit
@@ -208,6 +190,34 @@ fun UnitPickerSheet(
                         color = Color.White.copy(alpha = 0.08f),
                     )
                 }
+            }
+            // Bottom: exchange-rate freshness (right aligned) and the search field, per官方截图.
+            Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+                if (query.isBlank() && categoryId == Currency.CATEGORY_ID) {
+                    val updated = Currency.updatedAt
+                    val label = if (updated > 0) {
+                        stringResource(
+                            R.string.currency_updated,
+                            DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(updated)),
+                        )
+                    } else {
+                        stringResource(R.string.currency_offline)
+                    }
+                    Text(
+                        label,
+                        color = Color.White.copy(alpha = 0.55f),
+                        fontSize = 13.sp,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.End,
+                        modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
+                    )
+                }
+                GlasmioTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    placeholder = stringResource(R.string.unit_search),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Spacer(Modifier.height(sheetPadding.calculateBottomPadding().coerceAtLeast(8.dp) + 6.dp))
             }
         }
     }

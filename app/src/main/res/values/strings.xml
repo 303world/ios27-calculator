@@ -47,7 +47,7 @@
     <string name="graph_equalize">Equalize Axes</string>
     <string name="graph_center_origin">Center Origin</string>
     <string name="unit_title">Units</string>
-    <string name="unit_search">Search Units</string>
+    <string name="unit_search">Search all units</string>
     <string name="currency_updated">Rates updated %1$s</string>
     <string name="currency_offline">Offline rates</string>
     <string name="clear_history">Clear History</string>

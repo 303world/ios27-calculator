@@ -47,7 +47,7 @@
     <string name="graph_equalize">使坐标轴比例相等</string>
     <string name="graph_center_origin">居中原点</string>
     <string name="unit_title">单位</string>
-    <string name="unit_search">搜索单位</string>
+    <string name="unit_search">搜索所有单位</string>
     <string name="currency_updated">汇率更新于 %1$s</string>
     <string name="currency_offline">离线汇率</string>
     <string name="clear_history">清除历史记录</string>

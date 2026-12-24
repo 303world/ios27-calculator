@@ -165,29 +165,69 @@ fun CalculatorGlyph(
     stroke: Dp = 1.7.dp,
 ) {
     // iOS 26 top-right button: a mostly white *filled* calculator, with the display and a
-    // 3x3 key grid punched out (transparent) so the glass shows through.
+    // 3x3 key grid punched out. Geometry measured from the实机 screenshot (62 x 89 pt):
+    // corner r = 0.17 w, display 0.705 w wide at y 0.101..0.337, dots at 0.232/0.49/0.749 x
+    // and 0.473/0.651/0.828 y, dot radius 0.097 w.
     Canvas(modifier.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
         val sx = size.width / 24f
         val sy = size.height / 24f
+        val bx = 5.1f * sx
+        val by = 2.1f * sy
+        val bw = 13.8f * sx
+        val bh = 19.8f * sy
         drawRoundRect(
             color = tint,
-            topLeft = Offset(5.1f * sx, 2.2f * sy),
-            size = Size(13.8f * sx, 19.6f * sy),
-            cornerRadius = CornerRadius(3.1f * sx, 3.1f * sy),
+            topLeft = Offset(bx, by),
+            size = Size(bw, bh),
+            cornerRadius = CornerRadius(0.17f * bw, 0.17f * bw),
         )
+        // display cut-out
         drawRoundRect(
             color = Color.Black,
-            topLeft = Offset(7.3f * sx, 4.5f * sy),
-            size = Size(9.4f * sx, 4.1f * sy),
-            cornerRadius = CornerRadius(1.2f * sx, 1.2f * sy),
+            topLeft = Offset(bx + 0.1475f * bw, by + 0.101f * bh),
+            size = Size(0.705f * bw, 0.236f * bh),
+            cornerRadius = CornerRadius(0.09f * bw, 0.09f * bw),
             blendMode = BlendMode.Clear,
         )
-        val r = 1.12f * sx
-        val xs = listOf(8.55f, 12f, 15.45f)
-        val ys = listOf(11.35f, 14.45f, 17.55f)
-        for (y in ys) for (x in xs) {
-            drawCircle(color = Color.Black, radius = r, center = Offset(x * sx, y * sy), blendMode = BlendMode.Clear)
+        // 3 x 3 key dots
+        val r = 0.097f * bw
+        val xs = listOf(0.232f, 0.490f, 0.749f)
+        val ys = listOf(0.473f, 0.651f, 0.828f)
+        for (fy in ys) for (fx in xs) {
+            drawCircle(
+                color = Color.Black,
+                radius = r,
+                center = Offset(bx + fx * bw, by + fy * bh),
+                blendMode = BlendMode.Clear,
+            )
         }
+    }
+}
+
+/** iOS 26 top-left history glyph: thick ring clock with 9:00 hands (measured from实机截图). */
+@Composable
+fun ClockGlyph(modifier: Modifier = Modifier, tint: Color = Color.White) {
+    Canvas(modifier) {
+        val s = size.minDimension
+        val cx = size.width / 2f
+        val cy = size.height / 2f
+        val ring = s * 0.153f
+        drawCircle(
+            color = tint,
+            radius = (s - ring) / 2f,
+            center = Offset(cx, cy),
+            style = Stroke(width = ring),
+        )
+        val hand = s * 0.104f
+        val path = Path()
+        path.moveTo(cx - s * 0.294f, cy)
+        path.lineTo(cx, cy)
+        path.lineTo(cx, cy - s * 0.376f)
+        drawPath(
+            path = path,
+            color = tint,
+            style = Stroke(width = hand, cap = StrokeCap.Round, join = StrokeJoin.Round),
+        )
     }
 }
 
