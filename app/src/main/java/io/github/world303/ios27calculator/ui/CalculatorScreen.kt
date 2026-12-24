@@ -568,7 +568,7 @@ private fun NumberDisplay(
     // an ellipsis (touch-and-hold any number in the expression, then slide).
     val shownMain = when (main) {
         "Error" -> stringResource(R.string.error)
-        "Indeterminate" -> stringResource(R.string.indeterminate)
+        "Indeterminate" -> stringResource(R.string.result_indeterminate)
         else -> main
     }
     BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 14.dp)) {

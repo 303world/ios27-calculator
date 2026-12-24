@@ -221,7 +221,7 @@ object Units {
     )
 
     val force = UnitCategory(
-        "force", "Force", "力", listOf(
+        "force", "Force", "力度", listOf(
             u("N", "Newtons", "牛顿", 1.0, "newton", "newtons"),
             u("kN", "Kilonewtons", "千牛", 1000.0, "kilonewton", "kilonewtons"),
             u("dyn", "Dynes", "达因", 1e-5, "dyne", "dynes"),

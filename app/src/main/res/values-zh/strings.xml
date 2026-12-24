@@ -63,7 +63,7 @@
     <string name="radians">弧度</string>
     <string name="degrees">角度</string>
     <string name="second">2nd</string>
-    <string name="indeterminate">不确定</string>
+    <string name="result_indeterminate">不确定</string>
     <string name="error">错误</string>
     <string name="math_notes_welcome_title">数学笔记</string>
     <string name="math_notes_welcome_body">键入或手写数学表达式，加上等号即可得出结果。可以指定变量，也可以用二维或三维图形绘制方程。</string>
