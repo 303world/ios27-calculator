@@ -417,15 +417,19 @@ private fun PortraitContent(
                         }
                     }
                 } else {
-                    BoxWithConstraints(
-                        Modifier.fillMaxWidth().weight(1f).padding(top = 2.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        // Two value rows share this slot: give each row an explicit height and pick
-                        // the font from it, so the display can never spill into the keypad.
-                        val rowH = ((maxHeight.value - 10f) / 2f).coerceAtLeast(18f)
-                        val valueSp = ((rowH - 7f) / 1.60f).coerceIn(13f, 35f)
-                        ConvertDisplay(state, palette, onPickFrom, onPickTo, valueSp = valueSp, rowHeight = rowH.dp)
+                    // Scientific-convert: same compact two-row block, bottom-aligned right above
+                    // the keypad (matches the basic-convert layout / official screenshot).
+                    BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
+                        val widthDp = maxWidth.value
+                        Column(Modifier.fillMaxSize()) {
+                            Spacer(Modifier.weight(1f))
+                            ConvertDisplay(
+                                state, palette, onPickFrom, onPickTo,
+                                valueSp = (widthDp * 0.148f).coerceIn(20f, 58f),
+                                rowHeight = null,
+                            )
+                            Spacer(Modifier.height(10.dp))
+                        }
                     }
                     ScientificKeypad(
                         state, palette,

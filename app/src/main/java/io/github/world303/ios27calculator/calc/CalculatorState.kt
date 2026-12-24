@@ -177,6 +177,7 @@ class CalculatorState(private val store: CalcPersistence, restored: CalcSession?
         if (newMode == CalcMode.Convert) convertFocus = 0
         errorText = null
         second = false
+        if (newMode == CalcMode.Convert) foldExprForConvertInput()
         // Remember Basic/Scientific across launches; Convert is deliberately not persisted.
         if (newMode != CalcMode.Convert) {
             store.updateSettings { it.copy(lastMode = newMode.ordinal) }
@@ -281,8 +282,25 @@ class CalculatorState(private val store: CalcPersistence, restored: CalcSession?
         customResult = null
     }
 
+    /**
+     * Convert fields only hold plain numbers. If the calculator was left with a pending
+     * expression (e.g. "0÷1234"), typing digits in Convert used to append to that expression
+     * so the shown value never changed — collapse it to its numeric value first.
+     */
+    private fun foldExprForConvertInput() {
+        if (mode != CalcMode.Convert) return
+        if (expr.isEmpty() || isPlainNumber(expr)) return
+        val v = currentValue()?.number
+        expr = if (v != null && v.isFinite()) Fmt.resultForInsert(v) else ""
+        justEvaluated = false
+        evaluatedExpr = ""
+        resultValue = null
+        customResult = null
+    }
+
     fun pressDigit(d: Char) {
         clearErrorIfNeeded()
+        foldExprForConvertInput()
         beginFreshIfEvaluated()
         val token = trailingNumberToken()
         if (token != null) {
@@ -309,6 +327,7 @@ class CalculatorState(private val store: CalcPersistence, restored: CalcSession?
 
     fun pressDot() {
         clearErrorIfNeeded()
+        foldExprForConvertInput()
         beginFreshIfEvaluated()
         val token = trailingNumberToken()
         if (token != null) {
