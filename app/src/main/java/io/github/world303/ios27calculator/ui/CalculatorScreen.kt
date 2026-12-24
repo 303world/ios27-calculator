@@ -388,6 +388,7 @@ private fun PortraitContent(
                     // iPhone: Convert entered from Basic keeps the basic 4-column keypad.
                     BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
                         val gap = 7.dp
+                        val widthDp = maxWidth.value
                         val keyW = (maxWidth - 28.dp - gap * 3) / 4
                         val minDisplay = (maxHeight.value * 0.30f).coerceIn(56f, 150f).dp
                         val keyByHeight = (maxHeight - minDisplay - gap * 4 - 14.dp) / 5
@@ -400,7 +401,7 @@ private fun PortraitContent(
                             // stacked tightly right above the keypad.
                             ConvertDisplay(
                                 state, palette, onPickFrom, onPickTo,
-                                valueSp = (maxWidth.value * 0.148f).coerceIn(20f, 58f),
+                                valueSp = (widthDp * 0.148f).coerceIn(20f, 58f),
                                 rowHeight = null,
                             )
                             Spacer(Modifier.height(12.dp))
