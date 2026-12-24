@@ -667,14 +667,41 @@ private fun ConvertDisplay(
     val fromActive = state.convertFocus == 0
     val fromText = if (fromActive) typedText else convertedText
     val toText = if (fromActive) convertedText else typedText
-    val longest = maxOf(fromText.length, toText.length)
-    val fitted = if (longest > 10) valueSp * (10f / longest).coerceIn(0.55f, 1f) else valueSp
-    val valueSize: TextUnit = fitted.sp
-    val unitSize: TextUnit = (fitted * 0.40f).coerceAtLeast(10f).sp
-    val swapSize: Dp = (fitted * 1.05f).coerceIn(24f, 40f).dp
-    val swapIcon: Dp = (fitted * 0.58f).coerceIn(14f, 22f).dp
     val vPad: Dp = if (compact) 1.dp else 3.dp
     val chevron: Dp = if (compact) 9.dp else 11.dp
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        // Fit both value strings (drawn SemiBold) inside the width left after the swap glyph
+        // and the unit label, measured with the same style — long values never spill.
+        val swapPx = with(density) { ((valueSp * 1.05f).coerceIn(24f, 40f).dp + 24.dp).toPx() }
+        val unitFont = (valueSp * 0.40f).coerceAtLeast(10f).sp
+        val unitStyle = TextStyle(fontFamily = CalcFontFamily, fontWeight = FontWeight.Medium, fontSize = unitFont)
+        val unitPx = maxOf(
+            measurer.measure(AnnotatedString(state.convertFrom.unit.id), unitStyle, maxLines = 1).size.width,
+            measurer.measure(AnnotatedString(state.convertTo.unit.id), unitStyle, maxLines = 1).size.width,
+        )
+        val availPx = with(density) { maxWidth.toPx() } - swapPx - unitPx
+        fun fitValue(text: String): Float {
+            if (text.isEmpty()) return valueSp
+            val w = measurer.measure(
+                AnnotatedString(text),
+                TextStyle(
+                    fontFamily = CalcFontFamily,
+                    fontWeight = FontWeight.SemiBold,
+                    fontFeatureSettings = "tnum",
+                    fontSize = valueSp.sp,
+                ),
+                maxLines = 1,
+                softWrap = false,
+            ).size.width
+            return if (w > availPx && w > 0) (valueSp * availPx / w).coerceAtLeast(12f) else valueSp
+        }
+        val fitted = minOf(fitValue(fromText), fitValue(toText))
+        val valueSize: TextUnit = fitted.sp
+        val unitSize: TextUnit = (fitted * 0.40f).coerceAtLeast(10f).sp
+        val swapSize: Dp = (fitted * 1.05f).coerceIn(24f, 40f).dp
+        val swapIcon: Dp = (fitted * 0.58f).coerceIn(14f, 22f).dp
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -717,6 +744,7 @@ private fun ConvertDisplay(
                 onUnitClick = onPickTo,
             )
         }
+    }
     }
 }
 
