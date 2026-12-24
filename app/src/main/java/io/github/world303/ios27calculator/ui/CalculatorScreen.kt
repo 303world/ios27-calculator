@@ -597,8 +597,12 @@ private fun NumberDisplay(
             } else startSp
             return size.sp
         }
-        val mainSize = fitted(shownMain, base, 11f, FontWeight.Normal)
-        val subStart = (base * 0.42f).coerceIn(15f, 24f)
+        // Measure with the same (SemiBold) weight the text is drawn with, otherwise the fit
+        // under-estimates the width and long numbers overflow the screen.
+        // CJK status text (错误 / 不确定) is rendered a little larger on iPhone.
+        val cjkMain = shownMain.any { it.code >= 0x2E80 }
+        val mainSize = fitted(shownMain, if (cjkMain) base * 1.12f else base, 11f, FontWeight.SemiBold)
+        val subStart = (base * 0.45f).coerceIn(15f, 26f)
         val subSize = fitted(sub, subStart, 9f, FontWeight.Normal)
         Column(
             Modifier.fillMaxWidth(),
@@ -608,7 +612,7 @@ private fun NumberDisplay(
             if (sub.isNotEmpty()) {
                 Text(
                     text = sub,
-                    color = palette.secondaryText,
+                    color = if (palette.dark) Color(0xFF83838A) else palette.secondaryText,
                     fontSize = subSize,
                     maxLines = 1,
                     softWrap = false,
