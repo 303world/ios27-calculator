@@ -95,7 +95,7 @@ class AppStore(context: Context) : CalcPersistence {
     /** Persisted calculator input/result so reopening the app shows the last content. */
     var session by mutableStateOf(CalcSession())
         private set
-    var easterEggs by mutableStateOf<List<EasterEggEntry>>(emptyList())
+    override var easterEggs by mutableStateOf<List<EasterEggEntry>>(emptyList())
         private set
 
     init {
