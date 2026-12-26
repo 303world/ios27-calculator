@@ -12,6 +12,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -33,6 +34,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -59,6 +61,16 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.neoruaa.glasmio.core.LocalGlassAppearance
+import io.github.neoruaa.glasmio.glass.LocalBlurBackdrop
+import io.github.neoruaa.glasmio.glass.LocalGlassBackdrop
+import io.github.neoruaa.glasmio.glass.progressiveBlurBackdrop
+import io.github.neoruaa.glasmio.glass.scrollEdgeContentFade
+import io.github.neoruaa.glasmio.glass.render.backdrops.layerBackdrop
+import io.github.neoruaa.glasmio.glass.trackBackdropPosition
+import io.github.neoruaa.glasmio.glass.render.backdrops.rememberCanvasBackdrop
+import io.github.neoruaa.glasmio.glass.render.backdrops.rememberCombinedBackdrop
+import io.github.neoruaa.glasmio.glass.render.backdrops.rememberLayerBackdrop
 import io.github.neoruaa.glasmio.ui.GlasmioMenu
 import io.github.neoruaa.glasmio.ui.GlasmioMenuItem
 import io.github.neoruaa.glasmio.icons.SfIcon
@@ -129,15 +141,63 @@ fun CalculatorScreen(
                 onPickTo = { pickerTo = true },
             )
         } else {
-            Column(Modifier.fillMaxSize()) {
-                CalculatorTopBar(
-                    state = state,
-                    palette = palette,
-                    compact = dense,
-                    onOpenHistory = onOpenHistory,
-                    onOpenNotes = onOpenNotes,
-                )
-                PortraitContent(state, palette, onPickFrom = { pickerFrom = true }, onPickTo = { pickerTo = true })
+            val topBarH: Dp = if (dense) 38.dp else 52.dp
+            val displayScroll = rememberScrollState()
+            val usesBackdrop = LocalGlassAppearance.current.usesBackdrop
+            val bodyBackdrop = if (usesBackdrop) rememberLayerBackdrop() else null
+            val chromeBackdrop = if (bodyBackdrop != null) {
+                rememberCombinedBackdrop(rememberCanvasBackdrop(palette.background), bodyBackdrop)
+            } else null
+            // Only while the display actually has content scrolled under the bar.
+            val edgeActive by remember {
+                derivedStateOf { state.mode != CalcMode.Convert && displayScroll.value > 0 }
+            }
+            Box(Modifier.fillMaxSize()) {
+                Box(
+                    Modifier.fillMaxSize().then(
+                        if (bodyBackdrop != null) {
+                            Modifier.layerBackdrop(bodyBackdrop, reuseContent = true)
+                                .trackBackdropPosition(bodyBackdrop)
+                        } else Modifier
+                    )
+                ) {
+                    PortraitContent(
+                        state, palette,
+                        onPickFrom = { pickerFrom = true },
+                        onPickTo = { pickerTo = true },
+                        topInset = topBarH,
+                        displayScroll = displayScroll,
+                    )
+                }
+                // iOS-style scroll edge: instead of a hard cut, the digits passing under the
+                // top bar (history + mode buttons) get a progressive blur (Glasmio
+                // progressiveBlurBackdrop) plus a scroll-edge fade, like Salt Player's top bar.
+                Box(Modifier.align(Alignment.TopCenter).fillMaxWidth()) {
+                    if (chromeBackdrop != null) {
+                        Box(
+                            Modifier.fillMaxWidth().height(topBarH + 30.dp)
+                                .progressiveBlurBackdrop(
+                                    backdrop = chromeBackdrop,
+                                    active = edgeActive,
+                                    alpha = { 1f },
+                                    maxRadius = 13.dp,
+                                )
+                        )
+                    }
+                    val sources = if (chromeBackdrop != null) arrayOf(
+                        LocalGlassBackdrop provides chromeBackdrop,
+                        LocalBlurBackdrop provides chromeBackdrop,
+                    ) else emptyArray()
+                    CompositionLocalProvider(*sources) {
+                        CalculatorTopBar(
+                            state = state,
+                            palette = palette,
+                            compact = dense,
+                            onOpenHistory = onOpenHistory,
+                            onOpenNotes = onOpenNotes,
+                        )
+                    }
+                }
             }
         }
     }
@@ -327,6 +387,8 @@ private fun PortraitContent(
     palette: CalcPalette,
     onPickFrom: () -> Unit,
     onPickTo: () -> Unit,
+    topInset: Dp = 0.dp,
+    displayScroll: ScrollState = rememberScrollState(),
 ) {
     AnimatedContent(
         targetState = state.mode,
@@ -340,11 +402,14 @@ private fun PortraitContent(
                 BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
                     val gap = 7.dp
                     val keyW = (maxWidth - 28.dp - gap * 3) / 4
+                    // The top bar is an overlay now; keep the keypad/display metrics identical
+                    // to the old layout by excluding its height.
+                    val availH = maxHeight - topInset
                     // iOS anchors the keypad to the bottom edge and the digits sit right on top of
                     // it, so the spare height belongs to the display slot (never to a gap under the
                     // number). Keys only shrink when the window is too short for a minimum display.
-                    val minDisplay = (maxHeight.value * 0.22f).coerceIn(48f, 110f).dp
-                    val keyByHeight = (maxHeight - minDisplay - gap * 4 - 14.dp) / 5
+                    val minDisplay = (availH.value * 0.22f).coerceIn(48f, 110f).dp
+                    val keyByHeight = (availH - minDisplay - gap * 4 - 14.dp) / 5
                     // In a short window (freeform / small window) MIUI-style: the 4 columns keep
                     // spanning the full width and the keys become shorter pills, instead of the
                     // whole grid shrinking sideways and leaving empty margins along the edges.
@@ -353,12 +418,17 @@ private fun PortraitContent(
                     val keypadH = keyHeight * 5 + gap * 4 + 14.dp
                     Column(Modifier.fillMaxSize()) {
                         BoxWithConstraints(
-                            Modifier.fillMaxWidth().weight(1f).padding(top = 6.dp),
+                            Modifier.fillMaxWidth().weight(1f),
                             contentAlignment = Alignment.BottomEnd,
                         ) {
                             // Short windows must never clip the result: size the digits from the slot height.
-                            val base = (maxHeight.value * 0.60f).coerceIn(16f, 58f)
-                            NumberDisplay(state, palette, base = base)
+                            val base = ((maxHeight - topInset - 6.dp).value * 0.60f).coerceIn(16f, 58f)
+                            NumberDisplay(
+                                state, palette, base = base,
+                                topInset = topInset + 6.dp,
+                                fadeHeight = topInset,
+                                scroll = displayScroll,
+                            )
                         }
                         Box(
                             Modifier.fillMaxWidth().height(keypadH).padding(bottom = 10.dp),
@@ -373,17 +443,29 @@ private fun PortraitContent(
                 }
             }
             CalcMode.Scientific -> {
-                BoxWithConstraints(
-                    Modifier.fillMaxWidth().weight(1f).padding(top = 6.dp),
-                    contentAlignment = Alignment.BottomEnd,
-                ) {
-                    val base = (maxHeight.value * 0.56f).coerceIn(15f, 44f)
-                    NumberDisplay(state, palette, base = base)
+                BoxWithConstraints(Modifier.fillMaxSize()) {
+                    // Keep the old 1 : 3.35 split of the space below the bar so the keypad
+                    // and the digits stay exactly where they were.
+                    val keypadH = (maxHeight - topInset) * (3.35f / 4.35f)
+                    Column(Modifier.fillMaxSize()) {
+                        BoxWithConstraints(
+                            Modifier.fillMaxWidth().weight(1f),
+                            contentAlignment = Alignment.BottomEnd,
+                        ) {
+                            val base = ((maxHeight - topInset - 6.dp).value * 0.56f).coerceIn(15f, 44f)
+                            NumberDisplay(
+                                state, palette, base = base,
+                                topInset = topInset + 6.dp,
+                                fadeHeight = topInset,
+                                scroll = displayScroll,
+                            )
+                        }
+                        ScientificKeypad(
+                            state, palette,
+                            Modifier.fillMaxWidth().height(keypadH).padding(bottom = 6.dp),
+                        )
+                    }
                 }
-                ScientificKeypad(
-                    state, palette,
-                    Modifier.fillMaxWidth().weight(3.35f).padding(bottom = 6.dp),
-                )
             }
             CalcMode.Convert -> {
                 if (state.convertFromBasic) {
@@ -392,8 +474,9 @@ private fun PortraitContent(
                         val gap = 7.dp
                         val widthDp = maxWidth.value
                         val keyW = (maxWidth - 28.dp - gap * 3) / 4
-                        val minDisplay = (maxHeight.value * 0.30f).coerceIn(56f, 150f).dp
-                        val keyByHeight = (maxHeight - minDisplay - gap * 4 - 14.dp) / 5
+                        val availH = maxHeight - topInset
+                        val minDisplay = (availH.value * 0.30f).coerceIn(56f, 150f).dp
+                        val keyByHeight = (availH - minDisplay - gap * 4 - 14.dp) / 5
                         val keyHeight = minOf(keyW, keyByHeight).coerceAtLeast(20.dp)
                         val keyWidth = if (keyByHeight < keyW) keyW else keyHeight
                         val keypadH = keyHeight * 5 + gap * 4 + 14.dp
@@ -421,22 +504,27 @@ private fun PortraitContent(
                 } else {
                     // Scientific-convert: same compact two-row block, bottom-aligned right above
                     // the keypad (matches the basic-convert layout / official screenshot).
-                    BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
+                    BoxWithConstraints(Modifier.fillMaxSize()) {
+                        val keypadH = (maxHeight - topInset) * (3.35f / 4.35f)
                         val widthDp = maxWidth.value
                         Column(Modifier.fillMaxSize()) {
-                            Spacer(Modifier.weight(1f))
-                            ConvertDisplay(
-                                state, palette, onPickFrom, onPickTo,
-                                valueSp = (widthDp * 0.148f).coerceIn(20f, 58f),
-                                rowHeight = null,
+                            Box(Modifier.fillMaxWidth().weight(1f)) {
+                                Column(Modifier.fillMaxSize()) {
+                                    Spacer(Modifier.weight(1f))
+                                    ConvertDisplay(
+                                        state, palette, onPickFrom, onPickTo,
+                                        valueSp = (widthDp * 0.148f).coerceIn(20f, 58f),
+                                        rowHeight = null,
+                                    )
+                                    Spacer(Modifier.height(10.dp))
+                                }
+                            }
+                            ScientificKeypad(
+                                state, palette,
+                                Modifier.fillMaxWidth().height(keypadH).padding(bottom = 6.dp),
                             )
-                            Spacer(Modifier.height(10.dp))
                         }
                     }
-                    ScientificKeypad(
-                        state, palette,
-                        Modifier.fillMaxWidth().weight(3.35f).padding(bottom = 6.dp),
-                    )
                 }
             }
         }
@@ -568,16 +656,15 @@ private fun NumberDisplay(
     state: CalculatorState,
     palette: CalcPalette,
     base: Float,
+    topInset: Dp = 0.dp,
+    fadeHeight: Dp = 0.dp,
+    scroll: ScrollState = rememberScrollState(),
 ) {
     val main = state.mainDisplay
     val sub = state.subDisplay
     val clipboard = LocalClipboardManager.current
     val context = LocalContext.current
     val measurer = rememberTextMeasurer()
-    val density = LocalDensity.current
-    val scroll = rememberScrollState()
-    // What iPhone does: the digits shrink smoothly to fit the width instead of showing
-    // an ellipsis (touch-and-hold any number in the expression, then slide).
     val shownMain = when (main) {
         "Error" -> stringResource(R.string.error)
         "Indeterminate" -> stringResource(R.string.result_indeterminate)
@@ -585,77 +672,92 @@ private fun NumberDisplay(
     }
     BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 14.dp)) {
         val availPx = constraints.maxWidth
-        fun layoutFor(text: String, startSp: Float, minSp: Float, weight: FontWeight): Pair<Float, Boolean> {
-            if (text.isEmpty()) return startSp to false
-            val style = TextStyle(
-                fontFamily = CalcFontFamily,
-                fontWeight = weight,
-                fontFeatureSettings = "tnum",
-                platformStyle = PlatformTextStyle(includeFontPadding = false),
-            )
-            val w = measurer.measure(
-                text = AnnotatedString(text),
-                style = style.copy(fontSize = startSp.sp),
-                maxLines = 1,
-                softWrap = false,
-            ).size.width
-            if (w <= 0 || w <= availPx) return startSp to false
-            val scaled = startSp * availPx / w
-            if (scaled >= minSp) return scaled to false
-            // Still too wide at the smallest readable size -> wrap onto multiple lines
-            // (MIUI-calculator style), scrolling vertically if it fills the display slot.
-            return minSp to true
-        }
-        // Measure with the same (SemiBold) weight the text is drawn with, otherwise the fit
+        val mainStyle = TextStyle(
+            fontFamily = CalcFontFamily,
+            fontWeight = FontWeight.SemiBold,
+            fontFeatureSettings = "tnum",
+            platformStyle = PlatformTextStyle(includeFontPadding = false),
+        )
+        val subStyle = TextStyle(
+            fontFamily = CalcFontFamily,
+            fontWeight = FontWeight.Normal,
+            fontFeatureSettings = "tnum",
+            platformStyle = PlatformTextStyle(includeFontPadding = false),
+        )
+        // Measured with the same weight the text is drawn with, otherwise the fit
         // under-estimates the width and long numbers overflow the screen.
         val cjkMain = shownMain.any { it.code >= 0x2E80 }
         val mainStart = if (cjkMain) base * 1.04f else base
-        val (mainSizeSp, mainWrap) = layoutFor(shownMain, mainStart, (base * 0.5f).coerceAtLeast(18f), FontWeight.SemiBold)
+        val mainLayout = layoutDisplay(
+            shownMain, measurer, mainStyle, mainStart,
+            minSp = (base * 0.5f).coerceAtLeast(18f),
+            floorSp = 12f,
+            availPx = availPx,
+        )
         val subStart = (base * 0.45f).coerceIn(15f, 26f)
-        val (subSizeSp, subWrap) = layoutFor(sub, subStart, (subStart * 0.6f).coerceAtLeast(12f), FontWeight.Normal)
+        val subLayout = layoutDisplay(
+            sub, measurer, subStyle, subStart,
+            minSp = (subStart * 0.6f).coerceAtLeast(12f),
+            floorSp = 10f,
+            availPx = availPx,
+        )
         // New lines appear below: keep the newest part visible when content grows.
         LaunchedEffect(shownMain, sub) {
             delay(60)
             scroll.scrollTo(scroll.maxValue)
         }
+        val fadePx = with(LocalDensity.current) { fadeHeight.toPx() }.coerceAtLeast(1f)
+        val fadeModifier = if (fadeHeight > 0.dp) {
+            Modifier.scrollEdgeContentFade(
+                progress = { (scroll.value / fadePx).coerceIn(0f, 1f) },
+                headerHeight = fadeHeight,
+                solidBackgroundColor = palette.background,
+            )
+        } else Modifier
         Box(
-            Modifier.fillMaxSize().verticalScroll(scroll),
+            Modifier.fillMaxSize().then(fadeModifier),
             contentAlignment = Alignment.BottomEnd,
         ) {
-            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.End) {
-                if (sub.isNotEmpty()) {
+            Box(Modifier.fillMaxWidth().verticalScroll(scroll)) {
+                Column(
+                    Modifier.fillMaxWidth().padding(top = topInset),
+                    horizontalAlignment = Alignment.End,
+                ) {
+                    if (sub.isNotEmpty()) {
+                        Text(
+                            text = subLayout.text,
+                            color = if (palette.dark) Color(0xFF83838A) else palette.secondaryText,
+                            fontSize = subLayout.fontSizeSp.sp,
+                            lineHeight = (subLayout.fontSizeSp * 1.14f).sp,
+                            fontWeight = FontWeight.Normal,
+                            maxLines = if (subLayout.wrapped) Int.MAX_VALUE else 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Clip,
+                            textAlign = TextAlign.End,
+                            style = subStyle,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        Spacer(Modifier.height(2.dp))
+                    }
                     Text(
-                        text = sub,
-                        color = if (palette.dark) Color(0xFF83838A) else palette.secondaryText,
-                        fontSize = subSizeSp.sp,
-                        lineHeight = (subSizeSp * 1.14f).sp,
-                        fontWeight = FontWeight.Normal,
-                        maxLines = if (subWrap) Int.MAX_VALUE else 1,
-                        softWrap = subWrap,
+                        text = mainLayout.text,
+                        color = palette.primaryText,
+                        fontSize = mainLayout.fontSizeSp.sp,
+                        lineHeight = (mainLayout.fontSizeSp * 1.12f).sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = if (mainLayout.wrapped) Int.MAX_VALUE else 1,
+                        softWrap = false,
                         overflow = TextOverflow.Clip,
                         textAlign = TextAlign.End,
-                        modifier = Modifier.fillMaxWidth(),
+                        style = mainStyle,
+                        modifier = Modifier.fillMaxWidth().pointerInput(main) {
+                            detectTapGestures(onLongPress = {
+                                clipboard.setText(AnnotatedString(main))
+                                Toast.makeText(context, context.getString(R.string.copied), Toast.LENGTH_SHORT).show()
+                            })
+                        },
                     )
-                    Spacer(Modifier.height(2.dp))
                 }
-                Text(
-                    text = shownMain,
-                    color = palette.primaryText,
-                    fontSize = mainSizeSp.sp,
-                    lineHeight = (mainSizeSp * 1.12f).sp,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = if (mainWrap) Int.MAX_VALUE else 1,
-                    softWrap = mainWrap,
-                    overflow = TextOverflow.Clip,
-                    textAlign = TextAlign.End,
-                    style = TextStyle(fontFamily = CalcFontFamily, fontFeatureSettings = "tnum", platformStyle = PlatformTextStyle(includeFontPadding = false)),
-                    modifier = Modifier.fillMaxWidth().pointerInput(main) {
-                        detectTapGestures(onLongPress = {
-                            clipboard.setText(AnnotatedString(main))
-                            Toast.makeText(context, context.getString(R.string.copied), Toast.LENGTH_SHORT).show()
-                        })
-                    },
-                )
             }
         }
     }
