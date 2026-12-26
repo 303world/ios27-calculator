@@ -958,7 +958,7 @@ private fun inkResultFor(raw: String): String? {
         }
         if (allNum) {
             val sum = nums.sum()
-            return Fmt.formatValue(sum)
+            return Fmt.formatPlain(sum)
         }
     }
     return null
