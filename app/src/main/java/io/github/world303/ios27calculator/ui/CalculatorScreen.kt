@@ -632,7 +632,7 @@ private fun LandscapeWide(
                     contentAlignment = Alignment.CenterEnd,
                 ) {
                     val base = (maxHeight.value * 0.60f).coerceIn(16f, 42f)
-                    NumberDisplay(state, palette, base = base)
+                    NumberDisplay(state, palette, base = base, centerVertically = true)
                 }
             }
             ModeMenuButton(state, palette, 40.dp, onOpenNotes)
@@ -659,6 +659,7 @@ private fun NumberDisplay(
     topInset: Dp = 0.dp,
     fadeHeight: Dp = 0.dp,
     scroll: ScrollState = rememberScrollState(),
+    centerVertically: Boolean = false,
 ) {
     val main = state.mainDisplay
     val sub = state.subDisplay
@@ -716,7 +717,7 @@ private fun NumberDisplay(
         } else Modifier
         Box(
             Modifier.fillMaxSize().then(fadeModifier),
-            contentAlignment = Alignment.BottomEnd,
+            contentAlignment = if (centerVertically) Alignment.CenterEnd else Alignment.BottomEnd,
         ) {
             Box(Modifier.fillMaxWidth().verticalScroll(scroll)) {
                 Column(
