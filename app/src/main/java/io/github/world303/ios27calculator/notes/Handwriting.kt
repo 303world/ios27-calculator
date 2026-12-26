@@ -15,7 +15,10 @@ import com.google.mlkit.vision.digitalink.recognition.Ink
  * Models are downloaded once through Google Play services.
  */
 object Handwriting {
-    private val languageTags = listOf("zxx-Zsym-x-math", "en-US")
+    // ML Kit Digital Ink has no dedicated math model (the old "zxx-Zsym-x-math" tag fell
+    // through to the autodraw sketch classifier, hence answers like "box / fence / cap").
+    // en-US recognizes digits and common operators; "+", "-", "=" come out as text.
+    private val languageTags = listOf("en-US")
 
     private const val TAG = "InkRecog"
 
