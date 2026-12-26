@@ -1,5 +1,6 @@
 package io.github.world303.ios27calculator.notes
 
+import android.util.Log
 import com.google.mlkit.common.model.DownloadConditions
 import com.google.mlkit.common.model.RemoteModelManager
 import com.google.mlkit.vision.digitalink.recognition.DigitalInkRecognition
@@ -16,10 +17,12 @@ import com.google.mlkit.vision.digitalink.recognition.Ink
 object Handwriting {
     private val languageTags = listOf("zxx-Zsym-x-math", "en-US")
 
+    private const val TAG = "InkRecog"
+
     fun recognize(
         strokes: List<List<Pair<Float, Float>>>,
         scale: Float,
-        onResult: (text: String?, error: String?) -> Unit,
+        onResult: (candidates: List<String>?, error: String?) -> Unit,
     ) {
         if (strokes.isEmpty()) {
             onResult(null, "empty")
@@ -39,9 +42,11 @@ object Handwriting {
             }
         }
         if (identifier == null) {
+            Log.w(TAG, "no model identifier: $lastNameError")
             onResult(null, lastNameError ?: "no model")
             return
         }
+        Log.i(TAG, "model=${identifier.languageTag} strokes=${strokes.size}")
         val model = DigitalInkRecognitionModel.builder(identifier).build()
         val inkBuilder = Ink.builder()
         var timestamp = 0L
@@ -57,28 +62,42 @@ object Handwriting {
         val manager = RemoteModelManager.getInstance()
         manager.isModelDownloaded(model)
             .addOnSuccessListener { downloaded ->
+                Log.i(TAG, "downloaded=$downloaded")
                 if (downloaded) {
                     runRecognition(model, ink, onResult)
                 } else {
                     manager.download(model, DownloadConditions.Builder().build())
-                        .addOnSuccessListener { runRecognition(model, ink, onResult) }
-                        .addOnFailureListener { e -> onResult(null, e.message ?: "download failed") }
+                        .addOnSuccessListener {
+                            Log.i(TAG, "download ok")
+                            runRecognition(model, ink, onResult)
+                        }
+                        .addOnFailureListener { e ->
+                            Log.w(TAG, "download failed: ${e.message}")
+                            onResult(null, e.message ?: "download failed")
+                        }
                 }
             }
-            .addOnFailureListener { e -> onResult(null, e.message ?: "model check failed") }
+            .addOnFailureListener { e ->
+                Log.w(TAG, "check failed: ${e.message}")
+                onResult(null, e.message ?: "model check failed")
+            }
     }
 
     private fun runRecognition(
         model: DigitalInkRecognitionModel,
         ink: Ink,
-        onResult: (String?, String?) -> Unit,
+        onResult: (List<String>?, String?) -> Unit,
     ) {
         val recognizer = DigitalInkRecognition.getClient(DigitalInkRecognizerOptions.builder(model).build())
         recognizer.recognize(ink)
             .addOnSuccessListener { result ->
-                val text = result.candidates.firstOrNull()?.text
-                if (text.isNullOrBlank()) onResult(null, "no match") else onResult(text, null)
+                val texts = result.candidates.map { it.text }.filter { it.isNotBlank() }
+                Log.i(TAG, "candidates=$texts")
+                if (texts.isEmpty()) onResult(null, "no match") else onResult(texts, null)
             }
-            .addOnFailureListener { e -> onResult(null, e.message ?: "recognition failed") }
+            .addOnFailureListener { e ->
+                Log.w(TAG, "recognize failed: ${e.message}")
+                onResult(null, e.message ?: "recognition failed")
+            }
     }
 }

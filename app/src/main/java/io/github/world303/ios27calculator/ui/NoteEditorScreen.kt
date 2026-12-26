@@ -88,6 +88,7 @@ import io.github.neoruaa.glasmio.ui.GlasmioMenu
 import io.github.neoruaa.glasmio.ui.GlasmioMenuItem
 import io.github.world303.ios27calculator.R
 import io.github.world303.ios27calculator.calc.CalcMode
+import io.github.world303.ios27calculator.calc.Fmt
 import io.github.world303.ios27calculator.calc.Currency
 import io.github.world303.ios27calculator.calc.EvalValue
 import io.github.world303.ios27calculator.data.AppStore
@@ -206,17 +207,10 @@ fun NoteEditorScreen(
             }
             pts
         }
-        Handwriting.recognize(snapshot, density.density) { text, _ ->
-            if (text != null) {
-                inkRecognized = text
-                val ls = text.split('\n').map { it.trim() }.filter { it.isNotEmpty() }
-                if (ls.isNotEmpty()) {
-                    val tmp = NoteData(id = "ink", lines = ls.map { NoteLine(id = "l", text = it) })
-                    val an = NotesEngine.analyze(tmp)
-                    inkResult = an.evals.lastOrNull()?.resultText
-                } else {
-                    inkResult = null
-                }
+        Handwriting.recognize(snapshot, density.density) { candidates, _ ->
+            if (candidates != null && candidates.isNotEmpty()) {
+                inkRecognized = candidates.first()
+                inkResult = candidates.firstNotNullOfOrNull { inkResultFor(it) }
             }
         }
     }
@@ -937,6 +931,37 @@ fun NoteEditorScreen(
             ),
         )
     }
+}
+
+/**
+ * Turns a recognition candidate into the orange answer Apple would show:
+ *  - a horizontal expression ending in "=" is evaluated by the notes engine;
+ *  - a stack of plain numbers (vertical math: numbers + a drawn line) is summed.
+ */
+private fun inkResultFor(raw: String): String? {
+    val norm = raw.replace('＝', '=').trim()
+    val ls = norm.split('\n').map { it.trim() }.filter { it.isNotEmpty() }
+    if (ls.isEmpty()) return null
+    val eq = ls.lastOrNull { it.endsWith("=") }
+    if (eq != null) {
+        val tmp = NoteData(id = "ink", lines = listOf(NoteLine(id = "l", text = eq)))
+        val an = NotesEngine.analyze(tmp)
+        an.evals.lastOrNull()?.resultText?.let { return it }
+    }
+    if (ls.size >= 2) {
+        val nums = ArrayList<Double>()
+        var allNum = true
+        for (l in ls) {
+            val cleaned = l.replace(",", "").replace(" ", "").trimEnd('.')
+            val v = cleaned.toDoubleOrNull()
+            if (v != null) nums.add(v) else allNum = false
+        }
+        if (allNum) {
+            val sum = nums.sum()
+            return Fmt.formatValue(sum)
+        }
+    }
+    return null
 }
 
 @Composable
