@@ -143,8 +143,10 @@ fun CalculatorScreen(
             val chromeBackdrop = if (bodyBackdrop != null) {
                 rememberCombinedBackdrop(rememberCanvasBackdrop(palette.background), bodyBackdrop)
             } else null
+            // Only the modal (menu) samples the captured content: the in-content glass buttons
+            // must keep the host's backdrop, otherwise they would sample the layer that is
+            // recording them (recursive render tree -> crash).
             val sources = if (chromeBackdrop != null) arrayOf(
-                LocalGlassBackdrop provides chromeBackdrop,
                 LocalBlurBackdrop provides chromeBackdrop,
             ) else emptyArray()
             CompositionLocalProvider(*sources) {
