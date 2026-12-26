@@ -84,6 +84,10 @@ CI 在 GitHub Actions 上免费构建（`.github/workflows/build.yml`）：`test
 
 仓库里的 `keystore/ci.p12` 是公开的 CI 调试签名（口令 `budgetmeow`），仅用于让 CI 产物可覆盖安装。正式发布请换成你自己的密钥。
 
+## v1.5.3 更新要点（2026-12-26）
+
+- 修复横屏把内容 backdrop 同时提供给内容里的玻璃按钮造成**递归采样**（hwui 渲染树递归崩溃/黑屏）：横屏只给菜单（LocalBlurBackdrop）提供内容 backdrop，内容里的圆钮继续用宿主 host 的 backdrop。横屏模式菜单现在能看到背后模糊的内容（截 v153_land_menu3.jpg）。
+
 ## v1.5.2 更新要点（2026-12-26）
 
 - 渐进模糊区域**向上延伸到状态栏**：竖屏改为全屏铺满（不再给根容器加 systemBars padding），顶栏悬浮层带上状态栏高度（`WindowInsets.statusBars`），显示区 topInset = 状态栏 + 52/38dp，底栏用 `navigationBars` 补回；滚动内容可钻到状态栏下面被一起模糊。
