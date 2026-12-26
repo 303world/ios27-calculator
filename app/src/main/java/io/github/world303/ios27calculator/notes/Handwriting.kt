@@ -22,8 +22,10 @@ object Handwriting {
     fun recognize(
         strokes: List<List<Pair<Float, Float>>>,
         scale: Float,
+        onDebug: (String) -> Unit = {},
         onResult: (candidates: List<String>?, error: String?) -> Unit,
     ) {
+        fun dbg(s: String) { android.util.Log.i(TAG, s); onDebug(s) }
         if (strokes.isEmpty()) {
             onResult(null, "empty")
             return
@@ -42,11 +44,11 @@ object Handwriting {
             }
         }
         if (identifier == null) {
-            Log.w(TAG, "no model identifier: $lastNameError")
+            dbg("no model identifier: $lastNameError")
             onResult(null, lastNameError ?: "no model")
             return
         }
-        Log.i(TAG, "model=${identifier.languageTag} strokes=${strokes.size}")
+        dbg("model=${identifier.languageTag} strokes=${strokes.size}")
         val model = DigitalInkRecognitionModel.builder(identifier).build()
         val inkBuilder = Ink.builder()
         var timestamp = 0L
@@ -64,21 +66,21 @@ object Handwriting {
             .addOnSuccessListener { downloaded ->
                 Log.i(TAG, "downloaded=$downloaded")
                 if (downloaded) {
-                    runRecognition(model, ink, onResult)
+                    runRecognition(model, ink, onResult, ::dbg)
                 } else {
                     manager.download(model, DownloadConditions.Builder().build())
                         .addOnSuccessListener {
-                            Log.i(TAG, "download ok")
-                            runRecognition(model, ink, onResult)
+                            dbg("download ok")
+                            runRecognition(model, ink, onResult, ::dbg)
                         }
                         .addOnFailureListener { e ->
-                            Log.w(TAG, "download failed: ${e.message}")
+                            dbg("download failed: ${e.message}")
                             onResult(null, e.message ?: "download failed")
                         }
                 }
             }
             .addOnFailureListener { e ->
-                Log.w(TAG, "check failed: ${e.message}")
+                dbg("check failed: ${e.message}")
                 onResult(null, e.message ?: "model check failed")
             }
     }
@@ -87,16 +89,17 @@ object Handwriting {
         model: DigitalInkRecognitionModel,
         ink: Ink,
         onResult: (List<String>?, String?) -> Unit,
+        dbg: (String) -> Unit,
     ) {
         val recognizer = DigitalInkRecognition.getClient(DigitalInkRecognizerOptions.builder(model).build())
         recognizer.recognize(ink)
             .addOnSuccessListener { result ->
                 val texts = result.candidates.map { it.text }.filter { it.isNotBlank() }
-                Log.i(TAG, "candidates=$texts")
+                dbg("candidates=$texts")
                 if (texts.isEmpty()) onResult(null, "no match") else onResult(texts, null)
             }
             .addOnFailureListener { e ->
-                Log.w(TAG, "recognize failed: ${e.message}")
+                dbg("recognize failed: ${e.message}")
                 onResult(null, e.message ?: "recognition failed")
             }
     }
