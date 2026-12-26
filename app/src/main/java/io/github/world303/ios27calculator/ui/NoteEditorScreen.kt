@@ -206,8 +206,7 @@ fun NoteEditorScreen(
             }
             pts
         }
-        Handwriting.recognize(snapshot, density.density) { text, err ->
-            if (text == null && err != null) inkRecognized = "ERR:$err"
+        Handwriting.recognize(snapshot, density.density) { text, _ ->
             if (text != null) {
                 inkRecognized = text
                 val ls = text.split('\n').map { it.trim() }.filter { it.isNotEmpty() }
@@ -459,27 +458,17 @@ fun NoteEditorScreen(
             // ---------------- Note body ----------------
             Box(Modifier.fillMaxWidth().weight(1f)) {
                 if (handwriting) {
-                    Box(Modifier.fillMaxSize()) {
-                        InkCanvas(
-                            strokes = working.strokes,
-                            inkColor = inkColor,
-                            inkWidthDp = inkWidthDp,
-                            palette = palette,
-                            result = inkResult,
-                            onAddStroke = { st ->
-                                apply(working.copy(strokes = working.strokes + st), coalesceKey = null)
-                            },
-                            modifier = Modifier.fillMaxSize(),
-                        )
-                        if (inkRecognized != null) {
-                            Text(
-                                text = inkRecognized ?: "",
-                                color = palette.secondaryText,
-                                fontSize = 13.sp,
-                                modifier = Modifier.align(Alignment.TopCenter).padding(top = 6.dp),
-                            )
-                        }
-                    }
+                    InkCanvas(
+                        strokes = working.strokes,
+                        inkColor = inkColor,
+                        inkWidthDp = inkWidthDp,
+                        palette = palette,
+                        result = inkResult,
+                        onAddStroke = { st ->
+                            apply(working.copy(strokes = working.strokes + st), coalesceKey = null)
+                        },
+                        modifier = Modifier.fillMaxSize(),
+                    )
                 } else {
                 if (working.paper != 0) {
                     Canvas(Modifier.fillMaxSize()) {

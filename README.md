@@ -84,6 +84,15 @@ CI 在 GitHub Actions 上免费构建（`.github/workflows/build.yml`）：`test
 
 仓库里的 `keystore/ci.p12` 是公开的 CI 调试签名（口令 `budgetmeow`），仅用于让 CI 产物可覆盖安装。正式发布请换成你自己的密钥。
 
+## v1.7.2 更新要点（2026-12-27）
+
+数学笔记对标苹果重构 · 第一阶段（依据：豆包抖音 26 条实拍调研 + Apple 官方手册 + tapsmart/Apple 截图）：
+
+- **列表页（iOS 26 样式）**：大标题「数学笔记」+「N 份备忘录」、分组「今天/昨天/过去 7 天/更早」、条目 = 首行内容/标题 + 「HH:mm 手写备忘录|备忘录」+ 右侧圆角缩略图（手写笔记画笔迹缩略、文字笔记画淡线）；顶部右上圆形计算器按钮；底部搜索胶囊（可筛选）+ 右下圆形新建；空态「无备忘录」。
+- **编辑器（iOS 26）**：顶栏 = 左 `<`；文本态右侧 [计算器][分享][···][橙色✓]；手写态 = [↶ 撤销][···][橙色✓]（无计算器/分享）。底栏文本态：键盘弹起 = 格式栏（格式 | 清单 | 表格 | 手写 | A | B），键盘收起 = 左下胶囊[清单][手写][A] + 右下新建圆钮。
+- **手写画布**（取代原手写 OCR 弹窗）：手指绘制笔迹（存 `NoteData.strokes`，`InkStroke` 数据类）、左下角**笔尖圆钮**（图标=当前墨水色）展开画笔条（颜色点：白/黄/红/蓝/绿）、顶栏 ↶ 逐笔撤销；停笔 650ms 后用 ML Kit Digital Ink 识别整页笔迹，末尾是「=」时把结果用**橙色**写在最后一笔旁边；点 ✓ 退出并把手写内容首行写入标题。
+- SF Symbols 过滤资产扩充：+ checklist / tablecells / textformat / bold / pencil.tip（从 glasmio-icons-0.1.7.aar 取全量分片重建 73.sfc，180KB）；新增字符串 notes_count / notes_group_* / note_kind_* / note_format 等。
+
 ## v1.6.5 更新要点（2026-12-26）
 
 - 修复：**过滤版 SF Symbols 资产必须带 catalog** —— 除 17 个符号 JSON 外，还需 `symbols/index.json`（34KB，权重/尺寸目录）与 `symbols/resource-selection.json.sfgz`（12KB，变体选择表），缺任何一个所有 SfIcon 都会静默回落到 Material 兜底图标（如删除键变四宫格）。已把这 19 个 payload 打进 `assets/glasmio/sfcompose/73.sfc`（150KB），实测删除键/转换菜单图标/数学笔记图标全部恢复 SF 原样。
