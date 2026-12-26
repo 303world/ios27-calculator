@@ -121,7 +121,6 @@ fun CalculatorScreen(
 ) {
     var pickerFrom by remember { mutableStateOf(false) }
     var pickerTo by remember { mutableStateOf(false) }
-    var modeMenuOpen by remember { mutableStateOf(false) }
     var pickerFromMounted by remember { mutableStateOf(false) }
     var pickerToMounted by remember { mutableStateOf(false) }
     LaunchedEffect(pickerFrom) {
@@ -185,21 +184,15 @@ fun CalculatorScreen(
             val edgeActive by remember {
                 derivedStateOf { state.mode != CalcMode.Convert && displayScroll.value > 0 }
             }
-            // The backdrop is only needed for the scroll-edge blur (while scrolled) and for the
-            // mode menu's glass (while open); otherwise skip capturing entirely so keypad
-            // animations and typing never pay for a full-screen layer.
-            val captureEnabled = edgeActive || modeMenuOpen
+            // Gated capture/conditionalLayerBackdrop froze the menu interaction path; keep the
+            // plain reusable backdrop layer (as in 1.5.x) — it is what Glasmio's sheets use.
             val blurZone: Dp = topBarH + 34.dp
             Box(Modifier.fillMaxSize()) {
                 Box(
                     Modifier.fillMaxSize().then(
                         if (bodyBackdrop != null) {
-                            Modifier.conditionalLayerBackdrop(
-                                backdrop = bodyBackdrop,
-                                captureEnabled = captureEnabled,
-                                maxCaptureHeight = if (modeMenuOpen) Dp.Unspecified else blurZone + 12.dp,
-                                reuseContent = true,
-                            ).trackBackdropPosition(bodyBackdrop)
+                            Modifier.layerBackdrop(bodyBackdrop, reuseContent = true)
+                                .trackBackdropPosition(bodyBackdrop)
                         } else Modifier
                     )
                 ) {
@@ -229,9 +222,9 @@ fun CalculatorScreen(
                         )
                     }
                     // Glasmio's own bar-edge recipe: default blur radius (10dp) with the bar
-                    // sampling the captured content. Only the modal menu samples the content —
-                    // the in-content glass buttons keep the host's cheap backdrop.
+                    // sampling the captured content; the buttons/menu share that same backdrop.
                     val sources = if (chromeBackdrop != null) arrayOf(
+                        LocalGlassBackdrop provides chromeBackdrop,
                         LocalBlurBackdrop provides chromeBackdrop,
                     ) else emptyArray()
                     CompositionLocalProvider(*sources) {
@@ -242,7 +235,6 @@ fun CalculatorScreen(
                             topExtra = statusTop,
                             onOpenHistory = onOpenHistory,
                             onOpenNotes = onOpenNotes,
-                            onMenuExpanded = { modeMenuOpen = it },
                         )
                     }
                 }
@@ -332,7 +324,6 @@ private fun ModeMenuButton(
     palette: CalcPalette,
     size: Dp,
     onOpenNotes: () -> Unit,
-    onExpandedChange: (Boolean) -> Unit = {},
 ) {
     var modeMenu by remember { mutableStateOf(false) }
     var menuGeneration by remember { mutableIntStateOf(0) }
@@ -344,10 +335,8 @@ private fun ModeMenuButton(
             onExpandedChange = { want ->
                 if (want) {
                     modeMenu = true
-                    onExpandedChange(true)
                 } else if (modeMenu) {
                     modeMenu = false
-                    onExpandedChange(false)
                     menuGeneration++
                 }
             },
@@ -419,7 +408,6 @@ private fun CalculatorTopBar(
     onOpenHistory: () -> Unit,
     onOpenNotes: () -> Unit,
     topExtra: Dp = 0.dp,
-    onMenuExpanded: (Boolean) -> Unit = {},
 ) {
     val button = if (compact) 34.dp else 40.dp
     Row(
@@ -431,7 +419,7 @@ private fun CalculatorTopBar(
     ) {
         HistoryButton(palette, button, onOpenHistory)
         Spacer(Modifier.weight(1f))
-        ModeMenuButton(state, palette, button, onOpenNotes, onExpandedChange = onMenuExpanded)
+        ModeMenuButton(state, palette, button, onOpenNotes)
     }
 }
 
