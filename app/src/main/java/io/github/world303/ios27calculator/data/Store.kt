@@ -40,6 +40,14 @@ data class NoteLine(
     val committed: Boolean = false,
 )
 
+/** One freehand stroke on the handwriting canvas (points flattened as x0,y0,x1,y1...). */
+@Serializable
+data class InkStroke(
+    val pts: List<Float> = listOf(),
+    val color: Long = 0xFFFFFFFFL,
+    val width: Float = 3.2f,
+)
+
 @Serializable
 data class NoteData(
     val id: String,
@@ -49,6 +57,8 @@ data class NoteData(
     val lines: List<NoteLine> = listOf(),
     /** Paper style: 0 plain, 1 lines, 2 grid (Math Notes "Show Lines/Grid"). */
     val paper: Int = 0,
+    /** Handwriting strokes (Math Notes handwriting canvas). */
+    val strokes: List<InkStroke> = listOf(),
 )
 
 /** A hidden "easter egg": typing the formula in Basic mode and "=" shows the custom content. */

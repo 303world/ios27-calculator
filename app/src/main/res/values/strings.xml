@@ -74,4 +74,15 @@
     <string name="insert_photo">Insert Photo</string>
     <string name="copy_expression">Copy Expression</string>
     <string name="copy_result">Copy Result</string>
+
+    <string name="notes_count">%1$d Notes</string>
+    <string name="notes_group_today">Today</string>
+    <string name="notes_group_yesterday">Yesterday</string>
+    <string name="notes_group_week">Previous 7 Days</string>
+    <string name="notes_group_older">Earlier</string>
+    <string name="note_kind_handwritten">Handwritten Note</string>
+    <string name="note_kind_typed">Note</string>
+    <string name="note_format">Format</string>
+    <string name="note_checklist">Checklist</string>
+    <string name="note_table">Table</string>
 </resources>

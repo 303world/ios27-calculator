@@ -33,6 +33,7 @@ import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -91,9 +92,11 @@ import io.github.world303.ios27calculator.calc.Currency
 import io.github.world303.ios27calculator.calc.EvalValue
 import io.github.world303.ios27calculator.data.AppStore
 import kotlinx.coroutines.delay
+import io.github.world303.ios27calculator.data.InkStroke
 import io.github.world303.ios27calculator.data.GraphSpec
 import io.github.world303.ios27calculator.data.NoteData
 import io.github.world303.ios27calculator.data.NoteLine
+import io.github.world303.ios27calculator.notes.Handwriting
 import io.github.world303.ios27calculator.notes.LineEval
 import io.github.world303.ios27calculator.notes.NotesEngine
 import java.util.UUID
@@ -162,7 +165,12 @@ fun NoteEditorScreen(
     val redoStack = remember(noteId) { mutableStateListOf<NoteData>() }
     var activeLineId by remember(noteId) { mutableStateOf<String?>(null) }
     var selectedGraphId by remember(noteId) { mutableStateOf<String?>(null) }
-    var handwritingOpen by remember { mutableStateOf(false) }
+    var handwriting by remember(noteId) { mutableStateOf(false) }
+    var inkColor by remember { mutableStateOf(Color.White) }
+    var inkWidthDp by remember { mutableStateOf(3.2f) }
+    var brushBarOpen by remember { mutableStateOf(false) }
+    var inkRecognized by remember(noteId) { mutableStateOf<String?>(null) }
+    var inkResult by remember(noteId) { mutableStateOf<String?>(null) }
     var deleteConfirm by remember { mutableStateOf(false) }
     var errorDetail by remember { mutableStateOf<String?>(null) }
     var moreMenu by remember { mutableStateOf(false) }
@@ -178,6 +186,40 @@ fun NoteEditorScreen(
     val currencyRevision = Currency.revision
     val analysis = remember(working.lines, currencyRevision) { NotesEngine.analyze(working) }
     var undoCoalesceKey by remember { mutableStateOf<Pair<String, Long>?>(null) }
+
+    // Handwriting recognition: after the finger lifts and a short pause, transcribe all
+    // strokes with ML Kit Digital Ink and evaluate a trailing "=" like Apple Math Notes.
+    LaunchedEffect(working.strokes) {
+        val strokes = working.strokes
+        if (strokes.isEmpty()) {
+            inkRecognized = null
+            inkResult = null
+            return@LaunchedEffect
+        }
+        delay(650)
+        val snapshot = strokes.map { st ->
+            val pts = ArrayList<Pair<Float, Float>>()
+            var i = 0
+            while (i + 1 < st.pts.size) {
+                pts.add(st.pts[i] to st.pts[i + 1])
+                i += 2
+            }
+            pts
+        }
+        Handwriting.recognize(snapshot, density.density) { text, _ ->
+            if (text != null) {
+                inkRecognized = text
+                val ls = text.split('\n').map { it.trim() }.filter { it.isNotEmpty() }
+                if (ls.isNotEmpty()) {
+                    val tmp = NoteData(id = "ink", lines = ls.map { NoteLine(id = "l", text = it) })
+                    val an = NotesEngine.analyze(tmp)
+                    inkResult = an.evals.lastOrNull()?.resultText
+                } else {
+                    inkResult = null
+                }
+            }
+        }
+    }
 
     fun apply(new: NoteData, coalesceKey: String? = null) {
         if (new == working) return
@@ -260,6 +302,15 @@ fun NoteEditorScreen(
         runCatching { context.startActivity(Intent.createChooser(intent, null)) }
     }
 
+    fun finishInk() {
+        handwriting = false
+        brushBarOpen = false
+        val first = inkRecognized?.lineSequence()?.map { it.trim() }?.firstOrNull { it.isNotEmpty() }
+        if (working.title.isBlank() && !first.isNullOrBlank()) {
+            apply(working.copy(title = first.take(40)), coalesceKey = null)
+        }
+    }
+
     // Guarantee the latest edit reaches disk if the screen is disposed abruptly.
     DisposableEffect(Unit) {
         onDispose { runCatching { store.upsertNote(working) } }
@@ -281,18 +332,16 @@ fun NoteEditorScreen(
                     SfIcon("chevron.left", stringResource(R.string.note_back), size = 22.dp, tint = palette.primaryText)
                 }
                 Spacer(Modifier.weight(1f))
-                Box(Modifier.alpha(if (undoStack.isNotEmpty()) 1f else 0.4f)) {
-                    GlassIconCircle(onClick = { if (undoStack.isNotEmpty()) undo() }) {
-                        SfIcon("arrow.uturn.backward", stringResource(R.string.note_undo), size = 20.dp, tint = palette.primaryText)
+                if (handwriting) {
+                    if (working.strokes.isNotEmpty()) {
+                        GlassIconCircle(onClick = {
+                            apply(working.copy(strokes = working.strokes.dropLast(1)), coalesceKey = null)
+                        }) {
+                            SfIcon("arrow.uturn.backward", stringResource(R.string.note_undo), size = 20.dp, tint = palette.primaryText)
+                        }
+                        Spacer(Modifier.width(8.dp))
                     }
-                }
-                Spacer(Modifier.width(8.dp))
-                Box(Modifier.alpha(if (redoStack.isNotEmpty()) 1f else 0.4f)) {
-                    GlassIconCircle(onClick = { if (redoStack.isNotEmpty()) redo() }) {
-                        SfIcon("arrow.uturn.forward", stringResource(R.string.note_redo), size = 20.dp, tint = palette.primaryText)
-                    }
-                }
-                Spacer(Modifier.width(8.dp))
+                } else {
                 GlasmioMenu(
                     expanded = modeMenu,
                     onExpandedChange = { modeMenu = it },
@@ -316,6 +365,7 @@ fun NoteEditorScreen(
                 Spacer(Modifier.width(8.dp))
                 GlassIconCircle(onClick = { shareNote() }) {
                     SfIcon("square.and.arrow.up", stringResource(R.string.note_share), size = 20.dp, tint = palette.primaryText)
+                }
                 }
                 Spacer(Modifier.width(8.dp))
                 GlasmioMenu(
@@ -399,10 +449,27 @@ fun NoteEditorScreen(
                         backdrop = backdrop,
                     )
                 }
+                Spacer(Modifier.width(8.dp))
+                AccentCheckButton(onClick = {
+                    if (handwriting) finishInk() else focusManager.clearFocus()
+                })
             }
 
             // ---------------- Note body ----------------
             Box(Modifier.fillMaxWidth().weight(1f)) {
+                if (handwriting) {
+                    InkCanvas(
+                        strokes = working.strokes,
+                        inkColor = inkColor,
+                        inkWidthDp = inkWidthDp,
+                        palette = palette,
+                        result = inkResult,
+                        onAddStroke = { st ->
+                            apply(working.copy(strokes = working.strokes + st), coalesceKey = null)
+                        },
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                } else {
                 if (working.paper != 0) {
                     Canvas(Modifier.fillMaxSize()) {
                         val step = 30.dp.toPx()
@@ -688,73 +755,124 @@ fun NoteEditorScreen(
                         }
                     }
                 }
+                }
             }
         }
 
-        // ---------------- Bottom floating toolbar ----------------
-        Row(
-            Modifier
-                .align(Alignment.BottomCenter)
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp)
-                .padding(bottom = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            GlassSurface(
-                modifier = Modifier.height(52.dp),
-                shape = RoundedCornerShape(50),
-                material = NavigationGlassMaterial.RegularSmall,
-                navigationSurfaceColor = if (palette.dark) Color(0xFF3A3A3C) else Color(0xFFD1D1D6),
+        // ---------------- Bottom area ----------------
+        if (handwriting) {
+            Row(
+                Modifier.align(Alignment.BottomStart).padding(start = 16.dp).padding(bottom = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    BarIcon("list.bullet", stringResource(R.string.notes_title), palette) { onBack() }
-                    BarIcon("paperclip", stringResource(R.string.insert_photo), palette) {
-                        runCatching {
-                            photoLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                if (brushBarOpen) {
+                    GlassSurface(
+                        modifier = Modifier.height(52.dp),
+                        shape = RoundedCornerShape(50),
+                        material = NavigationGlassMaterial.RegularSmall,
+                        navigationSurfaceColor = if (palette.dark) Color(0xFF3A3A3C) else Color(0xFFD1D1D6),
+                    ) {
+                        Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                            BarIcon("pencil.tip", stringResource(R.string.note_handwriting), palette, tint = inkColor) {
+                                brushBarOpen = false
+                            }
+                            listOf(
+                                Color.White, Color(0xFFFFD60A), Color(0xFFFF453A),
+                                Color(0xFF0A84FF), Color(0xFF30D158),
+                            ).forEach { c ->
+                                Box(
+                                    Modifier.size(44.dp).clip(CircleShape).clickable { inkColor = c },
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Box(Modifier.size(18.dp).clip(CircleShape).background(c))
+                                }
+                            }
                         }
                     }
-                    BarIcon("pencil.tip", stringResource(R.string.note_handwriting), palette) { handwritingOpen = true }
+                } else {
+                    GlassIconCircle(onClick = { brushBarOpen = true }, size = 52.dp) {
+                        SfIcon("pencil.tip", stringResource(R.string.note_handwriting), size = 22.dp, tint = inkColor)
+                    }
                 }
             }
-            Spacer(Modifier.weight(1f))
-            GlassIconCircle(
-                onClick = {
-                    val id = UUID.randomUUID().toString()
-                    val now = System.currentTimeMillis()
-                    store.upsertNote(
-                        NoteData(
-                            id = id,
-                            title = "",
-                            created = now,
-                            updated = now,
-                            lines = listOf(NoteLine(id = UUID.randomUUID().toString(), text = "")),
-                        )
-                    )
-                    onNewNote(id)
-                },
-                size = 52.dp,
+        } else {
+            Row(
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp)
+                    .padding(bottom = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                SfIcon("square.and.pencil", stringResource(R.string.notes_new), size = 22.dp, tint = palette.primaryText)
+                val keyboardUp = imeBottomPx > 100
+                if (keyboardUp) {
+                    GlassSurface(
+                        modifier = Modifier.weight(1f).height(48.dp),
+                        shape = RoundedCornerShape(50),
+                        material = NavigationGlassMaterial.RegularSmall,
+                        navigationSurfaceColor = if (palette.dark) Color(0xFF3A3A3C) else Color(0xFFD1D1D6),
+                    ) {
+                        Row(
+                            Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceEvenly,
+                        ) {
+                            Text(
+                                stringResource(R.string.note_format),
+                                color = palette.primaryText,
+                                fontSize = 17.sp,
+                                fontWeight = FontWeight.Medium,
+                            )
+                            BarIcon("checklist", stringResource(R.string.note_checklist), palette) {}
+                            BarIcon("tablecells", stringResource(R.string.note_table), palette) {}
+                            BarIcon("pencil.tip", stringResource(R.string.note_handwriting), palette) {
+                                focusManager.clearFocus()
+                                handwriting = true
+                                brushBarOpen = false
+                            }
+                            BarIcon("textformat", "A", palette) {}
+                            BarIcon("bold", "B", palette) {}
+                        }
+                    }
+                } else {
+                    GlassSurface(
+                        modifier = Modifier.height(52.dp),
+                        shape = RoundedCornerShape(50),
+                        material = NavigationGlassMaterial.RegularSmall,
+                        navigationSurfaceColor = if (palette.dark) Color(0xFF3A3A3C) else Color(0xFFD1D1D6),
+                    ) {
+                        Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                            BarIcon("checklist", stringResource(R.string.note_checklist), palette) {}
+                            BarIcon("pencil.tip", stringResource(R.string.note_handwriting), palette) {
+                                handwriting = true
+                                brushBarOpen = false
+                            }
+                            BarIcon("textformat", "A", palette) {}
+                        }
+                    }
+                    Spacer(Modifier.weight(1f))
+                    GlassIconCircle(
+                        onClick = {
+                            val id = UUID.randomUUID().toString()
+                            val now = System.currentTimeMillis()
+                            store.upsertNote(
+                                NoteData(
+                                    id = id,
+                                    title = "",
+                                    created = now,
+                                    updated = now,
+                                    lines = listOf(NoteLine(id = UUID.randomUUID().toString(), text = "")),
+                                )
+                            )
+                            onNewNote(id)
+                        },
+                        size = 52.dp,
+                    ) {
+                        SfIcon("square.and.pencil", stringResource(R.string.notes_new), size = 22.dp, tint = palette.primaryText)
+                    }
+                }
             }
         }
-    }
-
-    if (handwritingOpen) {
-        HandwritingSheet(
-            palette = palette,
-            onDismiss = { handwritingOpen = false },
-            onText = { text ->
-                handwritingOpen = false
-                val newLines = text.split('\n').map { it.trim() }.filter { it.isNotEmpty() }
-                if (newLines.isNotEmpty()) {
-                    val list = working.lines.toMutableList()
-                    val added = newLines.map { NoteLine(id = UUID.randomUUID().toString(), text = it, committed = true) }
-                    list.addAll(added)
-                    apply(working.copy(lines = list), coalesceKey = null)
-                    activeLineId = added.last().id
-                }
-            },
-        )
     }
 
     errorDetail?.let { detail ->
@@ -808,6 +926,7 @@ private fun BarIcon(
     icon: String,
     description: String,
     palette: CalcPalette,
+    tint: Color = palette.primaryText,
     onClick: () -> Unit,
 ) {
     Box(
@@ -817,7 +936,17 @@ private fun BarIcon(
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        SfIcon(icon, description, size = 19.dp, tint = palette.primaryText)
+        SfIcon(icon, description, size = 19.dp, tint = tint)
+    }
+}
+
+@Composable
+private fun AccentCheckButton(onClick: () -> Unit) {
+    Box(
+        Modifier.size(40.dp).clip(CircleShape).background(Color(0xFFFF9F0A)).clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        SfIcon("checkmark", null, size = 18.dp, tint = Color.White)
     }
 }
 
