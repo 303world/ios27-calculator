@@ -209,8 +209,18 @@ fun NoteEditorScreen(
         }
         Handwriting.recognize(snapshot, density.density) { candidates, _ ->
             if (candidates != null && candidates.isNotEmpty()) {
-                inkRecognized = candidates.first()
-                inkResult = candidates.firstNotNullOfOrNull { inkResultFor(it) }
+                var chosen = candidates.first()
+                var res: String? = null
+                for (c in candidates) {
+                    val r = inkResultFor(c)
+                    if (r != null) {
+                        chosen = c
+                        res = r
+                        break
+                    }
+                }
+                inkRecognized = chosen
+                inkResult = res
             }
         }
     }
@@ -301,7 +311,8 @@ fun NoteEditorScreen(
         brushBarOpen = false
         val first = inkRecognized?.lineSequence()?.map { it.trim() }?.firstOrNull { it.isNotEmpty() }
         if (working.title.isBlank() && !first.isNullOrBlank()) {
-            apply(working.copy(title = first.take(40)), coalesceKey = null)
+            val title = if (inkResult != null) first.trimEnd('=', '＝') + "=" + inkResult else first
+            apply(working.copy(title = title.take(40)), coalesceKey = null)
         }
     }
 
