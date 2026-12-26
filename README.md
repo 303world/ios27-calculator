@@ -84,6 +84,16 @@ CI 在 GitHub Actions 上免费构建（`.github/workflows/build.yml`）：`test
 
 仓库里的 `keystore/ci.p12` 是公开的 CI 调试签名（口令 `budgetmeow`），仅用于让 CI 产物可覆盖安装。正式发布请换成你自己的密钥。
 
+## v1.6.0 更新要点（2026-12-26）
+
+- **模糊改回 Glasmio 库默认**：`progressiveBlurBackdrop` 不传 maxRadius（= 库默认 10dp）、模糊带高 = 顶栏 + 34dp（同 IosSheets 的 headerHeight+34）、`scrollEdgeContentFade` 进度用原始滚动值（不缩放）。
+- **流畅度**：backdrop 只在实际需要时录制（正在滚动到顶栏下 or 模式菜单打开）；用 `conditionalLayerBackdrop(reuseContent = true, maxCaptureHeight = …)` 只录顶栏带（菜单打开时才全屏）；竖屏也只给菜单 `LocalBlurBackdrop`（内容里的玻璃圆钮回用宿主 backdrop，不再每帧重算玻璃）。
+- **体积**：
+  - 字体 PingFang 可变字体子集化（GB2312 + 全部 UI/源码字符 + 数学符号；34.9MB → 5.0MB；缺字回落系统字体）；
+  - SF Symbols 只打包用到的 17 个符号（自建 `assets/glasmio/sfcompose/{0.sfc,index.sfc,names.sfc}`，约 104KB，替代库的 24MB 分片；build.gradle 排除全部 0..72.sfc）；
+  - `abiFilters` 只留 arm64-v8a（去掉 armeabi-v7a 的 digitalink 4.5MB）。
+  - 68.2MB → 约 26MB（字体/MLKit/Compose 已是硬成本，做不到 1/10）。
+
 ## v1.5.3 更新要点（2026-12-26）
 
 - 修复横屏把内容 backdrop 同时提供给内容里的玻璃按钮造成**递归采样**（hwui 渲染树递归崩溃/黑屏）：横屏只给菜单（LocalBlurBackdrop）提供内容 backdrop，内容里的圆钮继续用宿主 host 的 backdrop。横屏模式菜单现在能看到背后模糊的内容（截 v153_land_menu3.jpg）。

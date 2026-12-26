@@ -16,12 +16,12 @@ android {
         applicationId = "io.github.world303.ios27calculator"
         minSdk = 31
         targetSdk = 37
-        versionCode = 38
-        versionName = "1.5.3"
+        versionCode = 39
+        versionName = "1.6.0"
 
         ndk {
-            // ML Kit digital ink ships four ABIs; phones need the first two.
-            abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+            // ML Kit digital ink ships four ABIs; keep 64-bit only (smaller APK, modern phones).
+            abiFilters += listOf("arm64-v8a")
         }
     }
 
@@ -63,56 +63,16 @@ android {
     androidResources {
         // Keep only the SF Symbols shards this app and Glasmio's built-in controls use.
         ignoreAssetsPatterns += listOf(
-            "!0.sfc",
-            "!1.sfc",
-            "!2.sfc",
-            "!3.sfc",
-            "!4.sfc",
-            "!5.sfc",
-            "!6.sfc",
-            "!7.sfc",
-            "!8.sfc",
-            "!11.sfc",
-            "!12.sfc",
-            "!13.sfc",
-            "!14.sfc",
-            "!15.sfc",
-            "!16.sfc",
-            "!17.sfc",
-            "!18.sfc",
-            "!25.sfc",
-            "!27.sfc",
-            "!28.sfc",
-            "!29.sfc",
-            "!30.sfc",
-            "!31.sfc",
-            "!32.sfc",
-            "!33.sfc",
-            "!34.sfc",
-            "!35.sfc",
-            "!36.sfc",
-            "!41.sfc",
-            "!43.sfc",
-            "!47.sfc",
-            "!48.sfc",
-            "!52.sfc",
-            "!53.sfc",
-            "!54.sfc",
-            "!55.sfc",
-            "!57.sfc",
-            "!58.sfc",
-            "!59.sfc",
-            "!60.sfc",
-            "!61.sfc",
-            "!62.sfc",
-            "!63.sfc",
-            "!64.sfc",
-            "!65.sfc",
-            "!66.sfc",
-            "!67.sfc",
-            "!68.sfc",
-            "!69.sfc",
-            "!70.sfc"
+            "!0.sfc", "!1.sfc", "!2.sfc", "!3.sfc", "!4.sfc", "!5.sfc", "!6.sfc", "!7.sfc",
+            "!8.sfc", "!9.sfc", "!10.sfc", "!11.sfc", "!12.sfc", "!13.sfc", "!14.sfc", "!15.sfc",
+            "!16.sfc", "!17.sfc", "!18.sfc", "!19.sfc", "!20.sfc", "!21.sfc", "!22.sfc", "!23.sfc",
+            "!24.sfc", "!25.sfc", "!26.sfc", "!27.sfc", "!28.sfc", "!29.sfc", "!30.sfc", "!31.sfc",
+            "!32.sfc", "!33.sfc", "!34.sfc", "!35.sfc", "!36.sfc", "!37.sfc", "!38.sfc", "!39.sfc",
+            "!40.sfc", "!41.sfc", "!42.sfc", "!43.sfc", "!44.sfc", "!45.sfc", "!46.sfc", "!47.sfc",
+            "!48.sfc", "!49.sfc", "!50.sfc", "!51.sfc", "!52.sfc", "!53.sfc", "!54.sfc", "!55.sfc",
+            "!56.sfc", "!57.sfc", "!58.sfc", "!59.sfc", "!60.sfc", "!61.sfc", "!62.sfc", "!63.sfc",
+            "!64.sfc", "!65.sfc", "!66.sfc", "!67.sfc", "!68.sfc", "!69.sfc", "!70.sfc", "!71.sfc",
+            "!72.sfc"
         )
     }
 

@@ -68,6 +68,7 @@ import io.github.neoruaa.glasmio.glass.LocalBlurBackdrop
 import io.github.neoruaa.glasmio.glass.LocalGlassBackdrop
 import io.github.neoruaa.glasmio.glass.progressiveBlurBackdrop
 import io.github.neoruaa.glasmio.glass.scrollEdgeContentFade
+import io.github.neoruaa.glasmio.glass.render.backdrops.conditionalLayerBackdrop
 import io.github.neoruaa.glasmio.glass.render.backdrops.layerBackdrop
 import io.github.neoruaa.glasmio.glass.trackBackdropPosition
 import io.github.neoruaa.glasmio.glass.render.backdrops.rememberCanvasBackdrop
@@ -120,6 +121,7 @@ fun CalculatorScreen(
 ) {
     var pickerFrom by remember { mutableStateOf(false) }
     var pickerTo by remember { mutableStateOf(false) }
+    var modeMenuOpen by remember { mutableStateOf(false) }
     var pickerFromMounted by remember { mutableStateOf(false) }
     var pickerToMounted by remember { mutableStateOf(false) }
     LaunchedEffect(pickerFrom) {
@@ -183,12 +185,21 @@ fun CalculatorScreen(
             val edgeActive by remember {
                 derivedStateOf { state.mode != CalcMode.Convert && displayScroll.value > 0 }
             }
+            // The backdrop is only needed for the scroll-edge blur (while scrolled) and for the
+            // mode menu's glass (while open); otherwise skip capturing entirely so keypad
+            // animations and typing never pay for a full-screen layer.
+            val captureEnabled = edgeActive || modeMenuOpen
+            val blurZone: Dp = topBarH + 34.dp
             Box(Modifier.fillMaxSize()) {
                 Box(
                     Modifier.fillMaxSize().then(
                         if (bodyBackdrop != null) {
-                            Modifier.layerBackdrop(bodyBackdrop, reuseContent = true)
-                                .trackBackdropPosition(bodyBackdrop)
+                            Modifier.conditionalLayerBackdrop(
+                                backdrop = bodyBackdrop,
+                                captureEnabled = captureEnabled,
+                                maxCaptureHeight = if (modeMenuOpen) Dp.Unspecified else blurZone + 12.dp,
+                                reuseContent = true,
+                            ).trackBackdropPosition(bodyBackdrop)
                         } else Modifier
                     )
                 ) {
@@ -209,17 +220,18 @@ fun CalculatorScreen(
                 Box(Modifier.align(Alignment.TopCenter).fillMaxWidth()) {
                     if (chromeBackdrop != null) {
                         Box(
-                            Modifier.fillMaxWidth().height(topBarH + 40.dp)
+                            Modifier.fillMaxWidth().height(blurZone)
                                 .progressiveBlurBackdrop(
                                     backdrop = chromeBackdrop,
                                     active = edgeActive,
                                     alpha = { 1f },
-                                    maxRadius = 8.dp,
                                 )
                         )
                     }
+                    // Glasmio's own bar-edge recipe: default blur radius (10dp) with the bar
+                    // sampling the captured content. Only the modal menu samples the content —
+                    // the in-content glass buttons keep the host's cheap backdrop.
                     val sources = if (chromeBackdrop != null) arrayOf(
-                        LocalGlassBackdrop provides chromeBackdrop,
                         LocalBlurBackdrop provides chromeBackdrop,
                     ) else emptyArray()
                     CompositionLocalProvider(*sources) {
@@ -230,6 +242,7 @@ fun CalculatorScreen(
                             topExtra = statusTop,
                             onOpenHistory = onOpenHistory,
                             onOpenNotes = onOpenNotes,
+                            onMenuExpanded = { modeMenuOpen = it },
                         )
                     }
                 }
@@ -319,6 +332,7 @@ private fun ModeMenuButton(
     palette: CalcPalette,
     size: Dp,
     onOpenNotes: () -> Unit,
+    onExpandedChange: (Boolean) -> Unit = {},
 ) {
     var modeMenu by remember { mutableStateOf(false) }
     var menuGeneration by remember { mutableIntStateOf(0) }
@@ -330,8 +344,10 @@ private fun ModeMenuButton(
             onExpandedChange = { want ->
                 if (want) {
                     modeMenu = true
+                    onExpandedChange(true)
                 } else if (modeMenu) {
                     modeMenu = false
+                    onExpandedChange(false)
                     menuGeneration++
                 }
             },
@@ -403,6 +419,7 @@ private fun CalculatorTopBar(
     onOpenHistory: () -> Unit,
     onOpenNotes: () -> Unit,
     topExtra: Dp = 0.dp,
+    onMenuExpanded: (Boolean) -> Unit = {},
 ) {
     val button = if (compact) 34.dp else 40.dp
     Row(
@@ -414,7 +431,7 @@ private fun CalculatorTopBar(
     ) {
         HistoryButton(palette, button, onOpenHistory)
         Spacer(Modifier.weight(1f))
-        ModeMenuButton(state, palette, button, onOpenNotes)
+        ModeMenuButton(state, palette, button, onOpenNotes, onExpandedChange = onMenuExpanded)
     }
 }
 
@@ -748,7 +765,7 @@ private fun NumberDisplay(
         val fadePx = with(LocalDensity.current) { fadeHeight.toPx() }.coerceAtLeast(1f)
         val fadeModifier = if (fadeHeight > 0.dp) {
             Modifier.scrollEdgeContentFade(
-                progress = { (scroll.value / fadePx * 0.6f).coerceIn(0f, 1f) },
+                progress = { (scroll.value / fadePx).coerceIn(0f, 1f) },
                 headerHeight = fadeHeight,
                 solidBackgroundColor = palette.background,
             )
