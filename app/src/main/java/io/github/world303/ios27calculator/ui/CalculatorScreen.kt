@@ -11,6 +11,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -573,6 +575,7 @@ private fun NumberDisplay(
     val context = LocalContext.current
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
+    val scroll = rememberScrollState()
     // What iPhone does: the digits shrink smoothly to fit the width instead of showing
     // an ellipsis (touch-and-hold any number in the expression, then slide).
     val shownMain = when (main) {
@@ -580,70 +583,80 @@ private fun NumberDisplay(
         "Indeterminate" -> stringResource(R.string.result_indeterminate)
         else -> main
     }
-    BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 14.dp)) {
-        val availPx = with(density) { maxWidth.toPx() }
-        fun fitted(text: String, startSp: Float, minSp: Float, weight: FontWeight): TextUnit {
-            if (text.isEmpty()) return startSp.sp
+    BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 14.dp)) {
+        val availPx = constraints.maxWidth
+        fun layoutFor(text: String, startSp: Float, minSp: Float, weight: FontWeight): Pair<Float, Boolean> {
+            if (text.isEmpty()) return startSp to false
             val style = TextStyle(
                 fontFamily = CalcFontFamily,
                 fontWeight = weight,
                 fontFeatureSettings = "tnum",
                 platformStyle = PlatformTextStyle(includeFontPadding = false),
             )
-            val widthAtStart = measurer.measure(
+            val w = measurer.measure(
                 text = AnnotatedString(text),
                 style = style.copy(fontSize = startSp.sp),
                 maxLines = 1,
                 softWrap = false,
             ).size.width
-            val size = if (widthAtStart > 0 && widthAtStart > availPx) {
-                (startSp * availPx / widthAtStart).coerceAtLeast(minSp)
-            } else startSp
-            return size.sp
+            if (w <= 0 || w <= availPx) return startSp to false
+            val scaled = startSp * availPx / w
+            if (scaled >= minSp) return scaled to false
+            // Still too wide at the smallest readable size -> wrap onto multiple lines
+            // (MIUI-calculator style), scrolling vertically if it fills the display slot.
+            return minSp to true
         }
         // Measure with the same (SemiBold) weight the text is drawn with, otherwise the fit
         // under-estimates the width and long numbers overflow the screen.
-        // CJK status text (错误 / 不确定) is rendered a little larger on iPhone.
         val cjkMain = shownMain.any { it.code >= 0x2E80 }
-        val mainSize = fitted(shownMain, if (cjkMain) base * 1.04f else base, 11f, FontWeight.SemiBold)
+        val mainStart = if (cjkMain) base * 1.04f else base
+        val (mainSizeSp, mainWrap) = layoutFor(shownMain, mainStart, (base * 0.5f).coerceAtLeast(18f), FontWeight.SemiBold)
         val subStart = (base * 0.45f).coerceIn(15f, 26f)
-        val subSize = fitted(sub, subStart, 9f, FontWeight.Normal)
-        Column(
-            Modifier.fillMaxWidth(),
-            horizontalAlignment = Alignment.End,
-            verticalArrangement = Arrangement.Bottom,
+        val (subSizeSp, subWrap) = layoutFor(sub, subStart, (subStart * 0.6f).coerceAtLeast(12f), FontWeight.Normal)
+        // New lines appear below: keep the newest part visible when content grows.
+        LaunchedEffect(shownMain, sub) {
+            delay(60)
+            scroll.scrollTo(scroll.maxValue)
+        }
+        Box(
+            Modifier.fillMaxSize().verticalScroll(scroll),
+            contentAlignment = Alignment.BottomEnd,
         ) {
-            if (sub.isNotEmpty()) {
+            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.End) {
+                if (sub.isNotEmpty()) {
+                    Text(
+                        text = sub,
+                        color = if (palette.dark) Color(0xFF83838A) else palette.secondaryText,
+                        fontSize = subSizeSp.sp,
+                        lineHeight = (subSizeSp * 1.14f).sp,
+                        fontWeight = FontWeight.Normal,
+                        maxLines = if (subWrap) Int.MAX_VALUE else 1,
+                        softWrap = subWrap,
+                        overflow = TextOverflow.Clip,
+                        textAlign = TextAlign.End,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Spacer(Modifier.height(2.dp))
+                }
                 Text(
-                    text = sub,
-                    color = if (palette.dark) Color(0xFF83838A) else palette.secondaryText,
-                    fontSize = subSize,
-                    maxLines = 1,
-                    softWrap = false,
+                    text = shownMain,
+                    color = palette.primaryText,
+                    fontSize = mainSizeSp.sp,
+                    lineHeight = (mainSizeSp * 1.12f).sp,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = if (mainWrap) Int.MAX_VALUE else 1,
+                    softWrap = mainWrap,
                     overflow = TextOverflow.Clip,
                     textAlign = TextAlign.End,
-                    modifier = Modifier.fillMaxWidth(),
+                    style = TextStyle(fontFamily = CalcFontFamily, fontFeatureSettings = "tnum", platformStyle = PlatformTextStyle(includeFontPadding = false)),
+                    modifier = Modifier.fillMaxWidth().pointerInput(main) {
+                        detectTapGestures(onLongPress = {
+                            clipboard.setText(AnnotatedString(main))
+                            Toast.makeText(context, context.getString(R.string.copied), Toast.LENGTH_SHORT).show()
+                        })
+                    },
                 )
-                Spacer(Modifier.height(2.dp))
             }
-            Text(
-                text = shownMain,
-                color = palette.primaryText,
-                fontSize = mainSize,
-                lineHeight = (mainSize.value * 1.08f).sp,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-                softWrap = false,
-                overflow = TextOverflow.Clip,
-                textAlign = TextAlign.End,
-                style = TextStyle(fontFamily = CalcFontFamily, fontFeatureSettings = "tnum", platformStyle = PlatformTextStyle(includeFontPadding = false)),
-                modifier = Modifier.fillMaxWidth().pointerInput(main) {
-                    detectTapGestures(onLongPress = {
-                        clipboard.setText(AnnotatedString(main))
-                        Toast.makeText(context, context.getString(R.string.copied), Toast.LENGTH_SHORT).show()
-                    })
-                },
-            )
         }
     }
 }
