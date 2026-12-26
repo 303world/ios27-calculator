@@ -84,6 +84,12 @@ CI 在 GitHub Actions 上免费构建（`.github/workflows/build.yml`）：`test
 
 仓库里的 `keystore/ci.p12` 是公开的 CI 调试签名（口令 `budgetmeow`），仅用于让 CI 产物可覆盖安装。正式发布请换成你自己的密钥。
 
+## v1.6.5 更新要点（2026-12-26）
+
+- 修复：**过滤版 SF Symbols 资产必须带 catalog** —— 除 17 个符号 JSON 外，还需 `symbols/index.json`（34KB，权重/尺寸目录）与 `symbols/resource-selection.json.sfgz`（12KB，变体选择表），缺任何一个所有 SfIcon 都会静默回落到 Material 兜底图标（如删除键变四宫格）。已把这 19 个 payload 打进 `assets/glasmio/sfcompose/73.sfc`（150KB），实测删除键/转换菜单图标/数学笔记图标全部恢复 SF 原样。
+- 1.6.0 里加的「按需录制 backdrop / conditionalLayerBackdrop 限高」在竖屏和菜单交互下表现不稳（菜单点选变慢/像卡死），1.6.5 回退为 1.5.x 的 `layerBackdrop(reuseContent=true)` + 两个 Local 都提供，菜单与滚动模糊恢复 1.5.x 的响应。
+- 保留：模糊库默认参数（10dp / bar+34dp / 原速 fade）、字体子集化、SF 资产瘦身、arm64-only。APK 68.2MB → 22.4MB。
+
 ## v1.6.0 更新要点（2026-12-26）
 
 - **模糊改回 Glasmio 库默认**：`progressiveBlurBackdrop` 不传 maxRadius（= 库默认 10dp）、模糊带高 = 顶栏 + 34dp（同 IosSheets 的 headerHeight+34）、`scrollEdgeContentFade` 进度用原始滚动值（不缩放）。
