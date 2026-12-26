@@ -40,6 +40,7 @@ fun InkCanvas(
     result: String?,
     onAddStroke: (InkStroke) -> Unit,
     modifier: Modifier = Modifier,
+    interactive: Boolean = true,
 ) {
     val measurer = rememberTextMeasurer()
     var current by remember { mutableStateOf(listOf<Offset>()) }
@@ -48,7 +49,7 @@ fun InkCanvas(
     val latestWidth by rememberUpdatedState(inkWidthDp)
 
     Box(
-        modifier.pointerInput(Unit) {
+        modifier.then(if (!interactive) Modifier else Modifier.pointerInput(Unit) {
             detectDragGestures(
                 onDragStart = { offset -> current = listOf(offset) },
                 onDrag = { change, _ ->
@@ -70,7 +71,7 @@ fun InkCanvas(
                 },
                 onDragCancel = { current = emptyList() },
             )
-        }
+        })
     ) {
         Canvas(Modifier.fillMaxSize()) {
             fun drawStroke(pts: List<Float>, color: Color, widthDp: Float) {

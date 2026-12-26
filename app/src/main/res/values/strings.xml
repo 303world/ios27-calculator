@@ -20,7 +20,7 @@
     <string name="notes_new">New Note</string>
     <string name="notes_search">Search</string>
     <string name="notes_empty">No Notes</string>
-    <string name="note_title_placeholder">Title</string>
+    <string name="note_title_placeholder">Suggested Title: New Note</string>
     <string name="note_body_placeholder">Type or write a math expression…</string>
     <string name="note_handwriting">Handwriting</string>
     <string name="note_done">Done</string>

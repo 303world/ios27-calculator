@@ -506,6 +506,41 @@ fun NoteEditorScreen(
                         }
                     },
                 )
+                if (working.title.isBlank()) {
+                    val stamp = remember(working.created, working.updated) {
+                        val t = if (working.created > 0L) working.created else working.updated
+                        val zh = java.util.Locale.getDefault().language == "zh"
+                        java.text.SimpleDateFormat(if (zh) "yyyy年M月d日 HH:mm" else "MMMM d, yyyy h:mm a", java.util.Locale.getDefault()).format(java.util.Date(t))
+                    }
+                    Text(
+                        text = stamp,
+                        color = palette.secondaryText,
+                        fontSize = 13.sp,
+                        modifier = Modifier.padding(top = 2.dp),
+                    )
+                }
+                // The handwriting stays part of the note canvas when you switch back to typing.
+                if (working.strokes.isNotEmpty()) {
+                    var maxY = 0f
+                    working.strokes.forEach { st ->
+                        var i = 1
+                        while (i < st.pts.size) {
+                            maxY = maxOf(maxY, st.pts[i])
+                            i += 2
+                        }
+                    }
+                    val previewH = with(LocalDensity.current) { (maxY + 24f).toDp() }.coerceIn(80.dp, 520.dp)
+                    InkCanvas(
+                        strokes = working.strokes,
+                        inkColor = Color.White,
+                        inkWidthDp = 3.2f,
+                        palette = palette,
+                        result = null,
+                        onAddStroke = {},
+                        interactive = false,
+                        modifier = Modifier.fillMaxWidth().height(previewH),
+                    )
+                }
                 Spacer(Modifier.height(8.dp))
                 working.lines.forEachIndexed { index, line ->
                     key(line.id) {

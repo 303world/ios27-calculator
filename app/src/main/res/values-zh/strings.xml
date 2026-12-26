@@ -20,7 +20,7 @@
     <string name="notes_new">新建笔记</string>
     <string name="notes_search">搜索</string>
     <string name="notes_empty">无备忘录</string>
-    <string name="note_title_placeholder">标题</string>
+    <string name="note_title_placeholder">建议的标题：新备忘录</string>
     <string name="note_body_placeholder">键入或手写数学表达式…</string>
     <string name="note_handwriting">手写</string>
     <string name="note_done">完成</string>
