@@ -16,8 +16,8 @@ android {
         applicationId = "io.github.world303.ios27calculator"
         minSdk = 31
         targetSdk = 37
-        versionCode = 36
-        versionName = "1.5.1"
+        versionCode = 37
+        versionName = "1.5.2"
 
         ndk {
             // ML Kit digital ink ships four ABIs; phones need the first two.

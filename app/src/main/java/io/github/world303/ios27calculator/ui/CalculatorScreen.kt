@@ -26,6 +26,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
@@ -129,21 +131,48 @@ fun CalculatorScreen(
     Currency.revision.let { /* observe rate updates */ }
 
     CompositionLocalProvider(LocalEasterEggGate provides onOpenEasterEgg) {
-    BoxWithConstraints(modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars)) {
+    BoxWithConstraints(modifier.fillMaxSize()) {
         val landscape = maxWidth > maxHeight * 1.05f
         val dense = maxHeight < 300.dp
+        val insetsDensity = LocalDensity.current
+        val usesBackdrop = LocalGlassAppearance.current.usesBackdrop
         if (landscape) {
-            LandscapeContent(
-                state, palette,
-                onOpenHistory = onOpenHistory,
-                onOpenNotes = onOpenNotes,
-                onPickFrom = { pickerFrom = true },
-                onPickTo = { pickerTo = true },
-            )
+            // Landscape: the content itself is the glass source, so the mode menu and the
+            // round buttons sample (and blur) what is behind them, same as portrait.
+            val bodyBackdrop = if (usesBackdrop) rememberLayerBackdrop() else null
+            val chromeBackdrop = if (bodyBackdrop != null) {
+                rememberCombinedBackdrop(rememberCanvasBackdrop(palette.background), bodyBackdrop)
+            } else null
+            val sources = if (chromeBackdrop != null) arrayOf(
+                LocalGlassBackdrop provides chromeBackdrop,
+                LocalBlurBackdrop provides chromeBackdrop,
+            ) else emptyArray()
+            CompositionLocalProvider(*sources) {
+                Box(
+                    Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars).then(
+                        if (bodyBackdrop != null) {
+                            Modifier.layerBackdrop(bodyBackdrop, reuseContent = true)
+                                .trackBackdropPosition(bodyBackdrop)
+                        } else Modifier
+                    )
+                ) {
+                    LandscapeContent(
+                        state, palette,
+                        onOpenHistory = onOpenHistory,
+                        onOpenNotes = onOpenNotes,
+                        onPickFrom = { pickerFrom = true },
+                        onPickTo = { pickerTo = true },
+                    )
+                }
+            }
         } else {
-            val topBarH: Dp = if (dense) 38.dp else 52.dp
+            // Portrait is full-bleed: the display scrolls behind the status bar and the round
+            // buttons too, and the whole top strip gets the progressive blur.
+            val statusTop: Dp = with(insetsDensity) { WindowInsets.statusBars.getTop(this).toDp() }
+            val navBottom: Dp = with(insetsDensity) { WindowInsets.navigationBars.getBottom(this).toDp() }
+            val topBarRowH: Dp = if (dense) 38.dp else 52.dp
+            val topBarH: Dp = statusTop + topBarRowH
             val displayScroll = rememberScrollState()
-            val usesBackdrop = LocalGlassAppearance.current.usesBackdrop
             val bodyBackdrop = if (usesBackdrop) rememberLayerBackdrop() else null
             val chromeBackdrop = if (bodyBackdrop != null) {
                 rememberCombinedBackdrop(rememberCanvasBackdrop(palette.background), bodyBackdrop)
@@ -166,21 +195,24 @@ fun CalculatorScreen(
                         onPickFrom = { pickerFrom = true },
                         onPickTo = { pickerTo = true },
                         topInset = topBarH,
+                        bottomInset = navBottom,
                         displayScroll = displayScroll,
                     )
                 }
                 // iOS-style scroll edge: instead of a hard cut, the digits passing under the
-                // top bar (history + mode buttons) get a progressive blur (Glasmio
-                // progressiveBlurBackdrop) plus a scroll-edge fade, like Salt Player's top bar.
+                // top bar (status bar + history + mode buttons) get a progressive blur
+                // (Glasmio progressiveBlurBackdrop) plus a scroll-edge fade, like Salt Player.
+                // Glasmio's bar-edge recipe: default 10dp radius; 8dp with a longer fade tail
+                // reads closer to Apple's subtle scroll-edge.
                 Box(Modifier.align(Alignment.TopCenter).fillMaxWidth()) {
                     if (chromeBackdrop != null) {
                         Box(
-                            Modifier.fillMaxWidth().height(topBarH + 30.dp)
+                            Modifier.fillMaxWidth().height(topBarH + 40.dp)
                                 .progressiveBlurBackdrop(
                                     backdrop = chromeBackdrop,
                                     active = edgeActive,
                                     alpha = { 1f },
-                                    maxRadius = 13.dp,
+                                    maxRadius = 8.dp,
                                 )
                         )
                     }
@@ -193,6 +225,7 @@ fun CalculatorScreen(
                             state = state,
                             palette = palette,
                             compact = dense,
+                            topExtra = statusTop,
                             onOpenHistory = onOpenHistory,
                             onOpenNotes = onOpenNotes,
                         )
@@ -367,12 +400,14 @@ private fun CalculatorTopBar(
     compact: Boolean,
     onOpenHistory: () -> Unit,
     onOpenNotes: () -> Unit,
+    topExtra: Dp = 0.dp,
 ) {
     val button = if (compact) 34.dp else 40.dp
     Row(
         Modifier
             .fillMaxWidth()
-            .padding(horizontal = if (compact) 12.dp else 18.dp, vertical = if (compact) 2.dp else 6.dp),
+            .padding(horizontal = if (compact) 12.dp else 18.dp, vertical = if (compact) 2.dp else 6.dp)
+            .padding(top = topExtra),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         HistoryButton(palette, button, onOpenHistory)
@@ -388,6 +423,7 @@ private fun PortraitContent(
     onPickFrom: () -> Unit,
     onPickTo: () -> Unit,
     topInset: Dp = 0.dp,
+    bottomInset: Dp = 0.dp,
     displayScroll: ScrollState = rememberScrollState(),
 ) {
     AnimatedContent(
@@ -396,7 +432,7 @@ private fun PortraitContent(
         label = "portraitMode",
         modifier = Modifier.fillMaxSize(),
     ) { mode ->
-    Column(Modifier.fillMaxSize().padding(horizontal = 8.dp)) {
+    Column(Modifier.fillMaxSize().padding(horizontal = 8.dp).padding(bottom = bottomInset)) {
         when (mode) {
             CalcMode.Basic -> {
                 BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
@@ -710,7 +746,7 @@ private fun NumberDisplay(
         val fadePx = with(LocalDensity.current) { fadeHeight.toPx() }.coerceAtLeast(1f)
         val fadeModifier = if (fadeHeight > 0.dp) {
             Modifier.scrollEdgeContentFade(
-                progress = { (scroll.value / fadePx).coerceIn(0f, 1f) },
+                progress = { (scroll.value / fadePx * 0.6f).coerceIn(0f, 1f) },
                 headerHeight = fadeHeight,
                 solidBackgroundColor = palette.background,
             )

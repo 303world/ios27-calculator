@@ -84,6 +84,12 @@ CI 在 GitHub Actions 上免费构建（`.github/workflows/build.yml`）：`test
 
 仓库里的 `keystore/ci.p12` 是公开的 CI 调试签名（口令 `budgetmeow`），仅用于让 CI 产物可覆盖安装。正式发布请换成你自己的密钥。
 
+## v1.5.2 更新要点（2026-12-26）
+
+- 渐进模糊区域**向上延伸到状态栏**：竖屏改为全屏铺满（不再给根容器加 systemBars padding），顶栏悬浮层带上状态栏高度（`WindowInsets.statusBars`），显示区 topInset = 状态栏 + 52/38dp，底栏用 `navigationBars` 补回；滚动内容可钻到状态栏下面被一起模糊。
+- 模糊参数调轻（更接近苹果 scroll edge）：`maxRadius` 13dp → **8dp**（Glasmio 自身 bar-edge 默认 10dp），模糊带高度 topInset+40dp（原来是 topBar+30dp），scroll-edge 渐隐强度 ×0.6（原来 lib 满量 0.75）。
+- 横屏补上玻璃背景源：横屏内容也做 `layerBackdrop` + `LocalGlassBackdrop/LocalBlurBackdrop` provides（与竖屏一致），横屏的模式菜单/圆钮玻璃能采样并模糊背后的内容（之前用 App 级 host 的纯色 backdrop，没有玻璃效果）。
+
 ## v1.5.0 更新要点（2026-12-26）
 
 - **顶栏渐进模糊**：参考我们对接的 Glasmio 液态玻璃库（`Modifier.progressiveBlurBackdrop` / `scrollEdgeContentFade`，0.1.6 起的 bar edge 能力；也对照椒盐音乐式顶栏过渡）——把竖屏顶栏（历史 + 模式按钮）改为悬浮层叠在显示区上：长内容滚到顶栏下方时，顶栏区域出现**渐进模糊**（越靠顶越模糊，向下渐隐到 0）+ 内容在顶栏带内渐隐（scroll-edge fade），不再是生硬的截断；只在显示区确实有内容滚动到顶栏下面时启用（静止时零开销）。布局高度按旧值反推，键帽/显示区位置不变。
