@@ -1,6 +1,7 @@
 package io.github.world303.ios27calculator.ui
 
 import android.content.Intent
+import android.widget.Toast
 import android.graphics.BitmapFactory
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -64,6 +65,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
@@ -178,6 +180,7 @@ fun NoteEditorScreen(
     var moreMenu by remember { mutableStateOf(false) }
     var modeMenu by remember { mutableStateOf(false) }
     val focusManager = LocalFocusManager.current
+    val clipboard = LocalClipboardManager.current
     val context = LocalContext.current
     val density = LocalDensity.current
     val imeBottomPx = WindowInsets.ime.getBottom(density)
@@ -779,7 +782,8 @@ fun NoteEditorScreen(
                 // (or a solvable problem is selected) and inserts the answer when tapped.
                 val showResultChip = resultMode == 1 && activeEval?.resultText != null &&
                     !activeLine.committed && !activeEval.literal && activeEval.graphPlan == null
-                if (showGraphChip || showResultChip) {
+                val isEquation = activeLine.text.contains('=') || activeLine.text.contains('＝')
+                if (showGraphChip || showResultChip || isEquation) {
                     Row(
                         Modifier.fillMaxWidth().padding(horizontal = 18.dp).padding(bottom = 84.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -800,6 +804,12 @@ fun NoteEditorScreen(
                                 updateLine(activeLine.id, coalesce = false) {
                                     it.copy(graph = GraphSpec(UUID.randomUUID().toString(), plan.dim))
                                 }
+                            }
+                        }
+                        if (isEquation) {
+                            SuggestionChip(stringResource(R.string.copy_expression), palette) {
+                                clipboard.setText(AnnotatedString(activeLine.text))
+                                Toast.makeText(context, context.getString(R.string.copied), Toast.LENGTH_SHORT).show()
                             }
                         }
                     }
@@ -826,8 +836,8 @@ fun NoteEditorScreen(
                                 brushBarOpen = false
                             }
                             listOf(
-                                Color.White, Color(0xFFFFD60A), Color(0xFFFF453A),
-                                Color(0xFF0A84FF), Color(0xFF30D158),
+                                Color.White, Color(0xFFFFD60A), Color(0xFFFF9F0A), Color(0xFFFF453A),
+                                Color(0xFFFF2D55), Color(0xFFBF5AF2), Color(0xFF0A84FF), Color(0xFF30D158),
                             ).forEach { c ->
                                 Box(
                                     Modifier.size(44.dp).clip(CircleShape).clickable { inkColor = c },

@@ -85,4 +85,5 @@
     <string name="note_format">格式</string>
     <string name="note_checklist">清单</string>
     <string name="note_table">表格</string>
+    <string name="copy_expression">拷贝表达式</string>
 </resources>
