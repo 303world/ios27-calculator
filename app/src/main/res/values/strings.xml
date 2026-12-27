@@ -36,7 +36,7 @@
     <string name="note_results_automatic">Insert Results</string>
     <string name="note_results_suggestions">Suggest Results</string>
     <string name="note_results_never">Off</string>
-    <string name="note_light_background">Use Light Background</string>
+    <string name="note_light_background">Use Dark Background</string>
     <string name="note_solve">Solve</string>
     <string name="insert_graph">Insert Graph</string>
     <string name="insert_3d_graph">Insert 3D Graph</string>

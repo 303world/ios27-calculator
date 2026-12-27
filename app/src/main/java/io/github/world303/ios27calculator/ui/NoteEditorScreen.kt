@@ -172,6 +172,7 @@ fun NoteEditorScreen(
     var brushBarOpen by remember { mutableStateOf(false) }
     var inkRecognized by remember(noteId) { mutableStateOf<String?>(null) }
     var inkResult by remember(noteId) { mutableStateOf<String?>(null) }
+    var inkShow by remember(noteId) { mutableStateOf(false) }
     var deleteConfirm by remember { mutableStateOf(false) }
     var errorDetail by remember { mutableStateOf<String?>(null) }
     var moreMenu by remember { mutableStateOf(false) }
@@ -192,6 +193,7 @@ fun NoteEditorScreen(
     // strokes with ML Kit Digital Ink and evaluate a trailing "=" like Apple Math Notes.
     LaunchedEffect(working.strokes) {
         val strokes = working.strokes
+        inkShow = false
         if (strokes.isEmpty()) {
             inkRecognized = null
             inkResult = null
@@ -408,13 +410,14 @@ fun NoteEditorScreen(
                         checked = resultMode == 2,
                         backdrop = backdrop,
                     )
+                    // Apple's item reads "使用深色背景" and is checked while the dark paper is on.
                     GlasmioMenuItem(
                         title = stringResource(R.string.note_light_background),
                         onClick = {
                             store.updateSettings { it.copy(notesLightBackground = !it.notesLightBackground) }
                             close()
                         },
-                        checked = store.settings.notesLightBackground,
+                        checked = !store.settings.notesLightBackground,
                         backdrop = backdrop,
                     )
                     GlasmioMenuItem(
@@ -468,12 +471,18 @@ fun NoteEditorScreen(
                         inkColor = inkColor,
                         inkWidthDp = inkWidthDp,
                         palette = palette,
-                        result = inkResult,
+                        result = if (resultMode == 0 || inkShow) inkResult else null,
                         onAddStroke = { st ->
                             apply(working.copy(strokes = working.strokes + st), coalesceKey = null)
                         },
                         modifier = Modifier.fillMaxSize(),
                     )
+                    // Suggest Results: Apple offers a "解题" button and inserts the answer when tapped.
+                    if (resultMode == 1 && inkResult != null && !inkShow) {
+                        Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 84.dp)) {
+                            SuggestionChip(stringResource(R.string.note_solve), palette) { inkShow = true }
+                        }
+                    }
                 } else {
                 if (working.paper != 0) {
                     Canvas(Modifier.fillMaxSize()) {
