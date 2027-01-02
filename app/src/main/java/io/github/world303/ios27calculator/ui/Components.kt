@@ -80,14 +80,14 @@ fun calcPalette(dark: Boolean): CalcPalette = if (dark) {
         background = Color(0xFF000000),
         digitKey = Color(0xFF3A3A3C),
         functionKey = Color(0xFF5E5E62),
-        operatorKey = Color(0xFFFF9F0A),
+        operatorKey = Color(0xFFFF9300),
         sciKey = Color(0xFF3A3A3C),
         primaryText = Color.White,
         secondaryText = Color(0xFF9A9A9E),
         digitText = Color.White,
         functionText = Color.White,
         operatorText = Color.White,
-        accent = Color(0xFFFF9F0A),
+        accent = Color(0xFFFF9300),
         destructive = Color(0xFFFF453A),
     )
 } else {
@@ -96,14 +96,14 @@ fun calcPalette(dark: Boolean): CalcPalette = if (dark) {
         background = Color(0xFFF2F2F7),
         digitKey = Color(0xFFD4D4D2),
         functionKey = Color(0xFFA5A5A5),
-        operatorKey = Color(0xFFFF9F0A),
+        operatorKey = Color(0xFFFF9300),
         sciKey = Color(0xFFD4D4D2),
         primaryText = Color.Black,
         secondaryText = Color(0xFF6C6C70),
         digitText = Color.Black,
         functionText = Color.White,
         operatorText = Color.White,
-        accent = Color(0xFFFF9F0A),
+        accent = Color(0xFFFF9300),
         destructive = Color(0xFFFF3B30),
     )
 }

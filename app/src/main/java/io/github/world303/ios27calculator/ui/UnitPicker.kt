@@ -66,7 +66,7 @@ import java.text.DateFormat
 import java.util.Date
 import java.util.Locale
 
-private val UnitAccent = Color(0xFFFF9F0A)
+private val UnitAccent = Color(0xFFFF9300)
 private val SheetBg = Color(0xFF1A1A1D)
 private val StripBg = Color(0xFF0F0F11)
 private val SearchBg = Color(0xFF2B2B30)

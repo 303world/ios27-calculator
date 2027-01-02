@@ -103,7 +103,7 @@ fun HistorySheet(
                     if (entries.isNotEmpty()) {
                         Text(
                             text = stringResource(if (editing) R.string.history_done else R.string.history_edit),
-                            color = Color(0xFFFF9F0A),
+                            color = Color(0xFFFF9300),
                             fontSize = 16.sp,
                             modifier = Modifier.clickable {
                                 editing = !editing
@@ -351,8 +351,8 @@ private fun SelectionCircle(selected: Boolean) {
         Modifier
             .size(24.dp)
             .clip(CircleShape)
-            .background(if (selected) Color(0xFFFF9F0A) else Color.Transparent)
-            .border(1.5.dp, if (selected) Color(0xFFFF9F0A) else Color.White.copy(alpha = 0.4f), CircleShape),
+            .background(if (selected) Color(0xFFFF9300) else Color.Transparent)
+            .border(1.5.dp, if (selected) Color(0xFFFF9300) else Color.White.copy(alpha = 0.4f), CircleShape),
         contentAlignment = Alignment.Center,
     ) {
         if (selected) {

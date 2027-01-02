@@ -836,7 +836,7 @@ fun NoteEditorScreen(
                                 brushBarOpen = false
                             }
                             listOf(
-                                Color.White, Color(0xFFFFD60A), Color(0xFFFF9F0A), Color(0xFFFF453A),
+                                Color.White, Color(0xFFFFD60A), Color(0xFFFF9300), Color(0xFFFF453A),
                                 Color(0xFFFF2D55), Color(0xFFBF5AF2), Color(0xFF0A84FF), Color(0xFF30D158),
                             ).forEach { c ->
                                 Box(
@@ -1033,7 +1033,7 @@ private fun BarIcon(
 @Composable
 private fun AccentCheckButton(onClick: () -> Unit) {
     Box(
-        Modifier.size(40.dp).clip(CircleShape).background(Color(0xFFFF9F0A)).clickable(onClick = onClick),
+        Modifier.size(40.dp).clip(CircleShape).background(Color(0xFFFF9300)).clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         SfIcon("checkmark", null, size = 18.dp, tint = Color.White)

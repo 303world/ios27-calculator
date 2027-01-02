@@ -111,7 +111,7 @@ fun InkCanvas(
                     fontFamily = CalcFontFamily,
                     fontSize = 30.sp,
                     fontWeight = FontWeight.Medium,
-                    color = Color(0xFFFF9F0A),
+                    color = Color(0xFFFF9300),
                 )
                 val laid = measurer.measure(text = result, style = style, maxLines = 1, softWrap = false)
                 var x = maxX + 10.dp.toPx()

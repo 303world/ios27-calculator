@@ -53,7 +53,7 @@ fun EasterEggScreen(
     var formula by remember { mutableStateOf("") }
     var content by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
-    val accent = Color(0xFFFF9F0A)
+    val accent = Color(0xFFFF9300)
     val entries = store.easterEggs
 
     Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars)) {
