@@ -1,0 +1,1342 @@
+{
+ "": {
+  "en": "",
+  "zh_CN": ""
+ },
+ "%@": {
+  "en": "%@",
+  "zh_CN": "%@"
+ },
+ "%@ root of X": {
+  "en": "%@ root of X",
+  "zh_CN": "X的%@次方根"
+ },
+ "%lld": {
+  "en": "%lld",
+  "zh_CN": "%lld"
+ },
+ "0": {
+  "en": "0",
+  "zh_CN": "0"
+ },
+ "0 0": {
+  "en": "0 0",
+  "zh_CN": "0 0"
+ },
+ "1": {
+  "en": "1",
+  "zh_CN": "1"
+ },
+ "1 over x": {
+  "en": "1 over x",
+  "zh_CN": "1除以x"
+ },
+ "10 to the X": {
+  "en": "10 to the X",
+  "zh_CN": "10的X次方"
+ },
+ "2": {
+  "en": "2",
+  "zh_CN": "2"
+ },
+ "2 to the X": {
+  "en": "2 to the X",
+  "zh_CN": "2的X次方"
+ },
+ "3": {
+  "en": "3",
+  "zh_CN": "3"
+ },
+ "4": {
+  "en": "4",
+  "zh_CN": "4"
+ },
+ "5": {
+  "en": "5",
+  "zh_CN": "5"
+ },
+ "6": {
+  "en": "6",
+  "zh_CN": "6"
+ },
+ "7": {
+  "en": "7",
+  "zh_CN": "7"
+ },
+ "8": {
+  "en": "8",
+  "zh_CN": "8"
+ },
+ "9": {
+  "en": "9",
+  "zh_CN": "9"
+ },
+ "A": {
+  "en": "A",
+  "zh_CN": null
+ },
+ "ASCII value": {
+  "en": "ASCII value",
+  "zh_CN": "ASCII值"
+ },
+ "Abbreviation": {
+  "en": "Abbreviation",
+  "zh_CN": "缩写"
+ },
+ "About Calculator": {
+  "en": "About Calculator",
+  "zh_CN": "关于计算器"
+ },
+ "Add": {
+  "en": "Add",
+  "zh_CN": "加"
+ },
+ "Add (or press +)": {
+  "en": "Add (or press +)",
+  "zh_CN": "加（或按下 + 键）"
+ },
+ "Add the displayed value to the memory": {
+  "en": "Add the displayed value to the memory",
+  "zh_CN": "在记忆中加入显示值"
+ },
+ "Add to Memory": {
+  "en": "Add to Memory",
+  "zh_CN": "与记忆相加"
+ },
+ "All Clear": {
+  "en": "All Clear",
+  "zh_CN": "全部清除"
+ },
+ "All calculations will be deleted. This action cannot be undone.": {
+  "en": "All calculations will be deleted. This action cannot be undone.",
+  "zh_CN": "将删除所有运算。此操作不可撤销。"
+ },
+ "Alternate Functions": {
+  "en": "Alternate Functions",
+  "zh_CN": "其他函数"
+ },
+ "Always on Top": {
+  "en": "Always on Top",
+  "zh_CN": "始终显示在最前"
+ },
+ "Arabic Math": {
+  "en": "Arabic Math",
+  "zh_CN": "阿拉伯数学"
+ },
+ "Arabic_Toggle_Title": {
+  "en": "Arabic Math",
+  "zh_CN": "阿拉伯数学"
+ },
+ "Are you sure you want to delete %lld calculations?": {
+  "en": {
+   "value": {
+    "one": "Are you sure you want to delete this calculation?",
+    "other": "Are you sure you want to delete %lld calculations?",
+    "NSStringFormatSpecTypeKey": "NSStringPluralRuleType",
+    "NSStringFormatValueTypeKey": "lld"
+   },
+   "NSStringLocalizedFormatKey": "%#@value@"
+  },
+  "zh_CN": {
+   "value": {
+    "other": "确定要删除%lld项运算吗？",
+    "NSStringFormatSpecTypeKey": "NSStringPluralRuleType",
+    "NSStringFormatValueTypeKey": "lld"
+   },
+   "NSStringLocalizedFormatKey": "%#@value@"
+  }
+ },
+ "Are you sure you want to delete all calculations?": {
+  "en": "Are you sure you want to delete all calculations?",
+  "zh_CN": "确定要删除所有运算吗？"
+ },
+ "B": {
+  "en": "B",
+  "zh_CN": null
+ },
+ "Basic": {
+  "en": "Basic",
+  "zh_CN": "基础"
+ },
+ "Basic_Menu": {
+  "en": "Basic",
+  "zh_CN": "基础"
+ },
+ "Bitwise AND": {
+  "en": "Bitwise AND",
+  "zh_CN": "按位与"
+ },
+ "Bitwise AND (or press &)": {
+  "en": "Bitwise AND (or press &)",
+  "zh_CN": "按位与（或按下 ＆ 键）"
+ },
+ "Bitwise Exclusive OR": {
+  "en": "Bitwise Exclusive OR",
+  "zh_CN": "按位异或"
+ },
+ "Bitwise NOR": {
+  "en": "Bitwise NOR",
+  "zh_CN": "按位或非"
+ },
+ "Bitwise NOT": {
+  "en": "Bitwise NOT",
+  "zh_CN": "按位非"
+ },
+ "Bitwise NOT (1’s complement)": {
+  "en": "Bitwise NOT (1’s complement)",
+  "zh_CN": "按位非（1的补数）"
+ },
+ "Bitwise NOT (1’s complement) (or press ~)": {
+  "en": "Bitwise NOT (1’s complement) (or press ~)",
+  "zh_CN": "按位非（1的补数）（或按下 ~ 键）"
+ },
+ "Bitwise OR": {
+  "en": "Bitwise OR",
+  "zh_CN": "按位或"
+ },
+ "Bitwise OR (or press |)": {
+  "en": "Bitwise OR (or press |)",
+  "zh_CN": "按位或（或按下 | 键）"
+ },
+ "Bitwise XOR": {
+  "en": "Bitwise XOR",
+  "zh_CN": "按位异或"
+ },
+ "Bitwise XOR (or press ^)": {
+  "en": "Bitwise XOR (or press ^)",
+  "zh_CN": "按位异或（或按下 ^ 键）"
+ },
+ "Byte Flip": {
+  "en": "Byte Flip",
+  "zh_CN": "字节翻转"
+ },
+ "Byte Off": {
+  "en": "Byte Off",
+  "zh_CN": "字节关闭"
+ },
+ "Byte On": {
+  "en": "Byte On",
+  "zh_CN": "字节打开"
+ },
+ "C": {
+  "en": "C",
+  "zh_CN": null
+ },
+ "Calculate 10 to the power of a value": {
+  "en": "Calculate 10 to the power of a value",
+  "zh_CN": "计算10的数值次方"
+ },
+ "Calculate 2 to the power of a value": {
+  "en": "Calculate 2 to the power of a value",
+  "zh_CN": "计算2的数值次方"
+ },
+ "Calculate a first value to the power of a second value": {
+  "en": "Calculate a first value to the power of a second value",
+  "zh_CN": "计算第一个数值的第二个数值次方"
+ },
+ "Calculate a first value to the power of a second value (or press ^)": {
+  "en": "Calculate a first value to the power of a second value (or press ^)",
+  "zh_CN": "计算第一个数值的第二个数值次方（或按下 ^ 键）"
+ },
+ "Calculate a second value to the power of a first value": {
+  "en": "Calculate a second value to the power of a first value",
+  "zh_CN": "计算第二个数值的第一个数值次方"
+ },
+ "Calculate an arbitrary root of a value (x-th root of y)": {
+  "en": "Calculate an arbitrary root of a value (x-th root of y)",
+  "zh_CN": "计算数值的任意次方根（y的x次方根）"
+ },
+ "Calculate an arbitrary root of a value (y-th root of x)": {
+  "en": "Calculate an arbitrary root of a value (y-th root of x)",
+  "zh_CN": "计算数值的任意次方根（x的y次方根）"
+ },
+ "Calculate e to the power of a value": {
+  "en": "Calculate e to the power of a value",
+  "zh_CN": "计算e的数值次方"
+ },
+ "Calculate the cosine of a value": {
+  "en": "Calculate the cosine of a value",
+  "zh_CN": "计算数值的余弦值"
+ },
+ "Calculate the cube of a value": {
+  "en": "Calculate the cube of a value",
+  "zh_CN": "计算数值的立方"
+ },
+ "Calculate the cube root of a value": {
+  "en": "Calculate the cube root of a value",
+  "zh_CN": "计算数值的立方根"
+ },
+ "Calculate the factorial of a value": {
+  "en": "Calculate the factorial of a value",
+  "zh_CN": "计算数值的阶乘"
+ },
+ "Calculate the factorial of a value (or press !)": {
+  "en": "Calculate the factorial of a value (or press !)",
+  "zh_CN": "计算数值的阶乘（或按下 ! 键）"
+ },
+ "Calculate the hyperbolic cosine of a value": {
+  "en": "Calculate the hyperbolic cosine of a value",
+  "zh_CN": "计算数值的双曲余弦值"
+ },
+ "Calculate the hyperbolic sine of a value": {
+  "en": "Calculate the hyperbolic sine of a value",
+  "zh_CN": "计算数值的双曲正弦值"
+ },
+ "Calculate the hyperbolic tangent of a value": {
+  "en": "Calculate the hyperbolic tangent of a value",
+  "zh_CN": "计算数值的双曲正切值"
+ },
+ "Calculate the inverse cosine of a value": {
+  "en": "Calculate the inverse cosine of a value",
+  "zh_CN": "计算数值的反余弦值"
+ },
+ "Calculate the inverse hyperbolic cosine of a value": {
+  "en": "Calculate the inverse hyperbolic cosine of a value",
+  "zh_CN": "计算数值的反双曲余弦值"
+ },
+ "Calculate the inverse hyperbolic sine of a value": {
+  "en": "Calculate the inverse hyperbolic sine of a value",
+  "zh_CN": "计算数值的反双曲正弦值"
+ },
+ "Calculate the inverse hyperbolic tangent of a value": {
+  "en": "Calculate the inverse hyperbolic tangent of a value",
+  "zh_CN": "计算数值的反双曲正切值"
+ },
+ "Calculate the inverse sine of a value": {
+  "en": "Calculate the inverse sine of a value",
+  "zh_CN": "计算数值的反正弦值"
+ },
+ "Calculate the inverse tangent of a value": {
+  "en": "Calculate the inverse tangent of a value",
+  "zh_CN": "计算数值的反正切值"
+ },
+ "Calculate the logarithm to an arbitrary base of a value": {
+  "en": "Calculate the logarithm to an arbitrary base of a value",
+  "zh_CN": "以任意值为底数，计算数值的对数"
+ },
+ "Calculate the logarithm to base 10 of a value": {
+  "en": "Calculate the logarithm to base 10 of a value",
+  "zh_CN": "以10为底数，计算数值的对数"
+ },
+ "Calculate the logarithm to base 2 of a value": {
+  "en": "Calculate the logarithm to base 2 of a value",
+  "zh_CN": "以2为底数，计算数值的对数"
+ },
+ "Calculate the modulo (remainder) of a value divided by a second value": {
+  "en": "Calculate the modulo (remainder) of a value divided by a second value",
+  "zh_CN": "计算数值除以第二个数值后的模数（余数）"
+ },
+ "Calculate the modulo (remainder) of a value divided by a second value (or press %)": {
+  "en": "Calculate the modulo (remainder) of a value divided by a second value (or press %)",
+  "zh_CN": "计算数值除以第二个数值后的模数（余数）（或按下 % 键）"
+ },
+ "Calculate the natural logarithm of a value": {
+  "en": "Calculate the natural logarithm of a value",
+  "zh_CN": "计算数值的自然对数"
+ },
+ "Calculate the natural logarithm of a value (or press e)": {
+  "en": "Calculate the natural logarithm of a value (or press e)",
+  "zh_CN": "计算数值的自然对数（或按下e键）"
+ },
+ "Calculate the reciprocal of a value": {
+  "en": "Calculate the reciprocal of a value",
+  "zh_CN": "计算数值的倒数"
+ },
+ "Calculate the sine of a value": {
+  "en": "Calculate the sine of a value",
+  "zh_CN": "计算数值的正弦值"
+ },
+ "Calculate the square of a value": {
+  "en": "Calculate the square of a value",
+  "zh_CN": "计算数值的平方"
+ },
+ "Calculate the square root of a value": {
+  "en": "Calculate the square root of a value",
+  "zh_CN": "计算数值的平方根"
+ },
+ "Calculate the square root of a value (or press Option-V)": {
+  "en": "Calculate the square root of a value (or press Option-V)",
+  "zh_CN": "计算数值的平方根（或按下Option-V键）"
+ },
+ "Calculate the tangent of a value": {
+  "en": "Calculate the tangent of a value",
+  "zh_CN": "计算数值的正切值"
+ },
+ "Calculator": {
+  "en": "Calculator",
+  "zh_CN": "计算器"
+ },
+ "Calculator cannot convert currencies because you are not connected to the Internet.": {
+  "en": "Calculator cannot convert currencies because you are not connected to the Internet.",
+  "zh_CN": "“计算器”无法转换货币，因为尚未接入互联网。"
+ },
+ "Cancel": {
+  "en": "Cancel",
+  "zh_CN": "取消"
+ },
+ "Category": {
+  "en": "Category",
+  "zh_CN": "类别"
+ },
+ "Change Calculator mode": {
+  "en": "Change Calculator mode",
+  "zh_CN": "更改计算器模式"
+ },
+ "Change Mode": {
+  "en": "Change Mode",
+  "zh_CN": "更改模式"
+ },
+ "Change Sign": {
+  "en": "Change Sign",
+  "zh_CN": "更改正负号"
+ },
+ "Change angular units to degrees": {
+  "en": "Change angular units to degrees",
+  "zh_CN": "将角度单位更改为度"
+ },
+ "Change angular units to radians": {
+  "en": "Change angular units to radians",
+  "zh_CN": "将角度单位更改为弧度"
+ },
+ "Change sign of a value": {
+  "en": "Change sign of a value",
+  "zh_CN": "更改数值符号"
+ },
+ "Change sign of a value (or press Option-Minus [-])": {
+  "en": "Change sign of a value (or press Option-Minus [-])",
+  "zh_CN": "更改数值符号（或按下Option-减号键 [-]）"
+ },
+ "Change unit": {
+  "en": "Change unit",
+  "zh_CN": "更改单位"
+ },
+ "Check the spelling or try a new search.": {
+  "en": "Check the spelling or try a new search.",
+  "zh_CN": "检查拼写或尝试新搜索词。"
+ },
+ "Clear": {
+  "en": "Clear",
+  "zh_CN": "清除"
+ },
+ "Clear (or press Escape)": {
+  "en": "Clear (or press Escape)",
+  "zh_CN": "清除（或按下Escape键）"
+ },
+ "Clear All": {
+  "en": "Clear All",
+  "zh_CN": "全部清除"
+ },
+ "Clear History": {
+  "en": "Clear History",
+  "zh_CN": "清除历史记录"
+ },
+ "Clear Memory": {
+  "en": "Clear Memory",
+  "zh_CN": "清除记忆"
+ },
+ "Clear all (or press Escape)": {
+  "en": "Clear all (or press Escape)",
+  "zh_CN": "全部清除（或按下Escape键）"
+ },
+ "Clear the memory": {
+  "en": "Clear the memory",
+  "zh_CN": "清除记忆"
+ },
+ "Close Parenthesis": {
+  "en": "Close Parenthesis",
+  "zh_CN": "右括号"
+ },
+ "Close parenthesis": {
+  "en": "Close parenthesis",
+  "zh_CN": "右括号"
+ },
+ "Comma": {
+  "en": "Comma",
+  "zh_CN": "逗号"
+ },
+ "Convert": {
+  "en": "Convert",
+  "zh_CN": "转换"
+ },
+ "Convert_Toggle_Title": {
+  "en": "Convert",
+  "zh_CN": "转换"
+ },
+ "Copied": {
+  "en": "Copied",
+  "zh_CN": "已拷贝"
+ },
+ "Copy": {
+  "en": "Copy",
+  "zh_CN": "拷贝"
+ },
+ "Copy Expression": {
+  "en": "Copy Expression",
+  "zh_CN": "拷贝表达式"
+ },
+ "Copy Last Result": {
+  "en": "Copy Last Result",
+  "zh_CN": "拷贝上个结果"
+ },
+ "Copy Result": {
+  "en": "Copy Result",
+  "zh_CN": "拷贝结果"
+ },
+ "Copy expression to clipboard": {
+  "en": "Copy expression to clipboard",
+  "zh_CN": "将表达式拷贝至剪贴板"
+ },
+ "Copy result to clipboard": {
+  "en": "Copy result to clipboard",
+  "zh_CN": "将结果拷贝至剪贴板"
+ },
+ "Copy “%@”": {
+  "en": "Copy “%@”",
+  "zh_CN": "拷贝“%@”"
+ },
+ "Cosine": {
+  "en": "Cosine",
+  "zh_CN": "余弦"
+ },
+ "Create a Math Note, open scientific calculator, or do quick unit conversions.": {
+  "en": "Create a Math Note, open scientific calculator, or do quick unit conversions.",
+  "zh_CN": "创建数学笔记，打开科学计算器或进行快速单位换算。"
+ },
+ "Cube Root": {
+  "en": "Cube Root",
+  "zh_CN": "立方根"
+ },
+ "Cube Root of x": {
+  "en": "Cube Root of x",
+  "zh_CN": "x的立方根"
+ },
+ "Currency Rates Unavailable": {
+  "en": "Currency Rates Unavailable",
+  "zh_CN": "汇率不可用"
+ },
+ "Currency rates unavailable": {
+  "en": "Currency rates unavailable",
+  "zh_CN": "汇率不可用"
+ },
+ "D": {
+  "en": "D",
+  "zh_CN": null
+ },
+ "Debug": {
+  "en": "Debug",
+  "zh_CN": "调试"
+ },
+ "Debug Menu": {
+  "en": "Debug Menu",
+  "zh_CN": "调试菜单"
+ },
+ "Decimal Places": {
+  "en": "Decimal Places",
+  "zh_CN": "小数位数"
+ },
+ "Degrees": {
+  "en": "Degrees",
+  "zh_CN": "度数"
+ },
+ "Delete": {
+  "en": "Delete",
+  "zh_CN": "删除"
+ },
+ "Delete (%lld)": {
+  "en": "Delete (%lld)",
+  "zh_CN": "删除(%lld)"
+ },
+ "Delete All": {
+  "en": "Delete All",
+  "zh_CN": "全部删除"
+ },
+ "Delete the last digit or operation entered (long press to delete all)": {
+  "en": "Delete the last digit or operation entered (long press to delete all)",
+  "zh_CN": "删除输入的上个数字或操作（长按全部删除）"
+ },
+ "Divide": {
+  "en": "Divide",
+  "zh_CN": "除"
+ },
+ "Divide (or press /)": {
+  "en": "Divide (or press /)",
+  "zh_CN": "除（或按下 / 键）"
+ },
+ "Done": {
+  "en": "Done",
+  "zh_CN": "完成"
+ },
+ "Drop": {
+  "en": "Drop",
+  "zh_CN": "丢弃"
+ },
+ "E": {
+  "en": "E",
+  "zh_CN": null
+ },
+ "Edit field": {
+  "en": "Edit field",
+  "zh_CN": "编辑字段"
+ },
+ "Enter": {
+  "en": "Enter",
+  "zh_CN": "输入"
+ },
+ "Enter Exponent": {
+  "en": "Enter Exponent",
+  "zh_CN": "输入指数"
+ },
+ "Enter e (2.71828…)": {
+  "en": "Enter e (2.71828…)",
+  "zh_CN": "输入e (2.71828…)"
+ },
+ "Enter exponent for a value (scientific notation)": {
+  "en": "Enter exponent for a value (scientific notation)",
+  "zh_CN": "输入数值的指数（科学记数法）"
+ },
+ "Enter exponent for a value (scientific notation) (or press Shift-E)": {
+  "en": "Enter exponent for a value (scientific notation) (or press Shift-E)",
+  "zh_CN": "输入数值的指数（科学记数法）（或按下Shift-E键）"
+ },
+ "Enter pi (3.14159…)": {
+  "en": "Enter pi (3.14159…)",
+  "zh_CN": "输入pi (3.14159…)"
+ },
+ "Enter pi (3.14159…) (or press p)": {
+  "en": "Enter pi (3.14159…) (or press p)",
+  "zh_CN": "输入pi (3.14159…)（或按下p键）"
+ },
+ "Enter the value onto the stack": {
+  "en": "Enter the value onto the stack",
+  "zh_CN": "在堆栈上输入数值"
+ },
+ "Enter the value onto the stack (or press Return)": {
+  "en": "Enter the value onto the stack (or press Return)",
+  "zh_CN": "在堆栈上输入数值（或按下Return键）"
+ },
+ "Enter 𝑒 (2.71828…)": {
+  "en": "Enter 𝑒 (2.71828…)",
+  "zh_CN": "输入𝑒 (2.71828…)"
+ },
+ "Equals": {
+  "en": "Equals",
+  "zh_CN": "等于"
+ },
+ "Equals (or press Return)": {
+  "en": "Equals (or press Return)",
+  "zh_CN": "等于（或按下Return键）"
+ },
+ "Exponential": {
+  "en": "Exponential",
+  "zh_CN": "指数"
+ },
+ "F": {
+  "en": "F",
+  "zh_CN": null
+ },
+ "FF": {
+  "en": "FF",
+  "zh_CN": null
+ },
+ "Flip 16-bit words (0xABCD1234 becomes 0x1234ABCD)": {
+  "en": "Flip 16-bit words (0xABCD1234 becomes 0x1234ABCD)",
+  "zh_CN": "翻转16位字词（0xABCD1234变为0x1234ABCD）"
+ },
+ "Flip bytes (0xABCD becomes 0xCDAB)": {
+  "en": "Flip bytes (0xABCD becomes 0xCDAB)",
+  "zh_CN": "翻转字节（0xABCD变为0xCDAB）"
+ },
+ "Generate a random number between 0 and 1": {
+  "en": "Generate a random number between 0 and 1",
+  "zh_CN": "生成介于0和1之间的随机数值"
+ },
+ "Hexadecimal": {
+  "en": "Hexadecimal",
+  "zh_CN": "十六进制"
+ },
+ "Hide Binary": {
+  "en": "Hide Binary",
+  "zh_CN": "隐藏二进制"
+ },
+ "Hide History": {
+  "en": "Hide History",
+  "zh_CN": "隐藏历史记录"
+ },
+ "Hide Thousands Separator": {
+  "en": "Hide Thousands Separator",
+  "zh_CN": "隐藏千位分隔符"
+ },
+ "History": {
+  "en": "History",
+  "zh_CN": "历史记录"
+ },
+ "Hyperbolic Cosine": {
+  "en": "Hyperbolic Cosine",
+  "zh_CN": "双曲余弦"
+ },
+ "Hyperbolic Sine": {
+  "en": "Hyperbolic Sine",
+  "zh_CN": "双曲正弦"
+ },
+ "Hyperbolic Tangent": {
+  "en": "Hyperbolic Tangent",
+  "zh_CN": "双曲正切"
+ },
+ "Input": {
+  "en": "Input",
+  "zh_CN": "输入"
+ },
+ "Input Unit": {
+  "en": "Input Unit",
+  "zh_CN": "输入单位"
+ },
+ "Input, %@ %@, result %@ %@": {
+  "en": "Input, %1$@ %2$@, result %3$@ %4$@",
+  "zh_CN": "输入，%1$@%2$@，结果%3$@%4$@"
+ },
+ "Input, %@, conversion result, %@": {
+  "en": "Input, %1$@, conversion result, %2$@",
+  "zh_CN": "输入，%1$@，换算结果，%2$@"
+ },
+ "Input, %@, result, %@": {
+  "en": "Input, %1$@, result, %2$@",
+  "zh_CN": "输入，%1$@，结果，%2$@"
+ },
+ "Install": {
+  "en": "Install",
+  "zh_CN": "安装"
+ },
+ "Inverse Cosine": {
+  "en": "Inverse Cosine",
+  "zh_CN": "反余弦"
+ },
+ "Inverse Hyperbolic Cosine": {
+  "en": "Inverse Hyperbolic Cosine",
+  "zh_CN": "反双曲余弦"
+ },
+ "Inverse Hyperbolic Sine": {
+  "en": "Inverse Hyperbolic Sine",
+  "zh_CN": "反双曲正弦"
+ },
+ "Inverse Hyperbolic Tangent": {
+  "en": "Inverse Hyperbolic Tangent",
+  "zh_CN": "反双曲正切"
+ },
+ "Inverse Sine": {
+  "en": "Inverse Sine",
+  "zh_CN": "反正弦"
+ },
+ "Inverse Tangent": {
+  "en": "Inverse Tangent",
+  "zh_CN": "反正切"
+ },
+ "Last Expression": {
+  "en": "Last Expression",
+  "zh_CN": "上个表达式"
+ },
+ "Log Base %@": {
+  "en": "Log Base %@",
+  "zh_CN": "以%@为底的对数"
+ },
+ "Log Base 10": {
+  "en": "Log Base 10",
+  "zh_CN": "以10为底的对数"
+ },
+ "Log Base 2": {
+  "en": "Log Base 2",
+  "zh_CN": "以2为底的对数"
+ },
+ "Log Base y": {
+  "en": "Log Base y",
+  "zh_CN": "以y为底的对数"
+ },
+ "Math Notes": {
+  "en": "Math Notes",
+  "zh_CN": "数学笔记"
+ },
+ "Math Notes Unavailable": {
+  "en": "Math Notes Unavailable",
+  "zh_CN": "数学笔记不可用"
+ },
+ "Math Notes…": {
+  "en": "Math Notes…",
+  "zh_CN": "数学笔记…"
+ },
+ "Math_Menu": {
+  "en": "Math Notes",
+  "zh_CN": "数学笔记"
+ },
+ "Memory": {
+  "en": "Memory",
+  "zh_CN": "记忆"
+ },
+ "Minus": {
+  "en": "Minus",
+  "zh_CN": "减"
+ },
+ "Mode": {
+  "en": "Mode",
+  "zh_CN": "模式"
+ },
+ "Mode Menu": {
+  "en": "Mode Menu",
+  "zh_CN": "模式菜单"
+ },
+ "Modulo": {
+  "en": "Modulo",
+  "zh_CN": "模数"
+ },
+ "Modulus": {
+  "en": "Modulus",
+  "zh_CN": "模数"
+ },
+ "Multiply": {
+  "en": "Multiply",
+  "zh_CN": "乘"
+ },
+ "Multiply (or press *)": {
+  "en": "Multiply (or press *)",
+  "zh_CN": "乘（或按下 * 键）"
+ },
+ "Natural Log": {
+  "en": "Natural Log",
+  "zh_CN": "自然对数"
+ },
+ "Negate": {
+  "en": "Negate",
+  "zh_CN": "求反"
+ },
+ "Negate value (2’s complement)": {
+  "en": "Negate value (2’s complement)",
+  "zh_CN": "取数值的负值（2的补数）"
+ },
+ "No History": {
+  "en": "No History",
+  "zh_CN": "无历史记录"
+ },
+ "No Internet Connection": {
+  "en": "No Internet Connection",
+  "zh_CN": "无互联网连接"
+ },
+ "No Results for “%@“": {
+  "en": "No Results for “%@”",
+  "zh_CN": "未找到“%@”的相关结果"
+ },
+ "None": {
+  "en": "None",
+  "zh_CN": "无"
+ },
+ "Number of History Items": {
+  "en": "Number of History Items",
+  "zh_CN": "历史记录项目数"
+ },
+ "OK": {
+  "en": "OK",
+  "zh_CN": "好"
+ },
+ "Open Notes": {
+  "en": "Open Notes",
+  "zh_CN": "打开备忘录"
+ },
+ "Open Parenthesis": {
+  "en": "Open Parenthesis",
+  "zh_CN": "左括号"
+ },
+ "Open parenthesis": {
+  "en": "Open parenthesis",
+  "zh_CN": "左括号"
+ },
+ "Parentheses": {
+  "en": "Parentheses",
+  "zh_CN": "括号"
+ },
+ "Percent": {
+  "en": "Percent",
+  "zh_CN": "百分比"
+ },
+ "Percent (or press %)": {
+  "en": "Percent (or press %)",
+  "zh_CN": "百分比（或按下%键）"
+ },
+ "Pi": {
+  "en": "Pi",
+  "zh_CN": "圆周率"
+ },
+ "Please install Notes app to use this mode.": {
+  "en": "Please install Notes app to use this mode.",
+  "zh_CN": "请安装“备忘录”App以使用此模式。"
+ },
+ "Plus": {
+  "en": "Plus",
+  "zh_CN": "加"
+ },
+ "Point": {
+  "en": "Point",
+  "zh_CN": "点"
+ },
+ "Point Separator": {
+  "en": "Point Separator",
+  "zh_CN": "点分隔符"
+ },
+ "Previous 30 Days": {
+  "en": "Previous 30 Days",
+  "zh_CN": "过去30天"
+ },
+ "Previous 7 Days": {
+  "en": "Previous 7 Days",
+  "zh_CN": "过去7天"
+ },
+ "Programmer": {
+  "en": "Programmer",
+  "zh_CN": "程序员"
+ },
+ "Programmer Mode Unavailable": {
+  "en": "Programmer Mode Unavailable",
+  "zh_CN": "程序员模式不可用"
+ },
+ "Programmer_Menu": {
+  "en": "Programmer",
+  "zh_CN": "程序员"
+ },
+ "RPN Mode": {
+  "en": "RPN Mode",
+  "zh_CN": "RPN模式"
+ },
+ "RPN Mode Off": {
+  "en": "RPN Mode Off",
+  "zh_CN": "RPN模式已关闭"
+ },
+ "RPN Mode On": {
+  "en": "RPN Mode On",
+  "zh_CN": "RPN模式已打开"
+ },
+ "RPN Mode Unavailable": {
+  "en": "RPN Mode Unavailable",
+  "zh_CN": "RPN模式不可用"
+ },
+ "RPN_Mode_App_Menu": {
+  "en": "RPN Mode",
+  "zh_CN": "RPN模式"
+ },
+ "Rad": {
+  "en": "Rad",
+  "zh_CN": "Rad"
+ },
+ "Radians": {
+  "en": "Radians",
+  "zh_CN": "弧度"
+ },
+ "Random Number": {
+  "en": "Random Number",
+  "zh_CN": "随机数"
+ },
+ "Recall Memory": {
+  "en": "Recall Memory",
+  "zh_CN": "读取记忆"
+ },
+ "Recall the value stored in the memory": {
+  "en": "Recall the value stored in the memory",
+  "zh_CN": "读取储存在记忆中的值"
+ },
+ "Recent Units": {
+  "en": "Recent Units",
+  "zh_CN": "最近所选单位"
+ },
+ "Reciprocal": {
+  "en": "Reciprocal",
+  "zh_CN": "倒数"
+ },
+ "Remove the bottom value from the stack": {
+  "en": "Remove the bottom value from the stack",
+  "zh_CN": "从堆栈移除底部数值"
+ },
+ "Remove the bottom value from the stack (or press Command-Delete)": {
+  "en": "Remove the bottom value from the stack (or press Command-Delete)",
+  "zh_CN": "从堆栈移除底部数值（或按下Command-Delete键）"
+ },
+ "Result": {
+  "en": "Result",
+  "zh_CN": "结果"
+ },
+ "Result Unit": {
+  "en": "Result Unit",
+  "zh_CN": "结果单位"
+ },
+ "Result, %@": {
+  "en": "Result, %@",
+  "zh_CN": "结果，%@"
+ },
+ "Rotate left": {
+  "en": "Rotate left",
+  "zh_CN": "向左旋转"
+ },
+ "Rotate right": {
+  "en": "Rotate right",
+  "zh_CN": "向右旋转"
+ },
+ "Rotate stack down": {
+  "en": "Rotate stack down",
+  "zh_CN": "向下旋转堆栈"
+ },
+ "Rotate stack up": {
+  "en": "Rotate stack up",
+  "zh_CN": "向上旋转堆栈"
+ },
+ "Rotate the contents of the stack down": {
+  "en": "Rotate the contents of the stack down",
+  "zh_CN": "向下旋转堆栈内容"
+ },
+ "Rotate the contents of the stack down (or press Command-Down Arrow)": {
+  "en": "Rotate the contents of the stack down (or press Command-Down Arrow)",
+  "zh_CN": "向下旋转堆栈内容（或按下Command-下箭头键）"
+ },
+ "Rotate the contents of the stack up": {
+  "en": "Rotate the contents of the stack up",
+  "zh_CN": "向上旋转堆栈内容"
+ },
+ "Rotate the contents of the stack up (or press Command-Up Arrow)": {
+  "en": "Rotate the contents of the stack up (or press Command-Up Arrow)",
+  "zh_CN": "向上旋转堆栈内容（或按下Command-上箭头键）"
+ },
+ "Rotate value by 1 bit to the left": {
+  "en": "Rotate value by 1 bit to the left",
+  "zh_CN": "将数值向左旋转1位"
+ },
+ "Rotate value by 1 bit to the right": {
+  "en": "Rotate value by 1 bit to the right",
+  "zh_CN": "将数值向右旋转1位"
+ },
+ "Scientific": {
+  "en": "Scientific",
+  "zh_CN": "科学"
+ },
+ "Scientific Mode Unavailable": {
+  "en": "Scientific Mode Unavailable",
+  "zh_CN": "科学模式不可用"
+ },
+ "Scientific Notation": {
+  "en": "Scientific Notation",
+  "zh_CN": "科学记数法"
+ },
+ "Scientific_Menu": {
+  "en": "Scientific",
+  "zh_CN": "科学"
+ },
+ "Search all units": {
+  "en": "Search all units",
+  "zh_CN": "搜索所有单位"
+ },
+ "Secondary Functions": {
+  "en": "Secondary Functions",
+  "zh_CN": "第二功能"
+ },
+ "Select a base to change the current base of the numbers": {
+  "en": "Select a base to change the current base of the numbers",
+  "zh_CN": "选择一个基数改变当前数字的进制"
+ },
+ "Shift Left": {
+  "en": "Shift Left",
+  "zh_CN": "左移"
+ },
+ "Shift Left by Y Bits": {
+  "en": "Shift Left by Y Bits",
+  "zh_CN": "左移Y位"
+ },
+ "Shift Right": {
+  "en": "Shift Right",
+  "zh_CN": "右移"
+ },
+ "Shift Right by Y Bits": {
+  "en": "Shift Right by Y Bits",
+  "zh_CN": "右移Y位"
+ },
+ "Shift value by 1 bit to the left": {
+  "en": "Shift value by 1 bit to the left",
+  "zh_CN": "将数值向左移动1位"
+ },
+ "Shift value by 1 bit to the left (or press <)": {
+  "en": "Shift value by 1 bit to the left (or press <)",
+  "zh_CN": "将数值向左移动1位（或按下 < 键）"
+ },
+ "Shift value by 1 bit to the right": {
+  "en": "Shift value by 1 bit to the right",
+  "zh_CN": "将数值向右移动1位"
+ },
+ "Shift value by 1 bit to the right (or press >)": {
+  "en": "Shift value by 1 bit to the right (or press >)",
+  "zh_CN": "将数值向右移动1位（或按下 > 键）"
+ },
+ "Shift value by a number of bits to the left": {
+  "en": "Shift value by a number of bits to the left",
+  "zh_CN": "将数值向左移动特定位数"
+ },
+ "Shift value by a number of bits to the right": {
+  "en": "Shift value by a number of bits to the right",
+  "zh_CN": "将数值向右移动特定位数"
+ },
+ "Show Binary": {
+  "en": "Show Binary",
+  "zh_CN": "显示二进制"
+ },
+ "Show History": {
+  "en": "Show History",
+  "zh_CN": "显示历史记录"
+ },
+ "Show Thousands Separator": {
+  "en": "Show Thousands Separator",
+  "zh_CN": "显示千位分隔符"
+ },
+ "Show alternate functions for some buttons": {
+  "en": "Show alternate functions for some buttons",
+  "zh_CN": "显示部分按钮的其他函数"
+ },
+ "Show alternate functions for some buttons (or hold Shift)": {
+  "en": "Show alternate functions for some buttons (or hold Shift)",
+  "zh_CN": "显示部分按钮的其他函数（或按住Shift键）"
+ },
+ "Sine": {
+  "en": "Sine",
+  "zh_CN": "正弦"
+ },
+ "Square Root": {
+  "en": "Square Root",
+  "zh_CN": "平方根"
+ },
+ "Square Root of x": {
+  "en": "Square Root of x",
+  "zh_CN": "x的平方根"
+ },
+ "Subtract": {
+  "en": "Subtract",
+  "zh_CN": "减"
+ },
+ "Subtract (or press -)": {
+  "en": "Subtract (or press -)",
+  "zh_CN": "减（或按下 - 键）"
+ },
+ "Subtract from Memory": {
+  "en": "Subtract from Memory",
+  "zh_CN": "从记忆减去"
+ },
+ "Subtract the displayed value from the memory": {
+  "en": "Subtract the displayed value from the memory",
+  "zh_CN": "从记忆中减去显示值"
+ },
+ "Success": {
+  "en": "Success",
+  "zh_CN": "成功"
+ },
+ "Swap": {
+  "en": "Swap",
+  "zh_CN": "交换"
+ },
+ "Swap Units": {
+  "en": "Swap Units",
+  "zh_CN": "交换单位"
+ },
+ "Swap the bottom two values on the stack": {
+  "en": "Swap the bottom two values on the stack",
+  "zh_CN": "交换堆栈底部两个数值"
+ },
+ "Swap the bottom two values on the stack (or press Command-E)": {
+  "en": "Swap the bottom two values on the stack (or press Command-E)",
+  "zh_CN": "交换堆栈底部两个数值（或按下Command-E键）"
+ },
+ "Tangent": {
+  "en": "Tangent",
+  "zh_CN": "正切"
+ },
+ "These %lld calculations will be deleted. This action cannot be undone.": {
+  "en": {
+   "value": {
+    "one": "This calculation will be deleted. This action cannot be undone.",
+    "other": "These %lld calculations will be deleted. This action cannot be undone.",
+    "NSStringFormatSpecTypeKey": "NSStringPluralRuleType",
+    "NSStringFormatValueTypeKey": "lld"
+   },
+   "NSStringLocalizedFormatKey": "%#@value@"
+  },
+  "zh_CN": {
+   "value": {
+    "other": "这%lld项运算将被删除。此操作不可撤销。",
+    "NSStringFormatSpecTypeKey": "NSStringPluralRuleType",
+    "NSStringFormatValueTypeKey": "lld"
+   },
+   "NSStringLocalizedFormatKey": "%#@value@"
+  }
+ },
+ "This action cannot be undone.": {
+  "en": "This action cannot be undone.",
+  "zh_CN": "此操作不能撤销。"
+ },
+ "This feature is controlled by a profile.": {
+  "en": "This feature is controlled by a profile.",
+  "zh_CN": "此功能受描述文件控制。"
+ },
+ "Times": {
+  "en": "Times",
+  "zh_CN": "乘"
+ },
+ "To use Math Notes, you must review and accept the Privacy Disclosure for Notes.": {
+  "en": "To use Math Notes, you must review and accept the Privacy Disclosure for Notes.",
+  "zh_CN": "若要使用数学笔记，你必须查看并接受“备忘录隐私披露”。"
+ },
+ "Today": {
+  "en": "Today",
+  "zh_CN": "今天"
+ },
+ "Toggle display of binary view": {
+  "en": "Toggle display of binary view",
+  "zh_CN": "切换二进制显示"
+ },
+ "Toggle to show ASCII or Unicode value": {
+  "en": "Toggle to show ASCII or Unicode value",
+  "zh_CN": "切换为显示ASCII或Unicode值"
+ },
+ "Unable to connect to the App Store. Please check your connection and try again.": {
+  "en": "Unable to connect to the App Store. Please check your connection and try again.",
+  "zh_CN": "无法连接App Store。请检查连接并重试。"
+ },
+ "Unicode value": {
+  "en": "Unicode value",
+  "zh_CN": "Unicode值"
+ },
+ "Unit": {
+  "en": "Unit",
+  "zh_CN": "单位"
+ },
+ "Unit Conversion": {
+  "en": "Unit Conversion",
+  "zh_CN": "单位转换"
+ },
+ "Unit Conversion Off": {
+  "en": "Unit Conversion Off",
+  "zh_CN": "单位换算已关闭"
+ },
+ "Unit Conversion On": {
+  "en": "Unit Conversion On",
+  "zh_CN": "单位换算已打开"
+ },
+ "Unit Conversion Unavailable": {
+  "en": "Unit Conversion Unavailable",
+  "zh_CN": "单位转换不可用"
+ },
+ "Units": {
+  "en": "Units",
+  "zh_CN": "单位"
+ },
+ "Unlock device to view history": {
+  "en": {
+   "NSStringDeviceSpecificRuleType": {
+    "ipad": "Unlock iPad to view history",
+    "iphone": "Unlock iPhone to view history",
+    "mac": "Unlock Mac to view history",
+    "other": "Unlock device to view history"
+   }
+  },
+  "zh_CN": {
+   "NSStringDeviceSpecificRuleType": {
+    "ipad": "解锁iPad查看历史记录",
+    "iphone": "解锁iPhone查看历史记录",
+    "mac": "解锁Mac查看历史记录",
+    "other": "解锁设备查看历史记录"
+   }
+  }
+ },
+ "Updated %@": {
+  "en": "Updated %@",
+  "zh_CN": "%@更新"
+ },
+ "Word Flip": {
+  "en": "Word Flip",
+  "zh_CN": "字翻转"
+ },
+ "X Cubed": {
+  "en": "X Cubed",
+  "zh_CN": "X的立方"
+ },
+ "X Factorial": {
+  "en": "X Factorial",
+  "zh_CN": "X的阶乘"
+ },
+ "X Squared": {
+  "en": "X Squared",
+  "zh_CN": "X的平方"
+ },
+ "X root of Y": {
+  "en": "X root of Y",
+  "zh_CN": "Y的X次方根"
+ },
+ "X to the %@": {
+  "en": "X to the %@",
+  "zh_CN": "X的%@次方"
+ },
+ "X to the Y": {
+  "en": "X to the Y",
+  "zh_CN": "X的Y次方"
+ },
+ "XOR": {
+  "en": "XOR",
+  "zh_CN": "XOR"
+ },
+ "Y root of X": {
+  "en": "Y root of X",
+  "zh_CN": "X的Y次方根"
+ },
+ "Y to the X": {
+  "en": "Y to the X",
+  "zh_CN": "Y的X次方"
+ },
+ "Yesterday": {
+  "en": "Yesterday",
+  "zh_CN": "昨天"
+ },
+ "base %@": {
+  "en": "base %@",
+  "zh_CN": "底数%@"
+ },
+ "comma": {
+  "en": "comma",
+  "zh_CN": "逗号"
+ },
+ "delete": {
+  "en": "delete",
+  "zh_CN": "删除"
+ },
+ "drop": {
+  "en": "drop",
+  "zh_CN": "丢弃"
+ },
+ "e": {
+  "en": "e",
+  "zh_CN": null
+ },
+ "e to the X": {
+  "en": "e to the X",
+  "zh_CN": "e的X次方"
+ },
+ "enter": {
+  "en": "enter",
+  "zh_CN": "输入"
+ },
+ "mode": {
+  "en": "mode",
+  "zh_CN": "模式"
+ },
+ "none": {
+  "en": "none",
+  "zh_CN": "无"
+ },
+ "pi": {
+  "en": "pi",
+  "zh_CN": "圆周率"
+ },
+ "yahoo! finance": {
+  "en": "yahoo! finance",
+  "zh_CN": "yahoo! finance"
+ },
+ "𝑒": {
+  "en": "𝑒",
+  "zh_CN": null
+ }
+}

@@ -1,0 +1,130 @@
+{
+ "Color-1": {
+  "color_space": "extended-gray",
+  "components": [
+   1,
+   1
+  ]
+ },
+ "Color-10": {
+  "color_space": "gray-gamma-22",
+  "components": [
+   0,
+   1
+  ]
+ },
+ "Color-11": {
+  "color_space": "display-p3",
+  "components": [
+   0.9300000071525574,
+   0.5109999775886536,
+   0,
+   1
+  ]
+ },
+ "Color-12": {
+  "color_space": "gray-gamma-22",
+  "components": [
+   0.25,
+   1
+  ]
+ },
+ "Color-13": {
+  "color_space": "srgb",
+  "components": [
+   0.8270000219345093,
+   0.8309999704360962,
+   0.8270000219345093,
+   1
+  ]
+ },
+ "Color-14": {
+  "color_space": "gray-gamma-22",
+  "components": [
+   1,
+   1
+  ]
+ },
+ "Color-2": {
+  "color_space": "srgb",
+  "components": [
+   0.8349999785423279,
+   0.8349999785423279,
+   0.8349999785423279,
+   1
+  ]
+ },
+ "Color-3": {
+  "color_space": "srgb",
+  "components": [
+   0.7400000095367432,
+   0.7400000095367432,
+   0.7400000095367432,
+   1
+  ]
+ },
+ "Color-4": {
+  "color_space": "gray-gamma-22",
+  "components": [
+   0.19200000166893005,
+   1
+  ]
+ },
+ "Color-5": {
+  "color_space": "gray-gamma-22",
+  "components": [
+   0.07800000160932541,
+   1
+  ]
+ },
+ "Color-6": {
+  "color_space": "display-p3",
+  "components": [
+   0.5770000219345093,
+   0.5770000219345093,
+   0.5770000219345093,
+   0.7900000214576721
+  ]
+ },
+ "Color-7": {
+  "color_space": "srgb",
+  "components": [
+   0.24699999392032623,
+   0.24699999392032623,
+   0.24699999392032623,
+   0.699999988079071
+  ]
+ },
+ "Color-8": {
+  "color_space": "gray-gamma-22",
+  "components": [
+   0,
+   0.699999988079071
+  ]
+ },
+ "Color-9": {
+  "color_space": "gray-gamma-22",
+  "components": [
+   0.19599999487400055,
+   1
+  ]
+ },
+ "AccentColor": {
+  "color_space": "srgb",
+  "components": [
+   1,
+   0.5759999752044678,
+   0,
+   1
+  ]
+ },
+ "LaunchScreenColor": {
+  "color_space": "display-p3",
+  "components": [
+   0,
+   0,
+   0,
+   1
+  ]
+ }
+}
